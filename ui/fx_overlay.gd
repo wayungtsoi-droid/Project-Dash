@@ -33,23 +33,36 @@ func clear_all() -> void:
 	queue_redraw()
 
 
-func spawn_discrepancy_fx(global_pos: Vector2, tag_text: String, strike_size: Vector2 = Vector2(120, 26), replacement_text: String = "") -> void:
+func spawn_discrepancy_fx(
+	global_pos: Vector2,
+	tag_text: String,
+	strike_size: Vector2 = Vector2(120, 26),
+	replacement_text: String = "",
+	target_ctrl: Control = null,
+	tag_y_offset: float = -34.0
+) -> void:
 	var local_p: Vector2 = global_pos - global_position
+	var rx: float = maxf(46.0, strike_size.x * 0.56)
+	var ry: float = maxf(20.0, strike_size.y * 0.65)
 	_circles.append({
 		"center": local_p,
-		"rx": maxf(46.0, strike_size.x * 0.56),
-		"ry": maxf(20.0, strike_size.y * 0.65),
+		"rx": rx,
+		"ry": ry,
 		"progress": 0.0,
 		"life": 0.0,
 		"max_life": 3.4,
+		"target": target_ctrl,
 	})
-	_tags.append({
-		"pos": local_p + Vector2(-42.0, -34.0),
-		"text": "[%s]" % tag_text,
-		"color": Color(0.76, 0.12, 0.10),
-		"life": 0.0,
-		"max_life": 3.6,
-	})
+	if tag_text != "":
+		_tags.append({
+			"pos": local_p + Vector2(-42.0, tag_y_offset),
+			"text": "[%s]" % tag_text,
+			"color": Color(0.76, 0.12, 0.10),
+			"life": 0.0,
+			"max_life": 3.6,
+			"target": target_ctrl,
+			"offset": Vector2(-rx * 0.72, -ry - 10.0),
+		})
 	if replacement_text != "":
 		var half_w: float = maxf(34.0, strike_size.x * 0.36)
 		_strikes.append({
@@ -59,6 +72,7 @@ func spawn_discrepancy_fx(global_pos: Vector2, tag_text: String, strike_size: Ve
 			"progress": 0.0,
 			"life": 0.0,
 			"max_life": 3.4,
+			"target": target_ctrl,
 		})
 	_flash_alpha = 0.16
 	queue_redraw()
@@ -158,46 +172,70 @@ func _draw() -> void:
 
 	var font: Font = ThemeDB.fallback_font
 
-	# Hand-drawn crimson circles
+	# Hand-drawn crimson circles (live-tracked to contradicting field Control bounds!)
 	for c in _circles:
 		var alpha: float = clampf((float(c["max_life"]) - float(c["life"])) / 0.65, 0.0, 1.0)
 		var prog: float = float(c["progress"])
 		var center: Vector2 = c["center"] as Vector2
 		var rx: float = float(c["rx"])
 		var ry: float = float(c["ry"])
-		var steps: int = 28
+		var tgt: Variant = c.get("target", null)
+		if tgt != null and is_instance_valid(tgt) and tgt is Control:
+			var tc: Control = tgt as Control
+			if tc.is_visible_in_tree() and tc.size.x > 10.0 and tc.size.y > 10.0:
+				center = (tc.global_position + tc.size * 0.5) - global_position
+				rx = tc.size.x * 0.53 + 4.0
+				ry = tc.size.y * 0.54 + 4.0
+		var steps: int = 32
 		var drawn: int = maxi(2, int(steps * prog))
 		var pts := PackedVector2Array()
 		for s in range(drawn + 1):
 			var ang: float = (float(s) / float(steps)) * TAU * 1.06 - 0.35
-			var wobble: float = 1.0 + 0.06 * sin(ang * 3.7)
-			pts.append(center + Vector2(cos(ang) * rx * wobble, sin(ang) * ry * wobble))
-		draw_polyline(pts, Color(0.82, 0.10, 0.10, 0.92 * alpha), 3.4, true)
+			var wobble: float = 1.0 + 0.03 * sin(ang * 4.0)
+			# Superellipse (n=4) hugs rectangular field borders cleanly without clipping neighbors
+			var ca: float = cos(ang)
+			var sa: float = sin(ang)
+			var px: float = signf(ca) * pow(absf(ca), 0.55) * rx * wobble
+			var py: float = signf(sa) * pow(absf(sa), 0.55) * ry * wobble
+			pts.append(center + Vector2(px, py))
+		draw_polyline(pts, Color(0.84, 0.10, 0.10, 0.94 * alpha), 3.4, true)
 
 	# Red pen left-to-right strike-through + handwritten replacement number
 	for st in _strikes:
 		var alpha: float = clampf((float(st["max_life"]) - float(st["life"])) / 0.65, 0.0, 1.0)
 		var a: Vector2 = st["a"] as Vector2
 		var b: Vector2 = st["b"] as Vector2
+		var tgt_st: Variant = st.get("target", null)
+		if tgt_st != null and is_instance_valid(tgt_st) and tgt_st is Control:
+			var tcs: Control = tgt_st as Control
+			if tcs.is_visible_in_tree() and tcs.size.x > 10.0 and tcs.size.y > 10.0:
+				var mid: Vector2 = (tcs.global_position + Vector2(tcs.size.x * 0.28, tcs.size.y * 0.66)) - global_position
+				a = mid + Vector2(-34.0, 2.0)
+				b = mid + Vector2(56.0, -2.0)
 		var cur_b: Vector2 = a.lerp(b, float(st["progress"]))
-		draw_line(a, cur_b, Color(0.82, 0.08, 0.08, 0.95 * alpha), 3.5, true)
+		draw_line(a, cur_b, Color(0.82, 0.08, 0.08, 0.95 * alpha), 3.2, true)
 		if float(st["progress"]) > 0.65 and font != null:
 			var rep_txt: String = str(st["replacement"])
-			var rep_pos: Vector2 = b + Vector2(8.0, 6.0)
-			draw_rect(Rect2(rep_pos + Vector2(-4, -15), Vector2(maxf(44.0, rep_txt.length() * 11.0), 21.0)), Color(1.0, 0.96, 0.88, 0.92 * alpha))
-			draw_string(font, rep_pos, rep_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.76, 0.08, 0.08, alpha))
+			var rep_pos: Vector2 = b + Vector2(8.0, 5.0)
+			draw_rect(Rect2(rep_pos + Vector2(-4, -15), Vector2(maxf(44.0, rep_txt.length() * 11.0), 21.0)), Color(1.0, 0.96, 0.88, 0.95 * alpha))
+			draw_string(font, rep_pos, rep_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.76, 0.08, 0.08, alpha))
 
 	# Floating accusation tags
 	if font != null:
 		for t in _tags:
 			var alpha: float = clampf((float(t["max_life"]) - float(t["life"])) / 0.65, 0.0, 1.0)
 			var pos: Vector2 = t["pos"] as Vector2
+			var tgt_t: Variant = t.get("target", null)
+			if tgt_t != null and is_instance_valid(tgt_t) and tgt_t is Control:
+				var tct: Control = tgt_t as Control
+				if tct.is_visible_in_tree() and tct.size.x > 10.0 and tct.size.y > 10.0:
+					pos = (tct.global_position + Vector2(tct.size.x - 108.0, -4.0)) - global_position
 			var txt: String = str(t["text"])
-			var box_w: float = maxf(116.0, float(txt.length()) * 13.5 + 16.0)
-			var rect := Rect2(pos + Vector2(-6.0, -19.0), Vector2(box_w, 26.0))
-			draw_rect(rect, Color(0.99, 0.94, 0.86, 0.96 * alpha))
+			var box_w: float = maxf(108.0, float(txt.length()) * 13.5 + 14.0)
+			var rect := Rect2(pos + Vector2(-6.0, -19.0), Vector2(box_w, 24.0))
+			draw_rect(rect, Color(0.99, 0.94, 0.86, 0.97 * alpha))
 			draw_rect(rect, Color(0.78, 0.12, 0.10, alpha), false, 2.0)
-			draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.76, 0.10, 0.08, alpha))
+			draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.76, 0.10, 0.08, alpha))
 
 	# Ink splatter burst
 	for sp in _splatters:

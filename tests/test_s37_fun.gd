@@ -79,7 +79,11 @@ func _run_all() -> void:
 	if ui._applicant_letter != null:
 		ui._applicant_letter.reveal_immediately()
 	_assert(ui._fx_overlay != null and ui._fx_overlay._tags.size() >= 1, "Discrepancy spawns floating accusation tag")
-	_assert(ui._fx_overlay != null and ui._fx_overlay._circles.size() >= 1, "Discrepancy spawns hand-drawn red circle")
+	_assert(ui._fx_overlay != null and ui._fx_overlay._circles.size() == 2, "Discrepancy spawns TWO red circles (main + evidence)")
+	var c0_tgt: Control = ui._fx_overlay._circles[0].get("target", null) as Control
+	var c1_tgt: Control = ui._fx_overlay._circles[1].get("target", null) as Control
+	_assert(c0_tgt != null and c0_tgt == ui._field_registry.get("main.demand", null), "Circle 0 locked onto main.demand (60 千噸)")
+	_assert(c1_tgt != null and c1_tgt == ui._field_registry.get("wire.fuel_demand", null), "Circle 1 locked onto wire.fuel_demand (上限 30 千噸)")
 	await _save_shot("s37_discrepancy_tag.png")
 	if ui._fx_overlay != null:
 		ui._fx_overlay.clear_all()

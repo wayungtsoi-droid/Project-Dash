@@ -1052,8 +1052,8 @@ func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField
 			_desk_audio.play_hitstop_ping()
 			_desk_audio.play_pen_scratch()
 		discrepancy_found.emit(_selected_doc_idx, cat, str(tag_info.get("tag", cat_zh)))
-		_spawn_discrepancy_visual(first_field_id, str(tag_info.get("tag", cat_zh)), str(tag_info.get("replacement", "")))
 		_maybe_offer_bribe_for_current_doc(true)
+		call_deferred("_spawn_discrepancy_pair", first_field_id, field_id, str(tag_info.get("tag", cat_zh)), str(tag_info.get("replacement", "")))
 	else:
 		_status_msg = "這兩欄沒有矛盾，線條轉灰、座鐘前進 +30 分（不扣信任）"
 	if _verifier.is_late_afternoon():
@@ -1081,17 +1081,43 @@ func _on_dossier_coin_dropped(data: Dictionary) -> void:
 		var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
 		var clue: Dictionary = _verifier.build_clue_display_bundle(_engine, doc, _selected_doc_idx, _lang)
 		var cat: String = str(doc.get("flaw_type", ""))
+		var pair_a: String = ""
+		var pair_b: String = ""
+		var pairs: Array = clue.get("override_pairs", []) as Array
+		if not pairs.is_empty():
+			var p0: Dictionary = pairs[0] as Dictionary
+			pair_a = str(p0.get("a", p0.get("field_a", "")))
+			pair_b = str(p0.get("b", p0.get("field_b", "")))
+			if cat == "" or cat == "none":
+				cat = str(p0.get("category", "overdesign"))
+		else:
+			var dpairs: Array = doc.get("discrepancy_pairs", []) as Array
+			if not dpairs.is_empty():
+				var d0: Dictionary = dpairs[0] as Dictionary
+				pair_a = str(d0.get("a", d0.get("field_a", "")))
+				pair_b = str(d0.get("b", d0.get("field_b", "")))
 		if cat == "" or cat == "none":
-			var pairs: Array = clue.get("override_pairs", []) as Array
-			if not pairs.is_empty():
-				cat = str((pairs[0] as Dictionary).get("category", "overdesign"))
-			else:
-				cat = "overdesign"
+			cat = "overdesign"
+		if pair_a == "":
+			match cat:
+				"overdesign":
+					pair_a = "main.demand"
+					pair_b = "wire.fuel_demand"
+				"static_inflated", "black_market":
+					pair_a = "main.unit_price"
+					pair_b = "infl.unit_price_cap"
+				"ghost_unit":
+					pair_a = "main.unit"
+					pair_b = "bom.unit_code"
+				_:
+					pair_a = "main.doc_no"
+					pair_b = "receipt.last_entry"
 		var tag_info: Dictionary = _desk_events.build_accusation_tag(cat, clue, _lang)
 		discrepancy_found.emit(_selected_doc_idx, cat, str(tag_info.get("tag", "")))
-		var target_fid: String = "main.demand" if cat == "overdesign" else ("main.unit_price" if (cat == "static_inflated" or cat == "black_market") else "main.doc_no")
-		call_deferred("_spawn_discrepancy_visual", target_fid, str(tag_info.get("tag", "")), str(tag_info.get("replacement", "")))
 		_maybe_offer_bribe_for_current_doc(true)
+		_refresh_all()
+		call_deferred("_spawn_discrepancy_pair", pair_a, pair_b, str(tag_info.get("tag", "")), str(tag_info.get("replacement", "")))
+		return
 	_refresh_all()
 
 
@@ -2255,14 +2281,25 @@ func _play_screen_shake(amp: float = 3.0, duration: float = 0.14) -> void:
 func _spawn_discrepancy_visual(target_field_id: String, tag_text: String, replacement_text: String) -> void:
 	if _fx_overlay == null:
 		return
+	var target_node: Control = null
 	var target_pos: Vector2 = _dossier_drop.global_position + _dossier_drop.size * 0.45
-	var fsize := Vector2(140, 32)
+	var fsize := Vector2(180, 44)
 	if _field_registry.has(target_field_id):
 		var fn: InspectableField = _field_registry[target_field_id] as InspectableField
 		if is_instance_valid(fn) and fn.is_visible_in_tree():
+			target_node = fn
 			target_pos = fn.get_global_center()
 			fsize = fn.size
-	_fx_overlay.spawn_discrepancy_fx(target_pos, tag_text, fsize, replacement_text)
+	_fx_overlay.spawn_discrepancy_fx(target_pos, tag_text, fsize, replacement_text, target_node)
+
+
+func _spawn_discrepancy_pair(field_a: String, field_b: String, tag_text: String, replacement_text: String) -> void:
+	if _fx_overlay == null:
+		return
+	if field_a != "" and _field_registry.has(field_a):
+		_spawn_discrepancy_visual(field_a, tag_text, replacement_text)
+	if field_b != "" and field_b != field_a and _field_registry.has(field_b):
+		_spawn_discrepancy_visual(field_b, "", "")
 
 
 func _update_applicant_dispatch(stage_kind: String, expression: String) -> void:
