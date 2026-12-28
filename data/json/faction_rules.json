@@ -14,7 +14,7 @@
       "purge_below": 15,
       "purge_consecutive_turns": 2,
       "quota_deltas": {
-        "100": 5,
+        "100": 4,
         "60": 0,
         "30": -3,
         "0": -6
@@ -42,7 +42,7 @@
       "warn_max": 40,
       "retaliate_min": 15,
       "retaliate_max": 29,
-      "purge_below": 15,
+      "purge_below": 21,
       "purge_consecutive_turns": 2,
       "quota_deltas": {
         "100": 0,
@@ -52,13 +52,13 @@
       },
       "action_deltas": {
         "expose_fraud": 0,
-        "approve_uninspected": 8,
-        "audit_by_rule": -8,
-        "expose_black_market": -18,
+        "approve_uninspected": 5,
+        "audit_by_rule": -11,
+        "expose_black_market": -22,
         "force_downgrade": 0,
         "approve_overdesign": 0,
         "reject_core": 0,
-        "reject_waive": -14
+        "reject_waive": -18
       },
       "retaliation_pool": "fuel",
       "retaliation_cut_pct": 15
@@ -73,7 +73,7 @@
       "warn_max": 40,
       "retaliate_min": 15,
       "retaliate_max": 29,
-      "purge_below": 15,
+      "purge_below": 20,
       "purge_consecutive_turns": 2,
       "quota_deltas": {
         "100": 0,
@@ -82,13 +82,13 @@
         "0": 0
       },
       "action_deltas": {
-        "expose_fraud": 3,
+        "expose_fraud": 1,
         "approve_uninspected": 0,
         "audit_by_rule": 0,
         "expose_black_market": 0,
-        "force_downgrade": 6,
-        "approve_overdesign": -12,
-        "reject_core": -10,
+        "force_downgrade": 1,
+        "approve_overdesign": -16,
+        "reject_core": -15,
         "reject_waive": 0
       },
       "retaliation_pool": "pu",

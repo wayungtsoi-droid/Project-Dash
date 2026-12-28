@@ -319,7 +319,7 @@ func stamp_and_settle_turn(decisions: Array, audit_commendations_to_spend: int =
 			elif waive_req and not is_inspected and applied_quota >= 100:
 				action_events.append({"faction_id": fid, "action_key": "approve_uninspected"})
 		elif fid == "armaments":
-			if force_downgrade:
+			if force_downgrade and is_fraud and is_inspected and flaw_type == "overdesign":
 				action_events.append({"faction_id": fid, "action_key": "force_downgrade"})
 			elif is_fraud and is_inspected and falsify_tag == "none":
 				action_events.append({"faction_id": fid, "action_key": "expose_fraud"})
