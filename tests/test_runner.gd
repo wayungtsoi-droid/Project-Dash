@@ -58,6 +58,7 @@ func _run_all() -> void:
 			reps_ok = false
 	_assert(reps_ok, "S3 handwritten_orders.json preserves structured reports[] arrays for all 44 orders")
 	_test_s2_adjudicated_rules(bundle)
+	_test_s35_dossier_gameplay(bundle)
 
 
 func _test_ledger_conservation_and_inflation(bundle: Dictionary) -> void:
@@ -416,4 +417,119 @@ func _test_s2_adjudicated_rules(bundle: Dictionary) -> void:
 	var r1: Dictionary = sim_s.run_simulation(100001, "political_opportunist")
 	var r2: Dictionary = sim_s.run_simulation(100001, "political_opportunist")
 	_assert(SaveManager.canonical_json(r1) == SaveManager.canonical_json(r2), "S2#15 political_opportunist reproduces bit-for-bit identically")
+
+
+func _test_s35_dossier_gameplay(bundle: Dictionary) -> void:
+	# 1. Verify doc_templates.json & handwritten_orders.json carry pages[] and discrepancy_pairs[]
+	var tpl_list: Array = (bundle["templates"] as Dictionary).get("templates", []) as Array
+	var hw_list: Array = (bundle["handwritten"] as Dictionary).get("orders", []) as Array
+	var seen_cats: Dictionary = {}
+	var all_have_pages: bool = true
+	for t in tpl_list:
+		var td: Dictionary = t as Dictionary
+		if ((td.get("pages", []) as Array).size() < 2):
+			all_have_pages = false
+		for p in td.get("discrepancy_pairs", []) as Array:
+			seen_cats[str((p as Dictionary).get("category", ""))] = true
+	for h in hw_list:
+		var hd: Dictionary = h as Dictionary
+		if ((hd.get("pages", []) as Array).size() < 2):
+			all_have_pages = false
+		for p in hd.get("discrepancy_pairs", []) as Array:
+			seen_cats[str((p as Dictionary).get("category", ""))] = true
+	_assert(all_have_pages, "S3.5 all 28 templates and 44 orders carry pages[] (>=2 pages)")
+	var all_four: bool = seen_cats.has("static_inflated") and seen_cats.has("duplicate_claim") and seen_cats.has("overdesign") and seen_cats.has("black_market")
+	_assert(all_four, "S3.5 discrepancy_pairs[] covers all 4 flaw classes")
+
+	# 2. Setup TurnEngine + DossierVerifier
+	var ctx: DashTypes.RunContext = _make_ctx(bundle, 100001)
+	var eng := TurnEngine.new()
+	eng.setup(ctx, bundle["curves"], bundle["factions"], bundle["anchors"], bundle["handwritten"], bundle["templates"])
+	eng.begin_turn()
+	var ver := DossierVerifier.new()
+	ver.reset_turn(eng.current_docs.size())
+
+	# 3. Wrong red-pen link: free (0 AP, 0 trust penalty), gray mark, desk clock +30min
+	var trust_before: int = eng.factions.get_trust("okh")
+	var ap_before: int = eng.ap_remaining
+	var wrong_res: Dictionary = ver.submit_red_pen_link(0, eng.current_docs[0], "main.doc_no", "main.date")
+	_assert(not bool(wrong_res["matched"]), "S3.5 wrong red-pen link rejected as mismatch")
+	_assert(int(wrong_res["clock_minutes"]) == 510, "S3.5 wrong red-pen link advances clock +30min (08:30)")
+	_assert(eng.ap_remaining == ap_before and eng.factions.get_trust("okh") == trust_before, "S3.5 wrong red-pen link costs 0 AP and 0 trust")
+	_assert(not ver.is_stamp_unlocked(0), "S3.5 wrong red-pen link does not unlock disposition stamp")
+
+	# 4. Correct order-independent discrepancy_pairs match unlocks stamp tray
+	var mock_flawed: Dictionary = {
+		"doc_id": "TEST-FLAW",
+		"faction_id": "okh",
+		"flaw_type": "overdesign",
+		"inspected": false,
+		"request": {"budget": 10, "fuel": 0, "ammo": 0, "pu": 40, "tu": 0},
+		"discrepancy_pairs": [{"a": "main.demand", "b": "bom.pu_cap", "category": "overdesign"}],
+	}
+	var ok_res: Dictionary = ver.submit_red_pen_link(1, mock_flawed, "bom.pu_cap", "main.demand")
+	_assert(bool(ok_res["matched"]) and bool(ok_res["stamps_unlocked"]), "S3.5 order-independent red-pen match unlocks stamp tray")
+	_assert(bool(mock_flawed["inspected"]), "S3.5 matched red-pen link marks doc inspected")
+
+	# 5. AP coin fallback on flawed doc reveals all pairs & spends 1 AP; on clean doc stamps blue clean stamp
+	var flawed_idx: int = -1
+	var clean_idx: int = -1
+	for i in range(eng.current_docs.size()):
+		if str(eng.current_docs[i].get("flaw_type", "none")) != "none" and flawed_idx < 0:
+			flawed_idx = i
+		elif str(eng.current_docs[i].get("flaw_type", "none")) == "none" and clean_idx < 0:
+			clean_idx = i
+	if clean_idx >= 0:
+		var coin_clean: Dictionary = ver.apply_coin_fallback(eng, clean_idx)
+		_assert(bool(coin_clean["ok"]) and bool(coin_clean["clean_stamp"]), "S3.5 AP coin on clean doc applies blue clean stamp")
+		_assert(ver.is_clean_blue_stamped(clean_idx) and ver.is_stamp_unlocked(clean_idx), "S3.5 clean doc unlocked & blue-stamped")
+	if flawed_idx >= 0:
+		var coin_flaw: Dictionary = ver.apply_coin_fallback(eng, flawed_idx)
+		_assert(bool(coin_flaw["ok"]) and int(coin_flaw["revealed_count"]) >= 1, "S3.5 AP coin on flawed doc circles all discrepancies")
+		_assert(ver.is_stamp_unlocked(flawed_idx), "S3.5 AP coin fallback unlocks stamp tray")
+
+	# 6. Unverified forced handoff on flawed doc applies -5 trust penalty (only when forced)
+	var mock_forced: Dictionary = {
+		"doc_id": "TEST-FORCE",
+		"faction_id": "armaments",
+		"flaw_type": "black_market",
+		"inspected": false,
+	}
+	var t_arm_before: int = eng.factions.get_trust("armaments")
+	ver.force_unlock_without_evidence(9, mock_forced)
+	var pen: int = ver.apply_wrongful_dispatch_penalty(eng.factions, 9, mock_forced, false)
+	_assert(pen == -5 and eng.factions.get_trust("armaments") == t_arm_before - 5, "S3.5 forced unverified flawed handoff applies -5 trust")
+
+	# 7. Archive advances clock +90min (+1.5h) and >= 16:00 triggers telegraph flag without Game Over
+	ver.reset_turn(4)
+	for i in range(4):
+		ver.archive_doc(i, 60, Vector2.ZERO, 0.0)
+	_assert(ver.all_archived(4), "S3.5 all_archived true once all turn docs stamped")
+	_assert(ver.clock_minutes == 840, "S3.5 4 archived docs advance clock 08:00 -> 14:00 (+6h)")
+	ver.archive_doc(4, 60, Vector2.ZERO, 0.0)
+	ver.archive_doc(5, 60, Vector2.ZERO, 0.0)
+	_assert(ver.is_late_afternoon() and ver.clock_minutes == 1020, "S3.5 clock >= 16:00 triggers late-afternoon telegraph state (17:00)")
+	_assert(not eng.campaign_finished, "S3.5 desk clock NEVER triggers Game Over")
+
+	# 8. Backgrounded preview helper returns valid pool & quota option descriptors
+	var preview: Dictionary = ver.build_projected_pool_preview(eng, [{"quota_pct": 60}], -1, -1)
+	_assert(preview.has("budget") and preview.has("tu"), "S3.5 DossierVerifier provides pool preview for ui/")
+	var qopts: Array[Dictionary] = ver.build_quota_options(eng, eng.current_docs[0])
+	_assert(qopts.size() == 4, "S3.5 DossierVerifier provides 4 discrete quota options")
+
+	# 9. T1-T3 turn flow runs without deadlocks
+	var flow_ok: bool = true
+	for turn_step in range(3):
+		if eng.campaign_finished:
+			break
+		var decs: Array = []
+		for _d in eng.current_docs:
+			decs.append({"quota_pct": 60, "falsify_tag": "none"})
+		var res_s: Dictionary = eng.stamp_and_settle_turn(decs, 0)
+		if int(res_s.get("doc_count", 0)) <= 0:
+			flow_ok = false
+		if not eng.campaign_finished and turn_step < 2:
+			eng.begin_turn()
+	_assert(flow_ok and eng.current_turn >= 3, "S3.5 T1-T3 single-turn flow completes without deadlock")
+
 

@@ -328,6 +328,9 @@ func _wrap_handwritten(
 		"text_key": str(hw.get("text_key", "")),
 		"outcome": out_cfg,
 		"reports": reps,
+		"theater": str(hw.get("theater", "east_center" if doc_type == "frontline_supply" else "ruhr")),
+		"pages": (hw.get("pages", []) as Array).duplicate(true),
+		"discrepancy_pairs": (hw.get("discrepancy_pairs", []) as Array).duplicate(true),
 		"inspected": false,
 	}
 
@@ -370,6 +373,9 @@ func _wrap_template(
 		"text_key": str(tpl.get("text_key", "")),
 		"outcome": {},
 		"reports": [],
+		"theater": str(tpl.get("theater", "east_center")),
+		"pages": (tpl.get("pages", []) as Array).duplicate(true),
+		"discrepancy_pairs": (tpl.get("discrepancy_pairs", []) as Array).duplicate(true),
 		"inspected": false,
 	}
 

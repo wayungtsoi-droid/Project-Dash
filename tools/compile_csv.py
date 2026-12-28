@@ -102,6 +102,240 @@ class ValidationErrorCollector:
         return len(self.errors) > 0
 
 
+def build_dossier_inspection_data(
+    *,
+    doc_type: str,
+    faction_id: str,
+    flaw_type: str,
+    theater: str,
+    request: dict[str, int],
+    waive_audit_requested: bool = False,
+    inflation_tier: str = "low",
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    """Generate S3.5 physical dossier pages[] and legal discrepancy_pairs[].
+
+    Pure deterministic schema enrichment (zero core numerical changes).
+    Main sheet exposes 8 InspectableField slots with NO system anomaly hints.
+    """
+    pu_val = int(request.get("pu", 0))
+    budget_val = int(request.get("budget", 0))
+    fuel_val = int(request.get("fuel", 0))
+    ammo_val = int(request.get("ammo", 0))
+    tu_val = int(request.get("tu", 0))
+
+    main_fields: list[dict[str, Any]] = [
+        {"field_id": "main.doc_no", "label": "單號", "value_ref": "doc_id", "inspectable": True},
+        {"field_id": "main.date", "label": "日期", "value_ref": "ym", "inspectable": True},
+        {"field_id": "main.unit", "label": "申領單位", "value_ref": "faction_id", "inspectable": True},
+        {"field_id": "main.station", "label": "駐地 / 廠區", "value_ref": "theater", "inspectable": True},
+        {
+            "field_id": "main.demand",
+            "label": "需求 (B/F/A/PU/TU)",
+            "value_ref": "request",
+            "inspectable": True,
+        },
+        {
+            "field_id": "main.unit_price",
+            "label": "折合單價",
+            "value_ref": "unit_price",
+            "inspectable": True,
+        },
+        {"field_id": "main.signature", "label": "簽章欄", "value_ref": "signature", "inspectable": True},
+        {
+            "field_id": "main.waive_stamp",
+            "label": "免審戳記",
+            "value_ref": "waive_audit_requested",
+            "inspectable": True,
+        },
+    ]
+
+    pages: list[dict[str, Any]] = [
+        {
+            "page_id": "main",
+            "title": "主申請表",
+            "kind": "primary",
+            "fields": main_fields,
+        }
+    ]
+
+    # Attach 0-2 evidence pages matched to doc_type & flaw_type
+    if doc_type == "frontline_supply":
+        wire_status = (
+            f"{theater} 靜止整補（無進攻電文）"
+            if flaw_type == "static_inflated"
+            else f"{theater} 前線接敵／運輸暢通"
+        )
+        pages.append({
+            "page_id": "logistics_wire",
+            "title": "物流電報",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "wire.station",
+                    "label": "電報駐地",
+                    "display_val": theater,
+                    "inspectable": True,
+                },
+                {
+                    "field_id": "wire.static_marker",
+                    "label": "防區態勢",
+                    "display_val": wire_status,
+                    "inspectable": True,
+                },
+                {
+                    "field_id": "wire.tu_note",
+                    "label": "運力回報",
+                    "display_val": f"登記需求 TU {tu_val} / 彈藥 {ammo_val}",
+                    "inspectable": True,
+                },
+            ],
+        })
+        receipt_txt = (
+            f"上期同單位已領 Fuel {fuel_val} / Ammo {ammo_val}（未銷帳）"
+            if flaw_type == "duplicate_claim"
+            else f"上期已核銷完畢（基準 Fuel {max(0, fuel_val - 15)}）"
+        )
+        pages.append({
+            "page_id": "prev_receipt",
+            "title": "上期回執",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "receipt.unit",
+                    "label": "回執單位",
+                    "display_val": faction_id,
+                    "inspectable": True,
+                },
+                {
+                    "field_id": "receipt.last_entry",
+                    "label": "上期請領紀錄",
+                    "display_val": receipt_txt,
+                    "inspectable": True,
+                },
+            ],
+        })
+    elif doc_type == "industry_procurement":
+        pu_cap = max(5, pu_val - 15) if flaw_type == "overdesign" else max(pu_val, 30)
+        pages.append({
+            "page_id": "bom_list",
+            "title": "BOM 清單",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "bom.item",
+                    "label": "規範料號",
+                    "display_val": f"{theater} 標準工項",
+                    "inspectable": True,
+                },
+                {
+                    "field_id": "bom.pu_cap",
+                    "label": "手冊產能上限",
+                    "display_val": f"PU 上限 {pu_cap}" + ("（超額設計疑慮）" if flaw_type == "overdesign" else "（符合標準）"),
+                    "inspectable": True,
+                },
+            ],
+        })
+        cap_price = max(10, budget_val - 8) if flaw_type == "black_market" else max(budget_val, 20)
+        pages.append({
+            "page_id": "inflation_table",
+            "title": "通膨基準表",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "infl.tier",
+                    "label": "當前檔位",
+                    "display_val": inflation_tier,
+                    "inspectable": True,
+                },
+                {
+                    "field_id": "infl.unit_price_cap",
+                    "label": "參考單價上限",
+                    "display_val": f"{cap_price} M-RM / 批（禁免審高價）",
+                    "inspectable": True,
+                },
+            ],
+        })
+    else:
+        receipt_txt = (
+            f"上期同項已撥付（疑重複申報）"
+            if flaw_type == "duplicate_claim"
+            else "上期紀錄正常無重複"
+        )
+        pages.append({
+            "page_id": "prev_receipt",
+            "title": "上期回執",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "receipt.last_entry",
+                    "label": "上期紀錄",
+                    "display_val": receipt_txt,
+                    "inspectable": True,
+                },
+            ],
+        })
+        cap_price = max(10, budget_val - 8) if flaw_type == "black_market" else max(budget_val, 20)
+        if flaw_type == "overdesign":
+            pu_cap = max(5, pu_val - 12)
+            pages.append({
+                "page_id": "bom_list",
+                "title": "BOM 清單",
+                "kind": "attachment",
+                "fields": [
+                    {
+                        "field_id": "bom.pu_cap",
+                        "label": "手冊產能上限",
+                        "display_val": f"PU 上限 {pu_cap}",
+                        "inspectable": True,
+                    },
+                ],
+            })
+        elif flaw_type == "static_inflated":
+            pages.append({
+                "page_id": "logistics_wire",
+                "title": "物流電報",
+                "kind": "attachment",
+                "fields": [
+                    {
+                        "field_id": "wire.static_marker",
+                        "label": "防區態勢",
+                        "display_val": f"{theater} 靜止標記",
+                        "inspectable": True,
+                    },
+                ],
+            })
+        else:
+            pages.append({
+                "page_id": "inflation_table",
+                "title": "通膨基準表",
+                "kind": "attachment",
+                "fields": [
+                    {
+                        "field_id": "infl.unit_price_cap",
+                        "label": "參考單價上限",
+                        "display_val": f"{cap_price} M-RM / 批" + ("（免審核對）" if waive_audit_requested else ""),
+                        "inspectable": True,
+                    },
+                ],
+            })
+
+    # Legal discrepancy_pairs[] for the 4 flaw classes
+    discrepancy_pairs: list[dict[str, str]] = []
+    if flaw_type == "static_inflated":
+        discrepancy_pairs.append({"a": "main.station", "b": "wire.static_marker", "category": "static_inflated"})
+        discrepancy_pairs.append({"a": "main.station", "b": f"map.{theater}", "category": "static_inflated"})
+    elif flaw_type == "duplicate_claim":
+        discrepancy_pairs.append({"a": "main.unit", "b": "receipt.last_entry", "category": "duplicate_claim"})
+        discrepancy_pairs.append({"a": "main.demand", "b": "receipt.last_entry", "category": "duplicate_claim"})
+    elif flaw_type == "overdesign":
+        discrepancy_pairs.append({"a": "main.demand", "b": "bom.pu_cap", "category": "overdesign"})
+    elif flaw_type == "black_market":
+        discrepancy_pairs.append({"a": "main.waive_stamp", "b": "infl.unit_price_cap", "category": "black_market"})
+        discrepancy_pairs.append({"a": "main.unit_price", "b": "infl.unit_price_cap", "category": "black_market"})
+
+    return pages, discrepancy_pairs
+
+
 def parse_int(
     raw: str,
     filename: str,
@@ -504,25 +738,41 @@ def compile_and_validate(csv_dir: Path, out_dir: Path, strict: bool = False) -> 
         aid = r["anchor_id"].strip()
         if aid != "none" and aid not in valid_anchors:
             errs.add(tpl_file, line_no, f"anchor_id {aid!r} not found in anchors.csv")
+        t_doc_type = parse_enum(r["doc_type"], VALID_DOC_TYPES, tpl_file, line_no, "doc_type", errs)
+        t_theater = parse_enum(r["theater"], VALID_THEATERS, tpl_file, line_no, "theater", errs)
+        t_flaw = parse_enum(r["flaw_type"], VALID_FLAW_TYPES, tpl_file, line_no, "flaw_type", errs)
+        t_infl = parse_enum(r["inflation_tier"], VALID_INFLATION_TIERS, tpl_file, line_no, "inflation_tier", errs)
+        t_req = {
+            "budget": parse_int(r["req_budget"], tpl_file, line_no, "req_budget", errs, 0),
+            "fuel": parse_int(r["req_fuel"], tpl_file, line_no, "req_fuel", errs, 0),
+            "ammo": parse_int(r["req_ammo"], tpl_file, line_no, "req_ammo", errs, 0),
+            "pu": parse_int(r["req_pu"], tpl_file, line_no, "req_pu", errs, 0),
+            "tu": parse_int(r["req_tu"], tpl_file, line_no, "req_tu", errs, 0),
+        }
+        t_pages, t_pairs = build_dossier_inspection_data(
+            doc_type=t_doc_type,
+            faction_id=fid,
+            flaw_type=t_flaw,
+            theater=t_theater,
+            request=t_req,
+            waive_audit_requested=(fid == "luftwaffe_four_year" and t_flaw == "black_market"),
+            inflation_tier=t_infl,
+        )
         templates.append({
             "template_id": r["template_id"].strip(),
-            "doc_type": parse_enum(r["doc_type"], VALID_DOC_TYPES, tpl_file, line_no, "doc_type", errs),
+            "doc_type": t_doc_type,
             "faction_id": fid,
-            "theater": parse_enum(r["theater"], VALID_THEATERS, tpl_file, line_no, "theater", errs),
+            "theater": t_theater,
             "season_scope": parse_enum(r["season_scope"], valid_season_scope, tpl_file, line_no, "season_scope", errs),
-            "flaw_type": parse_enum(r["flaw_type"], VALID_FLAW_TYPES, tpl_file, line_no, "flaw_type", errs),
-            "inflation_tier": parse_enum(r["inflation_tier"], VALID_INFLATION_TIERS, tpl_file, line_no, "inflation_tier", errs),
-            "request": {
-                "budget": parse_int(r["req_budget"], tpl_file, line_no, "req_budget", errs, 0),
-                "fuel": parse_int(r["req_fuel"], tpl_file, line_no, "req_fuel", errs, 0),
-                "ammo": parse_int(r["req_ammo"], tpl_file, line_no, "req_ammo", errs, 0),
-                "pu": parse_int(r["req_pu"], tpl_file, line_no, "req_pu", errs, 0),
-                "tu": parse_int(r["req_tu"], tpl_file, line_no, "req_tu", errs, 0),
-            },
+            "flaw_type": t_flaw,
+            "inflation_tier": t_infl,
+            "request": t_req,
             "is_floating_slot": parse_bool_int(r["is_floating_slot"], tpl_file, line_no, "is_floating_slot", errs),
             "anchor_id": aid,
             "text_key": r["text_key"].strip(),
             "status": parse_enum(r["status"], VALID_STATUS, tpl_file, line_no, "status", errs),
+            "pages": t_pages,
+            "discrepancy_pairs": t_pairs,
         })
 
     # 6. handwritten_orders.csv
@@ -609,32 +859,49 @@ def compile_and_validate(csv_dir: Path, out_dir: Path, strict: bool = False) -> 
         except json.JSONDecodeError as exc:
             errs.add(hw_file, line_no, f"invalid reports_json: {exc}")
 
+        o_phase = parse_enum(r["phase_id"], VALID_PHASES, hw_file, line_no, "phase_id", errs)
+        o_doc_type = parse_enum(r["doc_type"], VALID_DOC_TYPES, hw_file, line_no, "doc_type", errs)
+        o_req = {
+            "budget": parse_int(r["req_budget"], hw_file, line_no, "req_budget", errs, 0),
+            "fuel": parse_int(r["req_fuel"], hw_file, line_no, "req_fuel", errs, 0),
+            "ammo": parse_int(r["req_ammo"], hw_file, line_no, "req_ammo", errs, 0),
+            "pu": parse_int(r["req_pu"], hw_file, line_no, "req_pu", errs, 0),
+            "tu": parse_int(r["req_tu"], hw_file, line_no, "req_tu", errs, 0),
+        }
+        o_theater = str(outcome_obj.get("theater", "east_center" if o_doc_type == "frontline_supply" else "ruhr"))
+        o_infl_tier = "low" if o_phase == "phase_1" else ("mid" if o_phase == "phase_2" else "high")
+        o_pages, o_pairs = build_dossier_inspection_data(
+            doc_type=o_doc_type,
+            faction_id=fid,
+            flaw_type=flaw_type,
+            theater=o_theater,
+            request=o_req,
+            waive_audit_requested=bool(outcome_obj.get("waive_audit_requested", False)),
+            inflation_tier=o_infl_tier,
+        )
         orders.append({
             "order_id": r["order_id"].strip(),
             "order_kind": kind,
             "trigger_ym": trigger_ym,
-            "phase_id": parse_enum(r["phase_id"], VALID_PHASES, hw_file, line_no, "phase_id", errs),
+            "phase_id": o_phase,
             "act_id": parse_enum(r["act_id"], VALID_ACTS, hw_file, line_no, "act_id", errs),
             "slot_kind": parse_enum(r["slot_kind"], VALID_SLOT_KINDS, hw_file, line_no, "slot_kind", errs),
-            "doc_type": parse_enum(r["doc_type"], VALID_DOC_TYPES, hw_file, line_no, "doc_type", errs),
+            "doc_type": o_doc_type,
             "faction_id": fid,
             "anchor_id": aid,
+            "theater": o_theater,
             "is_flagship": is_flagship,
             "is_event_only": parse_bool_int(r["is_event_only"], hw_file, line_no, "is_event_only", errs),
             "is_extreme_order": parse_bool_int(r["is_extreme_order"], hw_file, line_no, "is_extreme_order", errs),
             "flaw_type": flaw_type,
-            "request": {
-                "budget": parse_int(r["req_budget"], hw_file, line_no, "req_budget", errs, 0),
-                "fuel": parse_int(r["req_fuel"], hw_file, line_no, "req_fuel", errs, 0),
-                "ammo": parse_int(r["req_ammo"], hw_file, line_no, "req_ammo", errs, 0),
-                "pu": parse_int(r["req_pu"], hw_file, line_no, "req_pu", errs, 0),
-                "tu": parse_int(r["req_tu"], hw_file, line_no, "req_tu", errs, 0),
-            },
+            "request": o_req,
             "linked_order_id": linked,
             "text_key": r["text_key"].strip(),
             "outcome": outcome_obj,
             "reports": reports_list,
             "status": parse_enum(r["status"], VALID_STATUS, hw_file, line_no, "status", errs),
+            "pages": o_pages,
+            "discrepancy_pairs": o_pairs,
         })
 
     if kind_counts != {"fixed_history": 24, "tutorial": 4, "conditional": 16}:

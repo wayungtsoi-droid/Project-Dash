@@ -19,7 +19,109 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl01",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_center",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_center 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 50 / 彈藥 70",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 35）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-02",
@@ -39,7 +141,120 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl02",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_north",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_north 靜止整補（無進攻電文）",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 45 / 彈藥 65",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 40）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.station",
+          "b": "wire.static_marker",
+          "category": "static_inflated"
+        },
+        {
+          "a": "main.station",
+          "b": "map.east_north",
+          "category": "static_inflated"
+        }
+      ]
     },
     {
       "template_id": "TPL-03",
@@ -59,7 +274,120 @@
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
       "text_key": "doc.tpl03",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_south",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_south 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 55 / 彈藥 70",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期同單位已領 Fuel 60 / Ammo 70（未銷帳）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.unit",
+          "b": "receipt.last_entry",
+          "category": "duplicate_claim"
+        },
+        {
+          "a": "main.demand",
+          "b": "receipt.last_entry",
+          "category": "duplicate_claim"
+        }
+      ]
     },
     {
       "template_id": "TPL-04",
@@ -79,7 +407,109 @@
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
       "text_key": "doc.tpl04",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_center",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_center 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 60 / 彈藥 75",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 40）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-05",
@@ -99,7 +529,109 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl05",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_center",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_center 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 55 / 彈藥 70",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 45）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-06",
@@ -119,7 +651,120 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl06",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_north",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_north 靜止整補（無進攻電文）",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 50 / 彈藥 65",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 50）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.station",
+          "b": "wire.static_marker",
+          "category": "static_inflated"
+        },
+        {
+          "a": "main.station",
+          "b": "map.east_north",
+          "category": "static_inflated"
+        }
+      ]
     },
     {
       "template_id": "TPL-07",
@@ -139,7 +784,120 @@
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
       "text_key": "doc.tpl07",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_south",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_south 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 50 / 彈藥 65",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期同單位已領 Fuel 55 / Ammo 65（未銷帳）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.unit",
+          "b": "receipt.last_entry",
+          "category": "duplicate_claim"
+        },
+        {
+          "a": "main.demand",
+          "b": "receipt.last_entry",
+          "category": "duplicate_claim"
+        }
+      ]
     },
     {
       "template_id": "TPL-08",
@@ -159,7 +917,109 @@
       "is_floating_slot": false,
       "anchor_id": "none",
       "text_key": "doc.tpl08",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "west_front",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "west_front 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 45 / 彈藥 65",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 35）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-09",
@@ -179,7 +1039,120 @@
       "is_floating_slot": false,
       "anchor_id": "none",
       "text_key": "doc.tpl09",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "west_front",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "west_front 靜止整補（無進攻電文）",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 50 / 彈藥 70",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 45）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.station",
+          "b": "wire.static_marker",
+          "category": "static_inflated"
+        },
+        {
+          "a": "main.station",
+          "b": "map.west_front",
+          "category": "static_inflated"
+        }
+      ]
     },
     {
       "template_id": "TPL-10",
@@ -199,7 +1172,109 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl10",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_center",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_center 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 50 / 彈藥 75",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 40）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-11",
@@ -219,7 +1294,109 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl11",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_south",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_south 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 55 / 彈藥 70",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 50）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-12",
@@ -239,7 +1416,109 @@
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
       "text_key": "doc.tpl12",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_north",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_north 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 55 / 彈藥 70",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 45）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-13",
@@ -259,7 +1538,109 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl13",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_center",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_center 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 55 / 彈藥 75",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 50）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-14",
@@ -279,7 +1660,120 @@
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
       "text_key": "doc.tpl14",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_south",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_south 靜止整補（無進攻電文）",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 45 / 彈藥 65",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 40）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.station",
+          "b": "wire.static_marker",
+          "category": "static_inflated"
+        },
+        {
+          "a": "main.station",
+          "b": "map.east_south",
+          "category": "static_inflated"
+        }
+      ]
     },
     {
       "template_id": "TPL-15",
@@ -299,7 +1793,109 @@
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
       "text_key": "doc.tpl15",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_north",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_north 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 50 / 彈藥 70",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 40）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-16",
@@ -319,7 +1915,109 @@
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl16",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "logistics_wire",
+          "title": "物流電報",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "wire.station",
+              "label": "電報駐地",
+              "display_val": "east_center",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.static_marker",
+              "label": "防區態勢",
+              "display_val": "east_center 前線接敵／運輸暢通",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.tu_note",
+              "label": "運力回報",
+              "display_val": "登記需求 TU 55 / 彈藥 75",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.unit",
+              "label": "回執單位",
+              "display_val": "okh",
+              "inspectable": true
+            },
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期請領紀錄",
+              "display_val": "上期已核銷完畢（基準 Fuel 45）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-17",
@@ -339,7 +2037,103 @@
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
       "text_key": "doc.tpl17",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "ruhr 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 40（符合標準）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "low",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-18",
@@ -359,7 +2153,109 @@
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
       "text_key": "doc.tpl18",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "ruhr 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 30（超額設計疑慮）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "mid",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.demand",
+          "b": "bom.pu_cap",
+          "category": "overdesign"
+        }
+      ]
     },
     {
       "template_id": "TPL-19",
@@ -379,7 +2275,109 @@
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
       "text_key": "doc.tpl19",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "silesia 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 35（超額設計疑慮）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "high",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.demand",
+          "b": "bom.pu_cap",
+          "category": "overdesign"
+        }
+      ]
     },
     {
       "template_id": "TPL-20",
@@ -399,7 +2397,103 @@
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
       "text_key": "doc.tpl20",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "ruhr 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 35（符合標準）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "mid",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "25 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-21",
@@ -419,7 +2513,109 @@
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
       "text_key": "doc.tpl21",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "silesia 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 30（超額設計疑慮）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "low",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.demand",
+          "b": "bom.pu_cap",
+          "category": "overdesign"
+        }
+      ]
     },
     {
       "template_id": "TPL-22",
@@ -439,7 +2635,114 @@
       "is_floating_slot": false,
       "anchor_id": "deputy_auditor",
       "text_key": "doc.tpl22",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "rear_reich 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 30（符合標準）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "low",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "22 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.waive_stamp",
+          "b": "infl.unit_price_cap",
+          "category": "black_market"
+        },
+        {
+          "a": "main.unit_price",
+          "b": "infl.unit_price_cap",
+          "category": "black_market"
+        }
+      ]
     },
     {
       "template_id": "TPL-23",
@@ -459,7 +2762,114 @@
       "is_floating_slot": false,
       "anchor_id": "deputy_auditor",
       "text_key": "doc.tpl23",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "rear_reich 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 30（符合標準）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "mid",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "22 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.waive_stamp",
+          "b": "infl.unit_price_cap",
+          "category": "black_market"
+        },
+        {
+          "a": "main.unit_price",
+          "b": "infl.unit_price_cap",
+          "category": "black_market"
+        }
+      ]
     },
     {
       "template_id": "TPL-24",
@@ -479,7 +2889,103 @@
       "is_floating_slot": false,
       "anchor_id": "none",
       "text_key": "doc.tpl24",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "bom_list",
+          "title": "BOM 清單",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "bom.item",
+              "label": "規範料號",
+              "display_val": "west_front 標準工項",
+              "inspectable": true
+            },
+            {
+              "field_id": "bom.pu_cap",
+              "label": "手冊產能上限",
+              "display_val": "PU 上限 30（符合標準）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.tier",
+              "label": "當前檔位",
+              "display_val": "high",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "25 M-RM / 批（禁免審高價）",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-25",
@@ -499,7 +3005,91 @@
       "is_floating_slot": true,
       "anchor_id": "lt_east_front",
       "text_key": "doc.tpl25",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期紀錄",
+              "display_val": "上期紀錄正常無重複",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-26",
@@ -519,7 +3109,91 @@
       "is_floating_slot": true,
       "anchor_id": "power_plant_director",
       "text_key": "doc.tpl26",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期紀錄",
+              "display_val": "上期紀錄正常無重複",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-27",
@@ -539,7 +3213,91 @@
       "is_floating_slot": true,
       "anchor_id": "power_plant_director",
       "text_key": "doc.tpl27",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期紀錄",
+              "display_val": "上期紀錄正常無重複",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": []
     },
     {
       "template_id": "TPL-28",
@@ -559,7 +3317,102 @@
       "is_floating_slot": true,
       "anchor_id": "rail_station_master",
       "text_key": "doc.tpl28",
-      "status": "locked"
+      "status": "locked",
+      "pages": [
+        {
+          "page_id": "main",
+          "title": "主申請表",
+          "kind": "primary",
+          "fields": [
+            {
+              "field_id": "main.doc_no",
+              "label": "單號",
+              "value_ref": "doc_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.date",
+              "label": "日期",
+              "value_ref": "ym",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit",
+              "label": "申領單位",
+              "value_ref": "faction_id",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.station",
+              "label": "駐地 / 廠區",
+              "value_ref": "theater",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.demand",
+              "label": "需求 (B/F/A/PU/TU)",
+              "value_ref": "request",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.unit_price",
+              "label": "折合單價",
+              "value_ref": "unit_price",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.signature",
+              "label": "簽章欄",
+              "value_ref": "signature",
+              "inspectable": true
+            },
+            {
+              "field_id": "main.waive_stamp",
+              "label": "免審戳記",
+              "value_ref": "waive_audit_requested",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "prev_receipt",
+          "title": "上期回執",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "receipt.last_entry",
+              "label": "上期紀錄",
+              "display_val": "上期同項已撥付（疑重複申報）",
+              "inspectable": true
+            }
+          ]
+        },
+        {
+          "page_id": "inflation_table",
+          "title": "通膨基準表",
+          "kind": "attachment",
+          "fields": [
+            {
+              "field_id": "infl.unit_price_cap",
+              "label": "參考單價上限",
+              "display_val": "20 M-RM / 批",
+              "inspectable": true
+            }
+          ]
+        }
+      ],
+      "discrepancy_pairs": [
+        {
+          "a": "main.unit",
+          "b": "receipt.last_entry",
+          "category": "duplicate_claim"
+        },
+        {
+          "a": "main.demand",
+          "b": "receipt.last_entry",
+          "category": "duplicate_claim"
+        }
+      ]
     }
   ]
 }

@@ -1,145 +1,177 @@
 extends Control
 
-## Project-Dash S2-B Greybox 3-Column UI (1920x1080 native Control, zero art/audio plugins).
-## Top bar: 72px | Left: 480px | Center: 920px | Right: 520px
-## Full playable loop:
-##   Morning Briefing (Audit Trail left-right comparison) -> Financing/Notes -> AP Inspect
-##   -> 4-tier Dual-Coded Stamping -> Contextual Actions -> Lock & Settle -> Periodic Audit -> Ending.
-## Strictly NO score/grade at ending, NO anchor HP bars.
+## Project-Dash S3.5 Papers, Please Physical Desk Greybox UI (1920x1080 native Control).
+## Pure placeholder shapes + procedural placeholder thud audio. NO formal art.
+## Core numerical formulas are FROZEN; ALL discrepancy matching, clock advances,
+## AP coin fallback, and ledger preview math delegate to core/dossier_verifier.gd.
+## ZERO accounting math in ui/.
 
 const SimScript := preload("res://core/headless_sim.gd")
+const VerifierScript := preload("res://core/dossier_verifier.gd")
+const InspectableFieldScript := preload("res://ui/inspectable_field.gd")
+const RedPenOverlayScript := preload("res://ui/red_pen_overlay.gd")
+const DraggableTokenScript := preload("res://ui/stamp_tool.gd")
+const DropZoneScript := preload("res://ui/desk_drop_zone.gd")
 
 const COL_BG := Color(0.11, 0.12, 0.13)
-const COL_PANEL := Color(0.16, 0.17, 0.19)
+const COL_DESK := Color(0.17, 0.14, 0.11)
+const COL_PANEL := Color(0.15, 0.16, 0.18)
 const COL_PANEL_ALT := Color(0.20, 0.21, 0.24)
 const COL_PAPER := Color(0.93, 0.90, 0.83)
+const COL_PAPER_ATTACH := Color(0.89, 0.86, 0.78)
 const COL_PAPER_TEXT := Color(0.10, 0.10, 0.10)
 const COL_TEXT := Color(0.92, 0.92, 0.90)
 const COL_MUTED := Color(0.68, 0.70, 0.72)
-const COL_ACCENT := Color(0.24, 0.45, 0.62)
 const COL_WARN := Color(0.85, 0.65, 0.18)
-const COL_DANGER := Color(0.76, 0.25, 0.22)
+const COL_DANGER := Color(0.76, 0.22, 0.20)
+const COL_INK_RED := Color(0.76, 0.13, 0.13)
+const COL_INK_BLUE := Color(0.16, 0.36, 0.66)
 const COL_OK := Color(0.26, 0.62, 0.36)
+const COL_WOOD := Color(0.36, 0.23, 0.14)
+const COL_WOOD_BORDER := Color(0.56, 0.38, 0.22)
+const COL_COIN := Color(0.72, 0.50, 0.20)
 
-const POOL_LABELS: Dictionary = {
-	"budget": "預算 (M-RM)",
-	"fuel": "燃油 (kt)",
-	"ammo": "彈藥 (kt)",
-	"pu": "產能 (PU)",
-	"tu": "運力 (TU)",
-}
-
-const FACTION_LABELS: Dictionary = {
-	"okh": "OKH 陸軍",
-	"luftwaffe_four_year": "空軍 / 四年計劃",
-	"armaments": "軍備部",
-}
-
-const SEASON_LABELS: Dictionary = {
-	"early_summer": "早夏",
-	"mid_summer": "盛夏",
-	"autumn_mud": "秋泥 (-25%運力)",
-	"early_winter": "初冬 (-15%運力 / +20%燃油)",
-	"deep_winter": "隆冬 (-15%運力 / +20%燃油)",
-	"spring_mud": "春泥 (-25%運力)",
-}
-
-const ANCHOR_LABELS: Dictionary = {
-	"lt_east_front": "東線中尉",
-	"chief_engineer_ruhr": "魯爾總工程師",
-	"rail_station_master": "鐵路站長",
-	"deputy_auditor": "副審計官",
-	"power_plant_director": "電廠廠長",
-	"protagonist_dossier": "本人檔案",
-}
-
-const ANCHOR_STATE_ZH: Dictionary = {
-	"stable": "穩定",
-	"strained": "承壓",
-	"critical": "危殆",
-	"lost": "崩潰鎖定",
-	"survived": "倖存脫離",
-}
-
-const DOC_TYPE_ZH: Dictionary = {
-	"frontline_supply": "前線補給",
-	"industry_procurement": "工業採購",
-	"civilian_project": "民生冬衣",
-	"faction_directive": "派系指令",
-}
-
-const ENDING_ZH: Dictionary = {
-	"completed_campaign": "撐過 1945 年 4 月（完成戰役）",
-	"audit_arrest": "遭審計局逮捕",
-	"frontline_collapse": "東線後勤全面崩潰",
-	"faction_purge_okh": "遭 OKH 陸軍清洗",
-	"faction_purge_luftwaffe_four_year": "遭空軍/四年計劃清洗",
-	"faction_purge_armaments": "遭軍備部清洗",
-}
+const THEATER_MAP_NODES: Array[Dictionary] = [
+	{"id": "map.ruhr", "theater": "ruhr", "key": "ui.log.ruhr"},
+	{"id": "map.berlin", "theater": "berlin", "key": "ui.log.berlin"},
+	{"id": "map.east_north", "theater": "east_north", "key": "ui.log.north"},
+	{"id": "map.east_center", "theater": "east_center", "key": "ui.log.center"},
+	{"id": "map.east_south", "theater": "east_south", "key": "ui.log.south"},
+]
 
 var _bundle: Dictionary = {}
 var _strings: Dictionary = {}
 var _lang: String = "zh_tw"
 var _engine: TurnEngine = null
+var _verifier: DossierVerifier = VerifierScript.new()
 var _save_mgr := SaveManager.new()
 var _turn_start_data: Dictionary = {}
 var _last_settlement: Dictionary = {}
 var _decisions: Array[Dictionary] = []
 var _selected_doc_idx: int = 0
+var _active_attachment_page_id: String = ""
+var _revision_popup_open: bool = false
 var _hover_quota: int = -1
+var _stamp_dragging: bool = false
 var _ui_mode: String = "briefing"  # briefing | audit | audit_result | ending
-var _compare_doc_id: String = ""
-var _seed_counter: int = 100001
+var _red_pen_mode: bool = false
+var _selected_field_a: String = ""
 var _status_msg: String = ""
+var _seed_counter: int = 100001
+var _stall_seconds: float = 0.0
+var _rng_fx := RandomNumberGenerator.new()
+var _sfx_player: AudioStreamPlayer
+var _field_registry: Dictionary = {}  # field_id -> InspectableField
 
-# Node refs
+# Top bar nodes
 var _top_turn_lbl: Label
 var _top_season_lbl: Label
 var _top_bomb_lbl: Label
-var _top_ap_lbl: Label
+var _top_clock_lbl: Label
 var _top_audit_lbl: Label
+var _coin_tray: HBoxContainer
+var _red_pen_btn: Button
 var _btn_new: Button
 var _btn_save: Button
 var _btn_load: Button
 
+# Left rail nodes
 var _pool_header_lbl: Label
-var _ledger_rows: Dictionary = {}  # pool_id -> Label
+var _ledger_rows: Dictionary = {}  # pool_id -> {card, stock_lbl, preview_lbl}
 var _note_header_lbl: Label
 var _note_info_lbl: Label
 var _issue_note_btn: Button
 var _log_header_lbl: Label
-var _hub_labels: Array[Label] = []
+var _map_fields: Dictionary = {}   # map_field_id -> InspectableField
 var _logistics_lbl: Label
-var _hub_lights: Array[ColorRect] = []
+var _pending_tray_lbl: Label
+var _archived_tray_lbl: Label
+var _pending_stack_bar: ColorRect
+var _archived_stack_bar: ColorRect
+var _telegraph_panel: PanelContainer
+var _telegraph_lbl: Label
+var _toast_lbl: Label
 
-var _center_root: VBoxContainer
-var _doc_tabs_bar: HBoxContainer
-var _paper_panel: PanelContainer
+# Center desk nodes
+var _desk_container: Control
 var _briefing_panel: PanelContainer
 var _compare_panel: PanelContainer
 var _compare_hdr_lbl: Label
 var _compare_close_btn: Button
 var _compare_left_lbl: Label
 var _compare_right_lbl: Label
+var _dual_pane_box: HBoxContainer
+var _dossier_drop: DeskDropZone
+var _dossier_main_vb: VBoxContainer
+var _attach_panel: PanelContainer
+var _attach_vb: VBoxContainer
+var _stamp_tray_panel: PanelContainer
+var _stamp_tray_content: HBoxContainer
 var _ending_panel: PanelContainer
+var _red_pen_overlay: RedPenOverlay
 
+# Right column nodes
 var _faction_header_lbl: Label
-var _faction_bars: Dictionary = {}  # fid -> {bar, lbl, badge, tick_lbl, umb_btn}
+var _faction_bars: Dictionary = {}
+var _blackmail_card: DraggableDeskToken
 var _dev_chip_lbl: Label
 var _evidence_tabs: TabContainer
 var _ev_audit_list: VBoxContainer
 var _ev_notes_lbl: Label
 var _ev_anchors_lbl: Label
 var _ev_sys_lbl: Label
-var _toast_lbl: Label
 
 
 func _ready() -> void:
+	_rng_fx.randomize()
 	_bundle = SimScript.load_default_bundle()
 	var s_dict: Dictionary = DashTypes.load_json_dict("res://data/json/ui_strings.json")
 	_strings = s_dict.get("strings", {}) as Dictionary
+	_init_placeholder_audio()
 	_build_shell()
 	_start_new_campaign(_seed_counter)
+
+
+func _process(delta: float) -> void:
+	if _ui_mode != "audit" or _engine == null or _engine.campaign_finished:
+		return
+	_stall_seconds += delta
+	# Atmospheric telegraph nag when stalled 60-90s or clock >= 16:00 (NEVER Game Over)
+	if _stall_seconds >= 75.0 and _verifier.last_telegraph_reason == "":
+		_verifier.trigger_telegraph_nag("電報催辦：上級詢問今日卷宗處理進度，請儘速核章。")
+		_update_telegraph_banner()
+
+
+func _input(event: InputEvent) -> void:
+	if _ui_mode == "audit":
+		if event is InputEventMouseButton:
+			var mb: InputEventMouseButton = event
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+				_toggle_red_pen_mode()
+				accept_event()
+
+
+func _init_placeholder_audio() -> void:
+	_sfx_player = AudioStreamPlayer.new()
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_8_BITS
+	stream.mix_rate = 11025
+	var samples := PackedByteArray()
+	var count: int = 900
+	samples.resize(count)
+	for i in range(count):
+		var env: float = 1.0 - (float(i) / float(count))
+		var s: float = sin(float(i) * 0.22) * env * env
+		samples[i] = clampi(int(s * 95.0), -127, 127)
+	stream.data = samples
+	_sfx_player.stream = stream
+	_sfx_player.volume_db = -8.0
+	add_child(_sfx_player)
+
+
+func _play_stamp_thud() -> void:
+	if _sfx_player != null and DisplayServer.get_name() != "headless":
+		_sfx_player.play()
 
 
 func _tr(key: String, fallback: String = "") -> String:
@@ -167,9 +199,11 @@ func set_language(lang_code: String) -> void:
 		_compare_hdr_lbl.text = _tr("ui.cmp.header")
 		_compare_close_btn.text = _tr("ui.btn.close_compare")
 		_faction_header_lbl.text = _tr("ui.faction.header")
-		var hub_keys: Array[String] = ["ui.log.ruhr", "ui.log.berlin", "ui.log.north", "ui.log.center", "ui.log.south"]
-		for i in range(mini(_hub_labels.size(), hub_keys.size())):
-			_hub_labels[i].text = _tr(hub_keys[i])
+		for node_info in THEATER_MAP_NODES:
+			var mf_id: String = str(node_info["id"])
+			if _map_fields.has(mf_id):
+				var mf: InspectableField = _map_fields[mf_id] as InspectableField
+				mf.set_value_text(_tr(str(node_info["key"])))
 		for fid in DashTypes.FACTION_KEYS:
 			if _faction_bars.has(fid):
 				var fi: Dictionary = _faction_bars[fid]
@@ -183,11 +217,12 @@ func set_language(lang_code: String) -> void:
 		_refresh_all()
 
 
-func _make_style(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0, pad: int = 8) -> StyleBoxFlat:
+func _make_style(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0, pad: int = 8, radius: int = 3) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
 	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
 	sb.content_margin_left = pad
 	sb.content_margin_right = pad
 	sb.content_margin_top = pad
@@ -195,7 +230,7 @@ func _make_style(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0
 	return sb
 
 
-func _mk_label(txt: String, sz: int = 15, col: Color = COL_TEXT, autowrap: bool = false) -> Label:
+func _mk_label(txt: String, sz: int = 14, col: Color = COL_TEXT, autowrap: bool = false) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.add_theme_font_size_override("font_size", sz)
@@ -216,27 +251,44 @@ func _build_shell() -> void:
 	outer.add_theme_constant_override("separation", 0)
 	add_child(outer)
 
-	# 1. Top status bar (72px)
+	# 1. Top Status Bar (72px): Date/Season + 2 AP Copper Coins + Desk Clock + Red Pen toggle
 	var top_bar := PanelContainer.new()
 	top_bar.custom_minimum_size = Vector2(0, 72)
-	top_bar.add_theme_stylebox_override("panel", _make_style(Color(0.09, 0.10, 0.11), Color(0.28, 0.30, 0.33), 1, 10))
+	top_bar.add_theme_stylebox_override("panel", _make_style(Color(0.09, 0.10, 0.11), Color(0.30, 0.28, 0.24), 1, 10, 0))
 	outer.add_child(top_bar)
 
 	var top_h := HBoxContainer.new()
-	top_h.add_theme_constant_override("separation", 18)
+	top_h.add_theme_constant_override("separation", 14)
 	top_bar.add_child(top_h)
 
-	_top_turn_lbl = _mk_label("T1 · 1941-05", 20, COL_TEXT)
-	_top_season_lbl = _mk_label("早夏", 16, COL_WARN)
-	_top_bomb_lbl = _mk_label("轟炸: 無", 15, COL_MUTED)
-	_top_ap_lbl = _mk_label("AP: 2/2", 18, COL_OK)
-	_top_audit_lbl = _mk_label("距審計: 2 回合", 16, COL_TEXT)
-
+	_top_turn_lbl = _mk_label("T1 · 1941-05", 19, COL_TEXT)
+	_top_season_lbl = _mk_label("早夏", 15, COL_WARN)
+	_top_bomb_lbl = _mk_label("轟炸: 無", 14, COL_MUTED)
+	_top_audit_lbl = _mk_label("距審計: 2 回合", 14, COL_TEXT)
 	top_h.add_child(_top_turn_lbl)
 	top_h.add_child(_top_season_lbl)
 	top_h.add_child(_top_bomb_lbl)
-	top_h.add_child(_top_ap_lbl)
 	top_h.add_child(_top_audit_lbl)
+
+	# Physical AP Copper Coins (draggable onto dossier for deep-audit fallback)
+	_coin_tray = HBoxContainer.new()
+	_coin_tray.add_theme_constant_override("separation", 6)
+	top_h.add_child(_coin_tray)
+
+	# Physical Desk Clock (08:00 - 18:00; archive +1.5h, wrong link +30min; NO Game Over)
+	var clock_box := PanelContainer.new()
+	clock_box.add_theme_stylebox_override("panel", _make_style(Color(0.18, 0.15, 0.12), COL_WARN, 1, 6, 4))
+	_top_clock_lbl = _mk_label("座鐘 08:00", 16, COL_WARN)
+	clock_box.add_child(_top_clock_lbl)
+	top_h.add_child(clock_box)
+
+	# Free Red-Pen Marking Mode Toggle (also Right-Click)
+	_red_pen_btn = Button.new()
+	_red_pen_btn.text = "紅筆標記 [關]"
+	_red_pen_btn.toggle_mode = true
+	_red_pen_btn.add_theme_font_size_override("font_size", 14)
+	_red_pen_btn.pressed.connect(_toggle_red_pen_mode)
+	top_h.add_child(_red_pen_btn)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -244,26 +296,18 @@ func _build_shell() -> void:
 
 	var lang_hb := HBoxContainer.new()
 	lang_hb.add_theme_constant_override("separation", 4)
-	var btn_tw := Button.new()
-	btn_tw.text = _tr("ui.lang.zh_tw")
-	btn_tw.add_theme_font_size_override("font_size", 14)
-	btn_tw.pressed.connect(func(): set_language("zh_tw"))
-	var btn_cn := Button.new()
-	btn_cn.text = _tr("ui.lang.zh_cn")
-	btn_cn.add_theme_font_size_override("font_size", 14)
-	btn_cn.pressed.connect(func(): set_language("zh_cn"))
-	var btn_en := Button.new()
-	btn_en.text = _tr("ui.lang.en")
-	btn_en.add_theme_font_size_override("font_size", 14)
-	btn_en.pressed.connect(func(): set_language("en"))
-	lang_hb.add_child(btn_tw)
-	lang_hb.add_child(btn_cn)
-	lang_hb.add_child(btn_en)
+	for pair in [["ui.lang.zh_tw", "zh_tw"], ["ui.lang.zh_cn", "zh_cn"], ["ui.lang.en", "en"]]:
+		var b := Button.new()
+		b.text = _tr(pair[0])
+		b.add_theme_font_size_override("font_size", 13)
+		var lc: String = pair[1]
+		b.pressed.connect(func(): set_language(lc))
+		lang_hb.add_child(b)
 	top_h.add_child(lang_hb)
 
 	_btn_new = Button.new()
 	_btn_new.text = _tr("ui.btn.new_game")
-	_btn_new.add_theme_font_size_override("font_size", 14)
+	_btn_new.add_theme_font_size_override("font_size", 13)
 	_btn_new.pressed.connect(func():
 		_seed_counter += 1
 		_start_new_campaign(_seed_counter)
@@ -272,187 +316,254 @@ func _build_shell() -> void:
 
 	_btn_save = Button.new()
 	_btn_save.text = _tr("ui.btn.save")
-	_btn_save.add_theme_font_size_override("font_size", 14)
+	_btn_save.add_theme_font_size_override("font_size", 13)
 	_btn_save.pressed.connect(_on_save_clicked)
 	top_h.add_child(_btn_save)
 
 	_btn_load = Button.new()
 	_btn_load.text = _tr("ui.btn.load")
-	_btn_load.add_theme_font_size_override("font_size", 14)
+	_btn_load.add_theme_font_size_override("font_size", 13)
 	_btn_load.pressed.connect(_on_load_clicked)
 	top_h.add_child(_btn_load)
 
-	# 2. Main 3-column body (480 / 920 / 520 ratio via stretch_ratio)
+	# 2. Main 3-column Desk Layout (360 / 1120 / 440 stretch weight)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 6)
 	outer.add_child(body)
 
-	# LEFT COLUMN (480px weight)
 	var left := PanelContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 480.0
-	left.add_theme_stylebox_override("panel", _make_style(COL_PANEL, Color(0.26, 0.28, 0.31), 1, 10))
+	left.size_flags_stretch_ratio = 360.0
+	left.add_theme_stylebox_override("panel", _make_style(COL_PANEL, Color(0.28, 0.27, 0.24), 1, 8))
 	body.add_child(left)
-	_build_left_column(left)
+	_build_left_rail(left)
 
-	# CENTER COLUMN (920px weight)
 	var center := PanelContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.size_flags_stretch_ratio = 920.0
-	center.add_theme_stylebox_override("panel", _make_style(Color(0.14, 0.15, 0.17), Color(0.28, 0.30, 0.33), 1, 10))
+	center.size_flags_stretch_ratio = 1120.0
+	center.add_theme_stylebox_override("panel", _make_style(COL_DESK, COL_WOOD_BORDER, 2, 10))
 	body.add_child(center)
-	_build_center_column(center)
+	_build_center_desk(center)
 
-	# RIGHT COLUMN (520px weight)
 	var right := PanelContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_stretch_ratio = 520.0
-	right.add_theme_stylebox_override("panel", _make_style(COL_PANEL, Color(0.26, 0.28, 0.31), 1, 10))
+	right.size_flags_stretch_ratio = 440.0
+	right.add_theme_stylebox_override("panel", _make_style(COL_PANEL, Color(0.28, 0.27, 0.24), 1, 8))
 	body.add_child(right)
 	_build_right_column(right)
 
+	# Overlay layer for red-pen ink circles & lines across main dossier, attachments, and map
+	_red_pen_overlay = RedPenOverlayScript.new()
+	add_child(_red_pen_overlay)
 
-func _build_left_column(parent: PanelContainer) -> void:
+
+func _build_left_rail(parent: PanelContainer) -> void:
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
+	vb.add_theme_constant_override("separation", 8)
 	parent.add_child(vb)
 
-	_pool_header_lbl = _mk_label(_tr("ui.pool.header"), 15, COL_WARN, true)
+	# Backgrounded 5-pool ledger cards (only show stock + alert normally; preview on hover/drag)
+	_pool_header_lbl = _mk_label(_tr("ui.pool.header"), 14, COL_WARN, true)
 	vb.add_child(_pool_header_lbl)
 	var ledger_box := VBoxContainer.new()
-	ledger_box.add_theme_constant_override("separation", 6)
+	ledger_box.add_theme_constant_override("separation", 4)
 	vb.add_child(ledger_box)
 
 	for pid in DashTypes.POOL_KEYS:
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, Color(0.32, 0.35, 0.38), 1, 8))
-		var lbl := _mk_label("%s: 0" % _tr("ui.pool.%s" % pid), 15, COL_TEXT, true)
-		card.add_child(lbl)
+		card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, Color(0.32, 0.35, 0.38), 1, 6))
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override("separation", 2)
+		card.add_child(cvb)
+		var stock_lbl := _mk_label("%s: —" % _tr("ui.pool.%s" % pid), 13, COL_TEXT, true)
+		var preview_lbl := _mk_label("", 12, Color(0.84, 0.78, 0.56), true)
+		preview_lbl.visible = false
+		cvb.add_child(stock_lbl)
+		cvb.add_child(preview_lbl)
 		ledger_box.add_child(card)
-		_ledger_rows[pid] = lbl
+		_ledger_rows[pid] = {"card": card, "stock_lbl": stock_lbl, "preview_lbl": preview_lbl}
 
 	# War Notes card
 	var note_card := PanelContainer.new()
-	note_card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, COL_WARN, 1, 8))
+	note_card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, COL_WARN, 1, 6))
 	var nvb := VBoxContainer.new()
-	nvb.add_theme_constant_override("separation", 6)
+	nvb.add_theme_constant_override("separation", 4)
 	note_card.add_child(nvb)
-	_note_header_lbl = _mk_label(_tr("ui.note.header"), 15, COL_WARN, true)
+	_note_header_lbl = _mk_label(_tr("ui.note.header"), 13, COL_WARN, true)
 	nvb.add_child(_note_header_lbl)
-	_note_info_lbl = _mk_label("", 15, COL_TEXT, true)
+	_note_info_lbl = _mk_label("", 12, COL_TEXT, true)
 	nvb.add_child(_note_info_lbl)
 	_issue_note_btn = Button.new()
 	_issue_note_btn.text = _tr("ui.btn.issue_note")
-	_issue_note_btn.add_theme_font_size_override("font_size", 14)
+	_issue_note_btn.add_theme_font_size_override("font_size", 12)
 	_issue_note_btn.pressed.connect(_on_issue_note_clicked)
 	nvb.add_child(_issue_note_btn)
 	vb.add_child(note_card)
 
-	# Static arterial logistics diagram
+	# Logistics Map with clickable InspectableField theater nodes
 	var log_card := PanelContainer.new()
-	log_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	log_card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, Color(0.32, 0.35, 0.38), 1, 8))
+	log_card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, Color(0.32, 0.35, 0.38), 1, 6))
 	var lvb := VBoxContainer.new()
-	lvb.add_theme_constant_override("separation", 8)
+	lvb.add_theme_constant_override("separation", 4)
 	log_card.add_child(lvb)
-	_log_header_lbl = _mk_label(_tr("ui.log.header"), 15, COL_TEXT, true)
+	_log_header_lbl = _mk_label(_tr("ui.log.header"), 13, COL_TEXT, true)
 	lvb.add_child(_log_header_lbl)
-	_hub_lights.clear()
-	_hub_labels.clear()
-	var hub_keys: Array[String] = ["ui.log.ruhr", "ui.log.berlin", "ui.log.north", "ui.log.center", "ui.log.south"]
-	for hkey in hub_keys:
-		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 8)
-		var light := ColorRect.new()
-		light.custom_minimum_size = Vector2(18, 18)
-		light.color = COL_OK
-		hb.add_child(light)
-		var hlbl := _mk_label(_tr(hkey), 15, COL_TEXT)
-		hb.add_child(hlbl)
-		lvb.add_child(hb)
-		_hub_lights.append(light)
-		_hub_labels.append(hlbl)
-	_logistics_lbl = _mk_label("", 15, COL_MUTED, true)
+	_map_fields.clear()
+	for node_info in THEATER_MAP_NODES:
+		var mf := InspectableFieldScript.new()
+		var mf_id: String = str(node_info["id"])
+		mf.setup(mf_id, "物流節點", _tr(str(node_info["key"])), false)
+		mf.field_clicked.connect(_on_inspectable_field_clicked)
+		lvb.add_child(mf)
+		_map_fields[mf_id] = mf
+	_logistics_lbl = _mk_label("", 12, COL_MUTED, true)
 	lvb.add_child(_logistics_lbl)
 	vb.add_child(log_card)
 
-	_toast_lbl = _mk_label("", 15, COL_OK, true)
+	# Physical Wooden Trays (Pending & Archived stack thickness)
+	var tray_card := PanelContainer.new()
+	tray_card.add_theme_stylebox_override("panel", _make_style(COL_WOOD, COL_WOOD_BORDER, 2, 6))
+	var tvb := VBoxContainer.new()
+	tvb.add_theme_constant_override("separation", 4)
+	tray_card.add_child(tvb)
+	_pending_tray_lbl = _mk_label("待辦木盤：0 份", 12, COL_PAPER)
+	_pending_stack_bar = ColorRect.new()
+	_pending_stack_bar.color = COL_PAPER
+	_pending_stack_bar.custom_minimum_size = Vector2(0, 12)
+	_archived_tray_lbl = _mk_label("已歸檔木盤：0 份", 12, COL_PAPER)
+	_archived_stack_bar = ColorRect.new()
+	_archived_stack_bar.color = Color(0.76, 0.72, 0.64)
+	_archived_stack_bar.custom_minimum_size = Vector2(0, 4)
+	tvb.add_child(_pending_tray_lbl)
+	tvb.add_child(_pending_stack_bar)
+	tvb.add_child(_archived_tray_lbl)
+	tvb.add_child(_archived_stack_bar)
+	vb.add_child(tray_card)
+
+	# Atmospheric Telegraph Nag banner (NEVER Game Over)
+	_telegraph_panel = PanelContainer.new()
+	_telegraph_panel.visible = false
+	_telegraph_panel.add_theme_stylebox_override("panel", _make_style(Color(0.28, 0.16, 0.14), COL_WARN, 1, 6))
+	_telegraph_lbl = _mk_label("", 12, COL_WARN, true)
+	_telegraph_panel.add_child(_telegraph_lbl)
+	vb.add_child(_telegraph_panel)
+
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(sp)
+
+	_toast_lbl = _mk_label("", 13, COL_OK, true)
 	vb.add_child(_toast_lbl)
 
 
-func _build_center_column(parent: PanelContainer) -> void:
-	_center_root = VBoxContainer.new()
-	_center_root.add_theme_constant_override("separation", 8)
-	parent.add_child(_center_root)
+func _build_center_desk(parent: PanelContainer) -> void:
+	_desk_container = VBoxContainer.new()
+	(_desk_container as VBoxContainer).add_theme_constant_override("separation", 8)
+	parent.add_child(_desk_container)
 
 	_briefing_panel = PanelContainer.new()
 	_briefing_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_briefing_panel.add_theme_stylebox_override("panel", _make_style(COL_PAPER, Color(0.35, 0.30, 0.22), 2, 14))
-	_center_root.add_child(_briefing_panel)
+	_desk_container.add_child(_briefing_panel)
 
 	_compare_panel = PanelContainer.new()
 	_compare_panel.visible = false
-	_compare_panel.add_theme_stylebox_override("panel", _make_style(Color(0.22, 0.20, 0.16), COL_WARN, 2, 10))
+	_compare_panel.add_theme_stylebox_override("panel", _make_style(COL_PAPER_ATTACH, COL_WARN, 2, 10))
 	var cvb := VBoxContainer.new()
-	cvb.add_theme_constant_override("separation", 6)
+	cvb.add_theme_constant_override("separation", 4)
 	_compare_panel.add_child(cvb)
 	var chb := HBoxContainer.new()
-	_compare_hdr_lbl = _mk_label(_tr("ui.cmp.header"), 16, COL_WARN)
+	_compare_hdr_lbl = _mk_label(_tr("ui.cmp.header"), 15, COL_PAPER_TEXT)
 	chb.add_child(_compare_hdr_lbl)
+	var csp := Control.new()
+	csp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chb.add_child(csp)
 	_compare_close_btn = Button.new()
 	_compare_close_btn.text = _tr("ui.btn.close_compare")
-	_compare_close_btn.add_theme_font_size_override("font_size", 14)
+	_compare_close_btn.add_theme_font_size_override("font_size", 12)
 	_compare_close_btn.pressed.connect(func(): _compare_panel.visible = false)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	chb.add_child(sp)
 	chb.add_child(_compare_close_btn)
 	cvb.add_child(chb)
 	var lr := HBoxContainer.new()
 	lr.add_theme_constant_override("separation", 12)
-	_compare_left_lbl = _mk_label("", 15, COL_TEXT, true)
+	_compare_left_lbl = _mk_label("", 13, COL_PAPER_TEXT, true)
 	_compare_left_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_compare_right_lbl = _mk_label("", 15, COL_TEXT, true)
+	_compare_right_lbl = _mk_label("", 13, COL_PAPER_TEXT, true)
 	_compare_right_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lr.add_child(_compare_left_lbl)
 	lr.add_child(_compare_right_lbl)
 	cvb.add_child(lr)
-	_center_root.add_child(_compare_panel)
+	_desk_container.add_child(_compare_panel)
 
-	_doc_tabs_bar = HBoxContainer.new()
-	_doc_tabs_bar.add_theme_constant_override("separation", 6)
-	_center_root.add_child(_doc_tabs_bar)
+	# Dual-Pane Physical Desk: Left = Main DossierFolder | Right = Pulled Attachment Side-by-Side
+	_dual_pane_box = HBoxContainer.new()
+	_dual_pane_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_dual_pane_box.add_theme_constant_override("separation", 12)
+	_desk_container.add_child(_dual_pane_box)
 
-	_paper_panel = PanelContainer.new()
-	_paper_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_paper_panel.add_theme_stylebox_override("panel", _make_style(COL_PAPER, Color(0.32, 0.28, 0.20), 2, 14))
-	_center_root.add_child(_paper_panel)
+	_dossier_drop = DropZoneScript.new()
+	_dossier_drop.setup(["ap_coin"])
+	_dossier_drop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dossier_drop.size_flags_stretch_ratio = 1.15
+	_dossier_drop.add_theme_stylebox_override("panel", _make_style(COL_PAPER, Color(0.36, 0.30, 0.22), 2, 12))
+	_dossier_drop.token_dropped.connect(_on_dossier_coin_dropped)
+	_dual_pane_box.add_child(_dossier_drop)
+
+	_dossier_main_vb = VBoxContainer.new()
+	_dossier_main_vb.add_theme_constant_override("separation", 6)
+	_dossier_drop.add_child(_dossier_main_vb)
+
+	_attach_panel = PanelContainer.new()
+	_attach_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_attach_panel.size_flags_stretch_ratio = 0.85
+	_attach_panel.add_theme_stylebox_override("panel", _make_style(COL_PAPER_ATTACH, Color(0.45, 0.39, 0.29), 2, 12))
+	_dual_pane_box.add_child(_attach_panel)
+
+	_attach_vb = VBoxContainer.new()
+	_attach_vb.add_theme_constant_override("separation", 6)
+	_attach_panel.add_child(_attach_vb)
+
+	# Slide-out Disposition Stamp Tray (wooden stamp handle + contextual clips)
+	_stamp_tray_panel = PanelContainer.new()
+	_stamp_tray_panel.custom_minimum_size = Vector2(0, 68)
+	_stamp_tray_panel.add_theme_stylebox_override("panel", _make_style(COL_WOOD, COL_WOOD_BORDER, 2, 8))
+	_stamp_tray_content = HBoxContainer.new()
+	_stamp_tray_content.add_theme_constant_override("separation", 10)
+	_stamp_tray_panel.add_child(_stamp_tray_content)
+	_desk_container.add_child(_stamp_tray_panel)
 
 	_ending_panel = PanelContainer.new()
 	_ending_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_ending_panel.visible = false
 	_ending_panel.add_theme_stylebox_override("panel", _make_style(COL_PAPER, COL_DANGER, 3, 18))
-	_center_root.add_child(_ending_panel)
+	_desk_container.add_child(_ending_panel)
 
 
 func _build_right_column(parent: PanelContainer) -> void:
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
+	vb.add_theme_constant_override("separation", 8)
 	parent.add_child(vb)
 
-	_faction_header_lbl = _mk_label(_tr("ui.faction.header"), 15, COL_WARN, true)
+	_faction_header_lbl = _mk_label(_tr("ui.faction.header"), 14, COL_WARN, true)
 	vb.add_child(_faction_header_lbl)
 	for fid in DashTypes.FACTION_KEYS:
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, Color(0.32, 0.35, 0.38), 1, 8))
+		var fdrop := DropZoneScript.new()
+		fdrop.setup(["blackmail"])
+		fdrop.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, Color(0.32, 0.35, 0.38), 1, 6))
+		var target_fid: String = fid
+		fdrop.token_dropped.connect(func(_d: Dictionary):
+			if _engine.factions.spend_blackmail(target_fid):
+				_status_msg = "已動用黑料抵銷／施壓 %s" % _tr("ui.faction.%s" % target_fid)
+				_refresh_all()
+		)
 		var fvb := VBoxContainer.new()
-		fvb.add_theme_constant_override("separation", 4)
-		card.add_child(fvb)
+		fvb.add_theme_constant_override("separation", 3)
+		fdrop.add_child(fvb)
 		var hdr := HBoxContainer.new()
-		var flbl := _mk_label(_tr("ui.faction.%s" % fid), 15, COL_TEXT)
+		var flbl := _mk_label(_tr("ui.faction.%s" % fid), 13, COL_TEXT)
 		flbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var badge := _mk_label(_tr("ui.dev.ok"), 15, COL_MUTED)
+		var badge := _mk_label(_tr("ui.dev.ok"), 13, COL_MUTED)
 		hdr.add_child(flbl)
 		hdr.add_child(badge)
 		fvb.add_child(hdr)
@@ -460,36 +571,40 @@ func _build_right_column(parent: PanelContainer) -> void:
 		var bar := ProgressBar.new()
 		bar.min_value = 0
 		bar.max_value = 100
-		bar.custom_minimum_size = Vector2(0, 20)
+		bar.custom_minimum_size = Vector2(0, 16)
 		bar.show_percentage = false
 		fvb.add_child(bar)
 
-		var tick_lbl := _mk_label(_tr("ui.faction.scale"), 12, COL_MUTED)
+		var tick_lbl := _mk_label(_tr("ui.faction.scale"), 11, COL_MUTED)
 		fvb.add_child(tick_lbl)
 
 		var umb_btn := Button.new()
 		umb_btn.text = _tr("ui.btn.umbrella")
-		umb_btn.add_theme_font_size_override("font_size", 14)
+		umb_btn.add_theme_font_size_override("font_size", 12)
 		umb_btn.pressed.connect(func():
-			if _engine.factions.use_umbrella(fid):
-				_status_msg = _tr("ui.msg.umbrella_ok") % _tr("ui.faction.%s" % fid)
+			if _engine.factions.use_umbrella(target_fid):
+				_status_msg = _tr("ui.msg.umbrella_ok") % _tr("ui.faction.%s" % target_fid)
 				_refresh_all()
 		)
 		fvb.add_child(umb_btn)
-		vb.add_child(card)
+		vb.add_child(fdrop)
 		_faction_bars[fid] = {"bar": bar, "lbl": flbl, "badge": badge, "tick_lbl": tick_lbl, "umb_btn": umb_btn}
 
-	# Deviation chip strip
+	# Draggable Blackmail Folder
+	_blackmail_card = DraggableTokenScript.new()
+	_blackmail_card.setup("blackmail", "黑料夾 (0) — 可拖出抵銷", Color(0.24, 0.16, 0.16), COL_DANGER, COL_TEXT)
+	vb.add_child(_blackmail_card)
+
 	var dev_card := PanelContainer.new()
-	dev_card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, COL_DANGER, 1, 8))
-	_dev_chip_lbl = _mk_label("", 15, COL_TEXT, true)
+	dev_card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, COL_DANGER, 1, 6))
+	_dev_chip_lbl = _mk_label("", 12, COL_TEXT, true)
 	dev_card.add_child(_dev_chip_lbl)
 	vb.add_child(dev_card)
 
-	# 4-tab Evidence Drawer
+	# Evidence Drawer (pull-out history, war notes, anchors, system)
 	_evidence_tabs = TabContainer.new()
 	_evidence_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_evidence_tabs.add_theme_font_size_override("font_size", 14)
+	_evidence_tabs.add_theme_font_size_override("font_size", 12)
 	vb.add_child(_evidence_tabs)
 
 	var t_audit_scroll := ScrollContainer.new()
@@ -501,21 +616,21 @@ func _build_right_column(parent: PanelContainer) -> void:
 
 	var t_notes_scroll := ScrollContainer.new()
 	t_notes_scroll.name = _tr("ui.tab.notes")
-	_ev_notes_lbl = _mk_label("", 15, COL_TEXT, true)
+	_ev_notes_lbl = _mk_label("", 12, COL_TEXT, true)
 	_ev_notes_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t_notes_scroll.add_child(_ev_notes_lbl)
 	_evidence_tabs.add_child(t_notes_scroll)
 
 	var t_anc_scroll := ScrollContainer.new()
 	t_anc_scroll.name = _tr("ui.tab.anchors")
-	_ev_anchors_lbl = _mk_label("", 15, COL_TEXT, true)
+	_ev_anchors_lbl = _mk_label("", 12, COL_TEXT, true)
 	_ev_anchors_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t_anc_scroll.add_child(_ev_anchors_lbl)
 	_evidence_tabs.add_child(t_anc_scroll)
 
 	var t_sys_scroll := ScrollContainer.new()
 	t_sys_scroll.name = _tr("ui.tab.system")
-	_ev_sys_lbl = _mk_label("", 15, COL_TEXT, true)
+	_ev_sys_lbl = _mk_label("", 12, COL_TEXT, true)
 	_ev_sys_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t_sys_scroll.add_child(_ev_sys_lbl)
 	_evidence_tabs.add_child(t_sys_scroll)
@@ -536,11 +651,138 @@ func _begin_next_turn() -> void:
 	_decisions.clear()
 	for _d in _engine.current_docs:
 		_decisions.append({"quota_pct": 60, "falsify_tag": "none", "force_downgrade": false, "cancel_retaliation": false})
+	_verifier.reset_turn(_engine.current_docs.size())
 	_selected_doc_idx = 0
+	_select_default_attachment_for_doc()
+	_revision_popup_open = false
 	_hover_quota = -1
+	_stamp_dragging = false
+	_selected_field_a = ""
+	_stall_seconds = 0.0
 	_ui_mode = "briefing"
 	_status_msg = _tr("ui.msg.turn_started")
 	_refresh_all()
+
+
+func _select_default_attachment_for_doc() -> void:
+	_active_attachment_page_id = ""
+	if _engine == null or _selected_doc_idx >= _engine.current_docs.size():
+		return
+	var pages: Array = _engine.current_docs[_selected_doc_idx].get("pages", []) as Array
+	for p in pages:
+		var pd: Dictionary = p as Dictionary
+		if str(pd.get("kind", "")) == "attachment":
+			_active_attachment_page_id = str(pd.get("page_id", ""))
+			return
+
+
+func _toggle_red_pen_mode() -> void:
+	_red_pen_mode = not _red_pen_mode
+	_selected_field_a = ""
+	if _red_pen_btn != null:
+		_red_pen_btn.button_pressed = _red_pen_mode
+		_red_pen_btn.text = "紅筆標記 [開]" if _red_pen_mode else "紅筆標記 [關]"
+	_status_msg = "紅筆模式已開啟：先點可疑欄位，再點證據欄位連線（免費）" if _red_pen_mode else "已退出紅筆模式"
+	_refresh_all()
+
+
+func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField) -> void:
+	if _ui_mode != "audit" or _engine.current_docs.is_empty():
+		return
+	_stall_seconds = 0.0
+	if not _red_pen_mode:
+		_status_msg = "提示：右鍵或點上方「紅筆標記」開啟雙點連線查驗"
+		_toast_lbl.text = _status_msg
+		return
+	if _selected_field_a == "":
+		_selected_field_a = field_id
+		_status_msg = "已選取 [%s] — 請再點證據欄位完成紅筆連線" % field_id
+		_refresh_field_highlights()
+		_toast_lbl.text = _status_msg
+		return
+	if _selected_field_a == field_id:
+		_selected_field_a = ""
+		_refresh_field_highlights()
+		return
+
+	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
+	var res: Dictionary = _verifier.submit_red_pen_link(_selected_doc_idx, doc, _selected_field_a, field_id)
+	_selected_field_a = ""
+	if bool(res.get("matched", false)):
+		_status_msg = "紅筆標記命中！已解鎖處置章托盤（類別：%s）" % str(res.get("category", ""))
+		_play_stamp_thud()
+	else:
+		_status_msg = "紅筆連線無矛盾，線條轉灰、座鐘前進 +30 分（不扣信任）"
+	if _verifier.is_late_afternoon():
+		_verifier.trigger_telegraph_nag("電報催辦：時鐘已過 16:00，請加速完成今日卷宗歸檔。")
+	_refresh_all()
+
+
+func _on_dossier_coin_dropped(data: Dictionary) -> void:
+	if _ui_mode != "audit" or str(data.get("kind", "")) != "ap_coin":
+		return
+	_stall_seconds = 0.0
+	var res: Dictionary = _verifier.apply_coin_fallback(_engine, _selected_doc_idx)
+	if not bool(res.get("ok", false)):
+		_status_msg = "銅幣查核失敗：%s" % str(res.get("reason", ""))
+	elif bool(res.get("clean_stamp", false)):
+		_status_msg = "深度查核完成：本卷宗清白，已蓋「查無異常」藍章！"
+		_play_stamp_thud()
+	else:
+		_status_msg = "深度查核完成：紅筆已圈出全部破綻（%d 處），已解鎖處置章托盤" % int(res.get("revealed_count", 0))
+		_play_stamp_thud()
+	_refresh_all()
+
+
+func _on_signature_stamp_dropped(data: Dictionary) -> void:
+	if _ui_mode != "audit" or str(data.get("kind", "")) != "stamp":
+		return
+	_stall_seconds = 0.0
+	_stamp_dragging = false
+	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
+	if not _verifier.is_stamp_unlocked(_selected_doc_idx):
+		_status_msg = "尚未解鎖處置章：請先紅筆舉證、拖入 AP 銅幣，或按「無證強制移送」"
+		_toast_lbl.text = _status_msg
+		return
+
+	# Wrongful dispatch -5 trust ONLY if player forced unverified flawed doc
+	var penalty: int = _verifier.apply_wrongful_dispatch_penalty(
+		_engine.factions, _selected_doc_idx, doc, _engine.ctx.calendar.is_despair_mode(_engine.current_turn)
+	)
+
+	var dec: Dictionary = _decisions[_selected_doc_idx]
+	var qv: int = int(dec.get("quota_pct", 60))
+	var offset := Vector2(_rng_fx.randf_range(-3.0, 3.0), _rng_fx.randf_range(-3.0, 3.0))
+	var rot_deg: float = _rng_fx.randf_range(-4.0, 4.0)
+	_verifier.archive_doc(_selected_doc_idx, qv, offset, rot_deg, dec)
+	_play_stamp_thud()
+
+	# Tactile stamp tween + micro-shake + slide-out feedback
+	var tw := create_tween()
+	var orig_pos: Vector2 = _dossier_drop.position
+	tw.tween_property(_dossier_drop, "scale", Vector2(0.97, 0.97), 0.06)
+	tw.tween_property(_dossier_drop, "position", orig_pos + Vector2(4, 3), 0.04)
+	tw.tween_property(_dossier_drop, "position", orig_pos, 0.05)
+	tw.tween_property(_dossier_drop, "scale", Vector2.ONE, 0.08)
+
+	if penalty != 0:
+		_status_msg = "已歸檔（未舉證錯殺 %d 信任）！座鐘 +1.5h" % penalty
+	else:
+		_status_msg = "已蓋章核准 Q%d 並滑入已歸檔木盤！座鐘 +1.5h" % qv
+
+	if _verifier.is_late_afternoon():
+		_verifier.trigger_telegraph_nag("電報催辦：時鐘已過 16:00，總部催促結算（無強制結束）。")
+
+	_revision_popup_open = false
+	_hover_quota = -1
+	_selected_field_a = ""
+
+	if _verifier.all_archived(_engine.current_docs.size()):
+		_on_lock_and_settle()
+	else:
+		_selected_doc_idx = _verifier.get_next_unarchived_index(_engine.current_docs.size(), _selected_doc_idx)
+		_select_default_attachment_for_doc()
+		_refresh_all()
 
 
 func _on_issue_note_clicked() -> void:
@@ -564,6 +806,7 @@ func _on_load_clicked() -> void:
 	var res: Dictionary = _save_mgr.load_from_file("user://greybox_save.json")
 	if bool(res.get("ok", false)):
 		_engine.load_save_state(res.get("state", {}))
+		_verifier.reset_turn(_engine.current_docs.size())
 		_status_msg = _tr("ui.msg.loaded")
 		_refresh_all()
 	else:
@@ -571,21 +814,20 @@ func _on_load_clicked() -> void:
 		_refresh_all()
 
 
-func _get_projected_allocations() -> Dictionary:
-	var alloc := DashTypes.make_empty_flow()
-	for i in range(_engine.current_docs.size()):
-		var d: Dictionary = _engine.current_docs[i]
-		if bool(d.get("is_event_only", false)):
-			continue
-		var q: int = int(_decisions[i]["quota_pct"])
-		if i == _selected_doc_idx and _hover_quota >= 0:
-			q = _hover_quota
-		var base_req := DashTypes.clone_flow(d.get("request", {}))
-		base_req["budget"] = _engine.ledger.apply_inflation_to_budget(int(base_req.get("budget", 0)))
-		var scaled := DashTypes.scale_flow_pct(base_req, q)
-		for k in DashTypes.POOL_KEYS:
-			alloc[k] = int(alloc[k]) + int(scaled[k])
-	return alloc
+func _on_lock_and_settle() -> void:
+	var comm_spend: int = 0
+	if _engine.ctx.calendar.is_audit_turn(_engine.current_turn):
+		if _engine.factions.preview_deviation_pct() > _engine.ctx.get_mod_int("audit_pass_max_pct", 5):
+			comm_spend = mini(_engine.factions.commendation_tokens, _engine.ctx.get_mod_int("commendation_max_per_audit", 2))
+	_last_settlement = _engine.stamp_and_settle_turn(_decisions, comm_spend)
+	if bool(_last_settlement.get("campaign_finished", false)):
+		_ui_mode = "ending"
+	elif not (_last_settlement.get("audit_result", {}) as Dictionary).is_empty():
+		_ui_mode = "audit_result"
+	else:
+		_begin_next_turn()
+		return
+	_refresh_all()
 
 
 func _refresh_all() -> void:
@@ -602,21 +844,45 @@ func _refresh_all() -> void:
 	var b_pu: int = int(_engine.ledger.bombing_cuts_pct.get("pu", 0))
 	var b_tu: int = int(_engine.ledger.bombing_cuts_pct.get("tu", 0))
 	_top_bomb_lbl.text = (_tr("ui.top.bomb_fmt") % [b_pu, b_tu]) if (b_pu > 0 or b_tu > 0) else _tr("ui.top.bomb_none")
-	_top_ap_lbl.text = _tr("ui.top.ap") % [_engine.ap_remaining, _engine.ctx.get_mod_int("base_ap", 2)]
 	_top_audit_lbl.text = (_tr("ui.top.audit_in") % next_audit) if next_audit > 0 else _tr("ui.top.audit_due")
+	_top_clock_lbl.text = "座鐘 %s" % _verifier.format_clock()
 
-	# Left: 5 pools
-	var proj_alloc: Dictionary = _get_projected_allocations()
+	# Rebuild draggable AP copper coins
+	for ch in _coin_tray.get_children():
+		ch.queue_free()
+	var max_ap: int = _engine.ctx.get_mod_int("base_ap", 2)
+	for i in range(max_ap):
+		var active: bool = i < _engine.ap_remaining
+		var coin := DraggableTokenScript.new()
+		coin.setup(
+			"ap_coin",
+			"AP 銅幣" if active else "已用",
+			COL_COIN if active else Color(0.28, 0.25, 0.22),
+			Color(0.95, 0.78, 0.36) if active else Color(0.42, 0.40, 0.36),
+			COL_PAPER if active else COL_MUTED
+		)
+		coin.set_enabled(active and _ui_mode == "audit")
+		_coin_tray.add_child(coin)
+
+	# Left rail: backgrounded 5-pool cards (arithmetic ONLY visible during hover/drag!)
+	var show_preview: bool = (_hover_quota >= 0) or _stamp_dragging
+	var preview_map: Dictionary = _verifier.build_projected_pool_preview(
+		_engine, _decisions, _selected_doc_idx if _hover_quota >= 0 else -1, _hover_quota
+	)
 	for pid in DashTypes.POOL_KEYS:
-		var avail: int = _engine.ledger.get_balance(pid)
-		var opening: int = int(_engine.ledger.last_turn_opening.get(pid, 0))
-		var allocated: int = int(proj_alloc.get(pid, 0))
-		var rem: int = avail - allocated
-		var lbl: Label = _ledger_rows[pid]
-		lbl.text = _tr("ui.pool.row_fmt") % [_tr("ui.pool.%s" % pid), opening, avail, allocated, rem]
-		lbl.add_theme_color_override("font_color", COL_DANGER if rem < 0 else COL_TEXT)
+		var pinfo: Dictionary = preview_map[pid]
+		var alert: String = str(pinfo["alert"])
+		var alert_zh: String = "充足" if alert == "ok" else ("警戒" if alert == "warn" else "赤字!")
+		var row: Dictionary = _ledger_rows[pid]
+		var slbl: Label = row["stock_lbl"]
+		var plbl: Label = row["preview_lbl"]
+		slbl.text = "%s：%d  [%s]" % [_tr("ui.pool.%s" % pid), int(pinfo["avail"]), alert_zh]
+		slbl.add_theme_color_override("font_color", COL_DANGER if alert == "danger" else (COL_WARN if alert == "warn" else COL_TEXT))
+		plbl.visible = show_preview
+		if show_preview:
+			plbl.text = "┄ 預扣 %d  |  鉛筆結餘 %d" % [int(pinfo["allocated"]), int(pinfo["remaining"])]
 
-	# Notes
+	# War notes
 	var infl: Dictionary = _engine.ledger.get_inflation_info()
 	var ban_txt: String = (_tr("ui.note.banned") % _engine.factions.note_ban_turns_remaining) if _engine.factions.note_ban_turns_remaining > 0 else ""
 	var ref_txt: String = _tr("ui.note.refusal") if bool(infl.get("refusal", false)) else ""
@@ -627,29 +893,35 @@ func _refresh_all() -> void:
 		ref_txt,
 		_engine.ledger.regular_cash_available,
 	]
-	_issue_note_btn.disabled = _engine.campaign_finished or _engine.factions.note_ban_turns_remaining > 0 or (_engine.ledger.notes_issued_this_turn * 20 >= _engine.ctx.get_mod_int("note_cap_per_turn", 40))
+	_issue_note_btn.disabled = _engine.campaign_finished or _engine.factions.note_ban_turns_remaining > 0
 
-	# Logistics lights (hidden if OKH retaliation active!)
+	# Logistics map node state (respects OKH retaliation hide rule)
 	var hide_lights: bool = _engine.factions.okh_retaliation_active
-	var tu_rem: int = _engine.ledger.get_balance("tu") - int(proj_alloc.get("tu", 0))
-	for light in _hub_lights:
+	var tu_rem: int = int((preview_map["tu"] as Dictionary)["remaining"])
+	for mf_id in _map_fields.keys():
+		var mf: InspectableField = _map_fields[mf_id] as InspectableField
+		mf.set_red_pen_active(_red_pen_mode)
 		if hide_lights:
-			light.color = Color(0.42, 0.44, 0.46)
-		elif tu_rem < 0:
-			light.color = COL_DANGER
-		elif tu_rem < 20:
-			light.color = COL_WARN
-		else:
-			light.color = COL_OK
-	_logistics_lbl.text = _tr("ui.log.hidden") if hide_lights else (_tr("ui.log.balance") % [maxi(0, tu_rem), maxi(0, -tu_rem)])
+			mf.set_highlight_state("wrong")
+	_logistics_lbl.text = _tr("ui.log.hidden") if hide_lights else ("運力警戒：%s" % ("吃緊" if tu_rem < 20 else "暢通"))
+
+	# Wooden trays thickness
+	var total_docs: int = _engine.current_docs.size()
+	var arch_n: int = _verifier.get_archived_count()
+	var pend_n: int = maxi(0, total_docs - arch_n)
+	_pending_tray_lbl.text = "待辦木盤：%d 份" % pend_n
+	_pending_stack_bar.custom_minimum_size = Vector2(0, maxi(4, pend_n * 6))
+	_archived_tray_lbl.text = "已歸檔木盤：%d 份" % arch_n
+	_archived_stack_bar.custom_minimum_size = Vector2(0, maxi(4, arch_n * 6))
+
+	_update_telegraph_banner()
 	_toast_lbl.text = _status_msg
 
-	# Right: Faction bars
+	# Right column: Factions + Blackmail Folder
 	for fid in DashTypes.FACTION_KEYS:
 		var info: Dictionary = _faction_bars[fid]
 		var val: int = _engine.factions.get_trust(fid)
-		var bar: ProgressBar = info["bar"]
-		bar.value = val
+		(info["bar"] as ProgressBar).value = val
 		var badge: Label = info["badge"]
 		if val < 15:
 			badge.text = _tr("ui.faction.badge_purge")
@@ -666,18 +938,29 @@ func _refresh_all() -> void:
 		else:
 			badge.text = _tr("ui.faction.badge_ok") % val
 			badge.add_theme_color_override("font_color", COL_TEXT)
-		var ub: Button = info["umb_btn"]
-		ub.disabled = not (_engine.factions.can_use_umbrella(fid) and _engine.factions.under_investigation)
+		(info["umb_btn"] as Button).disabled = not (_engine.factions.can_use_umbrella(fid) and _engine.factions.under_investigation)
+
+	var bm_cnt: int = _engine.factions.get_total_blackmail()
+	_blackmail_card.setup("blackmail", "黑料夾 (%d) — 可拖至派系抵銷" % bm_cnt, Color(0.26, 0.16, 0.16), COL_DANGER, COL_TEXT)
+	_blackmail_card.set_enabled(bm_cnt > 0)
 
 	_dev_chip_lbl.text = _tr("ui.dev.chip") % [
 		_engine.factions.preview_deviation_pct(),
-		_engine.factions.get_total_blackmail(),
+		bm_cnt,
 		_engine.factions.commendation_tokens,
 		_tr("ui.dev.inv") if _engine.factions.under_investigation else _tr("ui.dev.ok"),
 	]
 
 	_refresh_evidence_drawer()
 	_refresh_center()
+
+
+func _update_telegraph_banner() -> void:
+	if _verifier.last_telegraph_reason != "":
+		_telegraph_panel.visible = true
+		_telegraph_lbl.text = _verifier.last_telegraph_reason
+	else:
+		_telegraph_panel.visible = false
 
 
 func _refresh_evidence_drawer() -> void:
@@ -688,8 +971,8 @@ func _refresh_evidence_drawer() -> void:
 		var e: Dictionary = _engine.audit_log[i]
 		var doc_id: String = str(e.get("source_doc_id", ""))
 		var b := Button.new()
-		b.text = "T%d %s | %s | %s" % [int(e.get("issued_turn", 0)), doc_id, str(e.get("decision_stamp", "")), str(e.get("falsify_tag", "none"))]
-		b.add_theme_font_size_override("font_size", 13)
+		b.text = "T%d %s | %s" % [int(e.get("issued_turn", 0)), doc_id, str(e.get("decision_stamp", ""))]
+		b.add_theme_font_size_override("font_size", 11)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(func(): _open_audit_comparison(doc_id))
 		_ev_audit_list.add_child(b)
@@ -705,14 +988,11 @@ func _refresh_evidence_drawer() -> void:
 	for aid in _engine.anchors.states.keys():
 		var st: Dictionary = _engine.anchors.states[aid]
 		var st_key: String = str(st.get("state", "stable"))
-		var tps: Array = st.get("turning_points", [])
 		a_lines.append("• %s — %s\n  %s" % [
 			_tr("anc.%s.role" % aid, aid),
 			_tr("ui.anc_state.%s" % st_key, st_key),
 			_tr("anc.%s.msg_%s" % [aid, st_key], ""),
 		])
-		if not tps.is_empty():
-			a_lines.append("  [%s]" % ", ".join(tps))
 	_ev_anchors_lbl.text = "\n\n".join(a_lines)
 
 	_ev_sys_lbl.text = "Intel: %s\nMiss: %d / %d\nConsErr: %d | NegPool: %d\nSeed: %d\nLang: %s" % [
@@ -727,7 +1007,6 @@ func _refresh_evidence_drawer() -> void:
 
 
 func _open_audit_comparison(doc_id: String) -> void:
-	_compare_doc_id = doc_id
 	var found: Dictionary = {}
 	for e in _engine.audit_log:
 		if str(e.get("source_doc_id", "")) == doc_id:
@@ -749,17 +1028,26 @@ func _open_audit_comparison(doc_id: String) -> void:
 
 func _refresh_center() -> void:
 	_briefing_panel.visible = (_ui_mode == "briefing" or _ui_mode == "audit_result")
-	_doc_tabs_bar.visible = (_ui_mode == "audit")
-	_paper_panel.visible = (_ui_mode == "audit")
+	_dual_pane_box.visible = (_ui_mode == "audit")
+	_stamp_tray_panel.visible = (_ui_mode == "audit" or _ui_mode == "audit_result")
 	_ending_panel.visible = (_ui_mode == "ending")
 
+	_field_registry.clear()
+	for mf_id in _map_fields.keys():
+		_field_registry[mf_id] = _map_fields[mf_id]
+
 	if _ui_mode == "briefing":
+		_red_pen_overlay.clear_segments()
 		_build_briefing_content()
 	elif _ui_mode == "audit_result":
+		_red_pen_overlay.clear_segments()
 		_build_audit_result_content()
 	elif _ui_mode == "audit":
-		_build_doc_tabs_and_paper()
+		_build_dual_pane_dossier()
+		_build_stamp_tray()
+		call_deferred("_redraw_red_pen_links")
 	elif _ui_mode == "ending":
+		_red_pen_overlay.clear_segments()
 		_build_ending_content()
 
 
@@ -771,20 +1059,12 @@ func _build_briefing_content() -> void:
 	_briefing_panel.add_child(vb)
 
 	vb.add_child(_mk_label(_tr("ui.brief.title") % [_engine.current_turn, _engine.ctx.calendar.get_ym(_engine.current_turn)], 22, COL_PAPER_TEXT))
-	var fin: Dictionary = _turn_start_data.get("financing", {})
-	var roll_n: int = int(fin.get("rollovers", 0))
-	var bomb: Dictionary = _turn_start_data.get("bombing_event", {})
-	if not bomb.is_empty():
-		vb.add_child(_mk_label("⚠ %s -%d%% (sum -%d%%)" % [str(bomb["pool"]).to_upper(), int(bomb["pct"]), int(bomb["total_cut_pct"])], 16, COL_DANGER, true))
-	if roll_n > 0:
-		vb.add_child(_mk_label("⚠ Rollover: %d (+%d%% Disc.)" % [roll_n, roll_n * 5], 16, COL_DANGER, true))
-	if bool(fin.get("supplier_refusal", false)):
-		vb.add_child(_mk_label("⚠ %s (+4%% Disc.)" % _tr("ui.flag.cash_only"), 16, COL_DANGER, true))
+	vb.add_child(_mk_label("操作提示：左主卷宗、右附件並排；右鍵開紅筆雙點連線（免費），標對解鎖木柄印章；或拖 AP 銅幣兜底查核；點「核准實撥」劃改整數，再拖印章到簽章欄歸檔。", 13, Color(0.28, 0.24, 0.18), true))
 
 	var due: Array = _turn_start_data.get("due_events", [])
-	vb.add_child(_mk_label(_tr("ui.brief.due_hdr") % due.size(), 17, COL_PAPER_TEXT))
+	vb.add_child(_mk_label(_tr("ui.brief.due_hdr") % due.size(), 16, COL_PAPER_TEXT))
 	if due.is_empty():
-		vb.add_child(_mk_label(_tr("ui.brief.none"), 15, Color(0.35, 0.35, 0.35)))
+		vb.add_child(_mk_label(_tr("ui.brief.none"), 14, Color(0.35, 0.35, 0.35)))
 	else:
 		var scroll := ScrollContainer.new()
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -792,24 +1072,22 @@ func _build_briefing_content() -> void:
 		dvb.add_theme_constant_override("separation", 6)
 		for evt in due:
 			var hb := HBoxContainer.new()
-			hb.add_theme_constant_override("separation", 10)
 			var src_id: String = str(evt.get("source_doc_id", ""))
-			var tscope: String = str(evt.get("target_scope", ""))
-			var rep_arr: Array = evt.get("reports", []) as Array
-			var rep_txt: String = ""
-			if not rep_arr.is_empty():
-				rep_txt = " — " + _tr(str((rep_arr[0] as Dictionary).get("text_key", "")), "")
-			var txt := _mk_label("• [%s] %s → %s%s" % [str(evt.get("trigger_type", "")), src_id, _tr("anc.%s.role" % tscope, tscope), rep_txt], 14, COL_PAPER_TEXT, true)
+			var txt := _mk_label("• [%s] %s [當年印痕]" % [str(evt.get("trigger_type", "")), src_id], 13, COL_PAPER_TEXT, true)
 			txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(txt)
 			var cmp := Button.new()
 			cmp.text = _tr("ui.btn.view_source")
-			cmp.add_theme_font_size_override("font_size", 13)
+			cmp.add_theme_font_size_override("font_size", 12)
 			cmp.pressed.connect(func(): _open_audit_comparison(src_id))
 			hb.add_child(cmp)
 			dvb.add_child(hb)
 		scroll.add_child(dvb)
 		vb.add_child(scroll)
+
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(sp)
 
 	var go_btn := Button.new()
 	go_btn.text = _tr("ui.btn.enter_audit")
@@ -817,209 +1095,324 @@ func _build_briefing_content() -> void:
 	go_btn.add_theme_font_size_override("font_size", 16)
 	go_btn.pressed.connect(func():
 		_ui_mode = "audit"
-		_refresh_center()
+		_stall_seconds = 0.0
+		_refresh_all()
 	)
 	vb.add_child(go_btn)
 
 
-func _build_doc_tabs_and_paper() -> void:
-	for ch in _doc_tabs_bar.get_children():
+func _build_dual_pane_dossier() -> void:
+	for ch in _dossier_main_vb.get_children():
 		ch.queue_free()
-	for i in range(_engine.current_docs.size()):
-		var d: Dictionary = _engine.current_docs[i]
-		var btn := Button.new()
-		var mark: String = "✓" if bool(d.get("inspected", false)) else ""
-		btn.text = "#%d %s %s" % [i + 1, _tr("ui.doctype.%s" % str(d.get("doc_type", ""))), mark]
-		btn.add_theme_font_size_override("font_size", 14)
-		btn.toggle_mode = true
-		btn.button_pressed = (i == _selected_doc_idx)
-		var idx: int = i
-		btn.pressed.connect(func():
-			_selected_doc_idx = idx
-			_hover_quota = -1
-			_refresh_all()
-		)
-		_doc_tabs_bar.add_child(btn)
-
-	for ch in _paper_panel.get_children():
+	for ch in _attach_vb.get_children():
 		ch.queue_free()
 	if _engine.current_docs.is_empty():
 		return
+
 	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
 	var dec: Dictionary = _decisions[_selected_doc_idx]
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	_paper_panel.add_child(vb)
+	var field_vals: Dictionary = _verifier.get_doc_field_display_map(_engine, doc)
 
-	var flags: PackedStringArray = PackedStringArray()
-	if bool(doc.get("cash_only", false)): flags.append(_tr("ui.flag.cash_only"))
-	if bool(doc.get("waive_audit_requested", false)): flags.append(_tr("ui.flag.waive_audit"))
-	if bool(doc.get("is_emergency_order", false)): flags.append(_tr("ui.flag.emergency"))
-	if bool(doc.get("is_extreme_order", false)): flags.append(_tr("ui.flag.extreme"))
-	if bool(doc.get("intel_degraded", false)): flags.append(_tr("ui.flag.intel_cut"))
-	if bool(doc.get("compound_anomaly", false)): flags.append(_tr("ui.flag.compound"))
-
+	# Header: doc title + queue position (NO system anomaly hint, NO flaw warning light!)
+	var hdr := HBoxContainer.new()
 	var tk: String = str(doc.get("text_key", ""))
 	var doc_title: String = _tr("%s.title" % tk, str(doc.get("source_id", "")))
-	var doc_body: String = _tr("%s.body" % tk, "")
-
-	vb.add_child(_mk_label("%s  |  %s  %s" % [str(doc["doc_id"]), doc_title, " ".join(flags)], 19, COL_PAPER_TEXT, true))
-	if doc_body != "":
-		vb.add_child(_mk_label(doc_body, 15, Color(0.22, 0.20, 0.16), true))
-
-	# 7-column paper table
-	var grid := GridContainer.new()
-	grid.columns = 7
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 4)
-	var base_req := DashTypes.clone_flow(doc.get("request", {}))
-	base_req["budget"] = _engine.ledger.apply_inflation_to_budget(int(base_req.get("budget", 0)))
-	var header_keys: Array[String] = ["ui.col.type", "ui.col.faction", "ui.col.budget", "ui.col.fuel", "ui.col.ammo", "ui.col.pu", "ui.col.tu"]
-	for hk in header_keys:
-		grid.add_child(_mk_label(_tr(hk), 14, Color(0.28, 0.25, 0.20)))
-	var vals: Array[String] = [
-		_tr("ui.doctype.%s" % str(doc.get("doc_type", ""))),
-		_tr("ui.faction.%s" % str(doc.get("faction_id", ""))),
-		str(int(base_req["budget"])),
-		str(int(base_req["fuel"])),
-		str(int(base_req["ammo"])),
-		str(int(base_req["pu"])),
-		str(int(base_req["tu"])),
-	]
-	for v in vals:
-		grid.add_child(_mk_label(v, 15, COL_PAPER_TEXT))
-	vb.add_child(grid)
-
-	var clues: Array = doc.get("surface_clues", [])
-	var clue_texts: PackedStringArray = PackedStringArray()
-	for cl in clues:
-		var cs: String = str(cl)
-		if cs.begins_with("clue."):
-			clue_texts.append(_tr(cs, cs))
-	var flaw_txt: String = "UNINSPECTED" if not bool(doc.get("inspected", false)) else ("FLAW: %s" % str(doc.get("flaw_type", "none")))
-	var aid_doc: String = str(doc.get("anchor_id", "none"))
-	var aid_txt: String = _tr("anc.%s.role" % aid_doc, aid_doc) if aid_doc != "none" else "—"
-	vb.add_child(_mk_label("%s\n[%s]  |  %s" % [
-		" / ".join(clue_texts) if not clue_texts.is_empty() else ", ".join(clues),
-		flaw_txt,
-		aid_txt,
-	], 14, COL_PAPER_TEXT, true))
-
-	# Inspect button
-	var inspect_btn := Button.new()
-	inspect_btn.text = _tr("ui.btn.inspect") if not bool(doc.get("inspected", false)) else _tr("ui.btn.inspected")
-	inspect_btn.add_theme_font_size_override("font_size", 15)
-	inspect_btn.disabled = bool(doc.get("inspected", false)) or _engine.ap_remaining <= 0
-	inspect_btn.pressed.connect(func():
-		var res: Dictionary = _engine.inspect_doc(_selected_doc_idx)
-		_status_msg = "INSPECT: %s" % str(res.get("flaw_type", "none")) if bool(res.get("ok", false)) else str(res.get("reason", ""))
+	var title_lbl := _mk_label("%s  |  %s" % [str(doc["doc_id"]), doc_title], 17, COL_PAPER_TEXT, true)
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(title_lbl)
+	if _verifier.is_clean_blue_stamped(_selected_doc_idx):
+		var clean_badge := _mk_label("【查無異常】", 14, COL_INK_BLUE)
+		hdr.add_child(clean_badge)
+	var prev_btn := Button.new()
+	prev_btn.text = "◀"
+	prev_btn.add_theme_font_size_override("font_size", 12)
+	prev_btn.pressed.connect(func():
+		_selected_doc_idx = (_selected_doc_idx - 1 + _engine.current_docs.size()) % _engine.current_docs.size()
+		_select_default_attachment_for_doc()
+		_revision_popup_open = false
+		_hover_quota = -1
+		_selected_field_a = ""
 		_refresh_all()
 	)
-	vb.add_child(inspect_btn)
+	var next_btn := Button.new()
+	next_btn.text = "▶"
+	next_btn.add_theme_font_size_override("font_size", 12)
+	next_btn.pressed.connect(func():
+		_selected_doc_idx = (_selected_doc_idx + 1) % _engine.current_docs.size()
+		_select_default_attachment_for_doc()
+		_revision_popup_open = false
+		_hover_quota = -1
+		_selected_field_a = ""
+		_refresh_all()
+	)
+	hdr.add_child(prev_btn)
+	hdr.add_child(next_btn)
+	_dossier_main_vb.add_child(hdr)
 
-	# Stamp tray (4 dual-coded tiers + shortfall disabling)
-	vb.add_child(_mk_label(_tr("ui.stamp.header"), 15, COL_PAPER_TEXT))
-	var stamp_row := HBoxContainer.new()
-	stamp_row.add_theme_constant_override("separation", 8)
-	var tiers_meta: Array[Dictionary] = [
-		{"q": 100, "label": _tr("ui.stamp.q100")},
-		{"q": 60, "label": _tr("ui.stamp.q60")},
-		{"q": 30, "label": _tr("ui.stamp.q30")},
-		{"q": 0, "label": _tr("ui.stamp.q0")},
-	]
-	var is_cash_only: bool = bool(doc.get("cash_only", false))
-	var cur_q: int = int(dec["quota_pct"])
-	for tm in tiers_meta:
-		var qv: int = int(tm["q"])
-		var cand: Dictionary = DashTypes.scale_flow_pct(base_req, qv)
-		var gap_parts: PackedStringArray = PackedStringArray()
-		if not bool(doc.get("is_event_only", false)) and qv > 0:
-			for pk in DashTypes.POOL_KEYS:
-				var need: int = int(cand[pk])
-				var have: int = _engine.ledger.regular_cash_available if (is_cash_only and pk == "budget") else _engine.ledger.get_balance(pk)
-				if need > have:
-					gap_parts.append("%s-%d" % [pk, need - have])
-		var sb := Button.new()
-		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb.custom_minimum_size = Vector2(0, 50)
-		sb.add_theme_font_size_override("font_size", 14)
-		sb.toggle_mode = true
-		sb.button_pressed = (cur_q == qv)
-		if not gap_parts.is_empty():
-			sb.text = "%s\n(%s)" % [str(tm["label"]), " ".join(gap_parts)]
-			sb.disabled = true
-		else:
-			sb.text = str(tm["label"])
-			sb.mouse_entered.connect(func():
+	var doc_body: String = _tr("%s.body" % tk, "")
+	if doc_body != "":
+		_dossier_main_vb.add_child(_mk_label(doc_body, 13, Color(0.24, 0.21, 0.16), true))
+
+	# 8 InspectableField nodes on main sheet (NO flaw suggestion!)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	var pages: Array = doc.get("pages", []) as Array
+	var main_fields: Array = []
+	for p in pages:
+		if str((p as Dictionary).get("page_id", "")) == "main":
+			main_fields = (p as Dictionary).get("fields", []) as Array
+			break
+	for fspec in main_fields:
+		var fs: Dictionary = fspec as Dictionary
+		var fid_key: String = str(fs.get("field_id", ""))
+		var flbl: String = str(fs.get("label", fid_key))
+		var fval: String = str(field_vals.get(fid_key, ""))
+		var node := InspectableFieldScript.new()
+		node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		node.setup(fid_key, flbl, fval, true)
+		node.set_red_pen_active(_red_pen_mode)
+		node.field_clicked.connect(_on_inspectable_field_clicked)
+		grid.add_child(node)
+		_field_registry[fid_key] = node
+	_dossier_main_vb.add_child(grid)
+
+	# On-paper "核准實撥" revision cell (click -> inline 4-tier circle strip; NO 4-tier button row!)
+	var cur_q: int = int(dec.get("quota_pct", 60))
+	var rev_cell := PanelContainer.new()
+	rev_cell.add_theme_stylebox_override("panel", _make_style(Color(0.97, 0.94, 0.88), COL_INK_RED, 1, 6))
+	var rev_vb := VBoxContainer.new()
+	rev_vb.add_theme_constant_override("separation", 4)
+	rev_cell.add_child(rev_vb)
+
+	var rev_btn := Button.new()
+	var req_disp: String = str(field_vals.get("main.demand", ""))
+	if cur_q < 100:
+		rev_btn.text = "核准實撥：[紅筆劃改 %s] → 批示 %d%%（點擊修改）" % [req_disp, cur_q]
+	else:
+		rev_btn.text = "核准實撥：全額 %d%%（點擊打開圈選條）" % cur_q
+	rev_btn.add_theme_font_size_override("font_size", 13)
+	rev_btn.pressed.connect(func():
+		_revision_popup_open = not _revision_popup_open
+		_hover_quota = -1
+		_build_dual_pane_dossier()
+	)
+	rev_vb.add_child(rev_btn)
+
+	if _revision_popup_open:
+		var opt_row := HBoxContainer.new()
+		opt_row.add_theme_constant_override("separation", 6)
+		var opts: Array[Dictionary] = _verifier.build_quota_options(_engine, doc)
+		for opt in opts:
+			var qv: int = int(opt["quota_pct"])
+			var ob := Button.new()
+			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ob.add_theme_font_size_override("font_size", 12)
+			ob.disabled = bool(opt["disabled"])
+			ob.text = ("○ %d%%" % qv) if not ob.disabled else ("%d%%\n(%s)" % [qv, str(opt["gap_text"])])
+			if cur_q == qv:
+				ob.text = "● %d%%" % qv
+			ob.mouse_entered.connect(func():
 				_hover_quota = qv
 				_refresh_all()
 			)
-			sb.mouse_exited.connect(func():
+			ob.mouse_exited.connect(func():
 				_hover_quota = -1
 				_refresh_all()
 			)
-			sb.pressed.connect(func():
+			ob.pressed.connect(func():
 				_decisions[_selected_doc_idx]["quota_pct"] = qv
+				_revision_popup_open = false
+				_hover_quota = -1
 				_refresh_all()
 			)
-		stamp_row.add_child(sb)
-	vb.add_child(stamp_row)
+			opt_row.add_child(ob)
+		rev_vb.add_child(opt_row)
+	_dossier_main_vb.add_child(rev_cell)
 
-	# Contextual action stamps
-	var act_row := HBoxContainer.new()
-	act_row.add_theme_constant_override("separation", 10)
-	var dark_cb := CheckButton.new()
-	dark_cb.text = _tr("ui.stamp.extreme") if bool(doc.get("is_extreme_order", false)) else (_tr("ui.stamp.dark_edit") % _engine.ctx.get_mod_int("dark_edit_pct", 7))
-	dark_cb.add_theme_font_size_override("font_size", 14)
-	dark_cb.button_pressed = str(dec.get("falsify_tag", "none")) != "none"
-	dark_cb.toggled.connect(func(on: bool):
-		_decisions[_selected_doc_idx]["falsify_tag"] = ("extreme_disobey" if bool(doc.get("is_extreme_order", false)) else "dark_edit") if on else "none"
+	# Attachment Pull-out Tabs (zero clock cost to flip!)
+	var att_tabs := HBoxContainer.new()
+	att_tabs.add_theme_constant_override("separation", 6)
+	att_tabs.add_child(_mk_label("附件頁籤：", 12, Color(0.32, 0.28, 0.22)))
+	var active_att_dict: Dictionary = {}
+	for p in pages:
+		var pd: Dictionary = p as Dictionary
+		if str(pd.get("kind", "")) != "attachment":
+			continue
+		var pid_tab: String = str(pd.get("page_id", ""))
+		if _active_attachment_page_id == "":
+			_active_attachment_page_id = pid_tab
+		if pid_tab == _active_attachment_page_id:
+			active_att_dict = pd
+		var tb := Button.new()
+		tb.text = str(pd.get("title", pid_tab))
+		tb.toggle_mode = true
+		tb.button_pressed = (pid_tab == _active_attachment_page_id)
+		tb.add_theme_font_size_override("font_size", 12)
+		tb.pressed.connect(func():
+			_active_attachment_page_id = pid_tab
+			_stall_seconds = 0.0
+			_refresh_all()
+		)
+		att_tabs.add_child(tb)
+	_dossier_main_vb.add_child(att_tabs)
+
+	# Signature Drop Zone (drag Wooden-Handle Stamp here to archive!)
+	var sig_zone := DropZoneScript.new()
+	sig_zone.setup(["stamp"])
+	sig_zone.custom_minimum_size = Vector2(0, 56)
+	sig_zone.add_theme_stylebox_override("panel", _make_style(
+		Color(0.96, 0.92, 0.84),
+		COL_INK_RED if _verifier.is_stamp_unlocked(_selected_doc_idx) else Color(0.55, 0.50, 0.42),
+		2, 8
+	))
+	sig_zone.token_dropped.connect(_on_signature_stamp_dropped)
+	var sig_lbl := _mk_label(
+		"【簽章欄】拖曳下方「木柄處置章」至此放開歸檔（已歸檔：%s）" % ("是" if _verifier.is_archived(_selected_doc_idx) else "否"),
+		13, COL_INK_RED if _verifier.is_stamp_unlocked(_selected_doc_idx) else Color(0.42, 0.38, 0.32), true
+	)
+	sig_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sig_zone.add_child(sig_lbl)
+	_dossier_main_vb.add_child(sig_zone)
+
+	# Right Pane: Pulled Attachment Side-by-Side
+	_attach_vb.add_child(_mk_label("附件並排對照區（翻頁不扣時鐘）", 14, Color(0.32, 0.27, 0.20)))
+	if not active_att_dict.is_empty():
+		_attach_vb.add_child(_mk_label(str(active_att_dict.get("title", "")), 16, COL_PAPER_TEXT))
+		var afields: Array = active_att_dict.get("fields", []) as Array
+		for af in afields:
+			var afd: Dictionary = af as Dictionary
+			var afid: String = str(afd.get("field_id", ""))
+			var anode := InspectableFieldScript.new()
+			anode.setup(afid, str(afd.get("label", afid)), str(afd.get("display_val", "")), true)
+			anode.set_red_pen_active(_red_pen_mode)
+			anode.field_clicked.connect(_on_inspectable_field_clicked)
+			_attach_vb.add_child(anode)
+			_field_registry[afid] = anode
+	else:
+		_attach_vb.add_child(_mk_label("（此卷宗無附件）", 13, Color(0.45, 0.42, 0.36)))
+
+	_attach_vb.add_child(_mk_label("紅筆連線紀錄：", 12, Color(0.35, 0.30, 0.24)))
+	var links: Array = _verifier.get_links(_selected_doc_idx)
+	if links.is_empty():
+		_attach_vb.add_child(_mk_label("尚未連線。右鍵開啟紅筆，雙點「主表欄位」↔「證據欄位」。", 12, Color(0.42, 0.38, 0.32), true))
+	else:
+		for lk in links:
+			var lkd: Dictionary = lk as Dictionary
+			var ok_l: bool = bool(lkd.get("valid", false))
+			var col_l: Color = COL_INK_RED if ok_l else Color(0.45, 0.45, 0.45)
+			var tag_l: String = "✓ 矛盾命中" if ok_l else "✗ 無矛盾(灰)"
+			_attach_vb.add_child(_mk_label("%s：%s ↔ %s" % [tag_l, str(lkd["a"]), str(lkd["b"])], 12, col_l, true))
+
+	_refresh_field_highlights()
+
+
+func _build_stamp_tray() -> void:
+	for ch in _stamp_tray_content.get_children():
+		ch.queue_free()
+	var unlocked: bool = _verifier.is_stamp_unlocked(_selected_doc_idx)
+
+	var stamp := DraggableTokenScript.new()
+	stamp.setup(
+		"stamp",
+		"木柄處置章 [拖至簽章欄]" if unlocked else "處置章已鎖（待舉證）",
+		Color(0.62, 0.16, 0.14) if unlocked else Color(0.30, 0.26, 0.24),
+		Color(0.92, 0.72, 0.42) if unlocked else Color(0.48, 0.44, 0.40),
+		COL_PAPER
+	)
+	stamp.set_enabled(unlocked)
+	stamp.drag_started.connect(func(_k: String):
+		_stamp_dragging = true
 		_refresh_all()
 	)
-	act_row.add_child(dark_cb)
+	stamp.drag_ended.connect(func(_k: String):
+		_stamp_dragging = false
+		_refresh_all()
+	)
+	_stamp_tray_content.add_child(stamp)
+
+	if not unlocked:
+		var force_btn := Button.new()
+		force_btn.text = "無證強制解鎖（誤判 −5 信任）"
+		force_btn.add_theme_font_size_override("font_size", 12)
+		force_btn.pressed.connect(func():
+			var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
+			_verifier.force_unlock_without_evidence(_selected_doc_idx, doc)
+			_status_msg = "已強制解鎖處置章：若本單含破綻，蓋章歸檔時將觸發錯殺 −5 信任"
+			_refresh_all()
+		)
+		_stamp_tray_content.add_child(force_btn)
+
+	# Contextual paper-clip options preserved
+	var dec: Dictionary = _decisions[_selected_doc_idx]
+	var dark_cb := CheckButton.new()
+	dark_cb.text = "暗改"
+	dark_cb.add_theme_font_size_override("font_size", 12)
+	dark_cb.button_pressed = str(dec.get("falsify_tag", "none")) != "none"
+	dark_cb.toggled.connect(func(on: bool):
+		var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
+		_decisions[_selected_doc_idx]["falsify_tag"] = ("extreme_disobey" if bool(doc.get("is_extreme_order", false)) else "dark_edit") if on else "none"
+	)
+	_stamp_tray_content.add_child(dark_cb)
 
 	var down_cb := CheckButton.new()
-	down_cb.text = _tr("ui.stamp.downgrade")
-	down_cb.add_theme_font_size_override("font_size", 14)
+	down_cb.text = "降規"
+	down_cb.add_theme_font_size_override("font_size", 12)
 	down_cb.button_pressed = bool(dec.get("force_downgrade", false))
 	down_cb.toggled.connect(func(on: bool): _decisions[_selected_doc_idx]["force_downgrade"] = on)
-	act_row.add_child(down_cb)
-
-	var comm_cb := CheckButton.new()
-	comm_cb.text = _tr("ui.stamp.comm_cancel")
-	comm_cb.add_theme_font_size_override("font_size", 14)
-	comm_cb.disabled = _engine.factions.commendation_tokens <= 0
-	comm_cb.button_pressed = bool(dec.get("cancel_retaliation", false))
-	comm_cb.toggled.connect(func(on: bool): _decisions[_selected_doc_idx]["cancel_retaliation"] = on)
-	act_row.add_child(comm_cb)
-	vb.add_child(act_row)
+	_stamp_tray_content.add_child(down_cb)
 
 	var sp := Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.add_child(sp)
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stamp_tray_content.add_child(sp)
 
-	var lock_btn := Button.new()
-	lock_btn.text = _tr("ui.btn.lock_settle") % _engine.current_turn
-	lock_btn.custom_minimum_size = Vector2(0, 52)
-	lock_btn.add_theme_font_size_override("font_size", 17)
-	lock_btn.pressed.connect(_on_lock_and_settle)
-	vb.add_child(lock_btn)
+	var settle_btn := Button.new()
+	settle_btn.text = "提前結算回合"
+	settle_btn.add_theme_font_size_override("font_size", 12)
+	settle_btn.pressed.connect(_on_lock_and_settle)
+	_stamp_tray_content.add_child(settle_btn)
 
 
-func _on_lock_and_settle() -> void:
-	var comm_spend: int = 0
-	if _engine.ctx.calendar.is_audit_turn(_engine.current_turn):
-		if _engine.factions.preview_deviation_pct() > _engine.ctx.get_mod_int("audit_pass_max_pct", 5):
-			comm_spend = mini(_engine.factions.commendation_tokens, _engine.ctx.get_mod_int("commendation_max_per_audit", 2))
-	_last_settlement = _engine.stamp_and_settle_turn(_decisions, comm_spend)
-	if bool(_last_settlement.get("campaign_finished", false)):
-		_ui_mode = "ending"
-	elif not (_last_settlement.get("audit_result", {}) as Dictionary).is_empty():
-		_ui_mode = "audit_result"
-	else:
-		_begin_next_turn()
+func _refresh_field_highlights() -> void:
+	var links: Array = _verifier.get_links(_selected_doc_idx)
+	for fid_key in _field_registry.keys():
+		var node: InspectableField = _field_registry[fid_key] as InspectableField
+		if not is_instance_valid(node):
+			continue
+		node.set_red_pen_active(_red_pen_mode)
+		var state: String = "normal"
+		if fid_key == _selected_field_a:
+			state = "selected"
+		else:
+			for lk in links:
+				var lkd: Dictionary = lk as Dictionary
+				if str(lkd.get("a", "")) == fid_key or str(lkd.get("b", "")) == fid_key:
+					state = "ok" if bool(lkd.get("valid", false)) else "wrong"
+					break
+		node.set_highlight_state(state)
+	call_deferred("_redraw_red_pen_links")
+
+
+func _redraw_red_pen_links() -> void:
+	if _red_pen_overlay == null:
 		return
-	_refresh_all()
+	var segs: Array[Dictionary] = []
+	var links: Array = _verifier.get_links(_selected_doc_idx)
+	for lk in links:
+		var lkd: Dictionary = lk as Dictionary
+		var fa: String = str(lkd.get("a", ""))
+		var fb: String = str(lkd.get("b", ""))
+		if _field_registry.has(fa) and _field_registry.has(fb):
+			var na: InspectableField = _field_registry[fa] as InspectableField
+			var nb: InspectableField = _field_registry[fb] as InspectableField
+			if is_instance_valid(na) and is_instance_valid(nb) and na.is_visible_in_tree() and nb.is_visible_in_tree():
+				segs.append({
+					"a": na.get_global_center(),
+					"b": nb.get_global_center(),
+					"valid": bool(lkd.get("valid", false)),
+				})
+	_red_pen_overlay.set_segments(segs)
 
 
 func _build_audit_result_content() -> void:
@@ -1037,13 +1430,26 @@ func _build_audit_result_content() -> void:
 		str(ar.get("grade", "")).to_upper(),
 		int(ar.get("commendation_tokens", 0)),
 		int(ar.get("note_ban_turns_remaining", 0)),
-	], 16, COL_PAPER_TEXT, true))
-	var next_btn := Button.new()
-	next_btn.text = _tr("ui.btn.next_turn")
-	next_btn.custom_minimum_size = Vector2(0, 50)
-	next_btn.add_theme_font_size_override("font_size", 16)
-	next_btn.pressed.connect(_begin_next_turn)
-	vb.add_child(next_btn)
+	], 15, COL_PAPER_TEXT, true))
+
+	# Semi-annual audit notice requires dragging stamp to acknowledge!
+	var sig := DropZoneScript.new()
+	sig.setup(["stamp"])
+	sig.custom_minimum_size = Vector2(0, 62)
+	sig.add_theme_stylebox_override("panel", _make_style(Color(0.96, 0.92, 0.84), COL_INK_RED, 2, 10))
+	sig.token_dropped.connect(func(_d: Dictionary):
+		_verifier.semi_audit_signed = true
+		_play_stamp_thud()
+		_begin_next_turn()
+	)
+	sig.add_child(_mk_label("【半年審計通知單】拖曳下方印章至此親手簽收後進入下回合", 14, COL_INK_RED))
+	vb.add_child(sig)
+
+	for ch in _stamp_tray_content.get_children():
+		ch.queue_free()
+	var sign_stamp := DraggableTokenScript.new()
+	sign_stamp.setup("stamp", "木柄簽收章 [拖至通知單]", Color(0.62, 0.16, 0.14), Color(0.92, 0.72, 0.42), COL_PAPER)
+	_stamp_tray_content.add_child(sign_stamp)
 
 
 func _build_ending_content() -> void:
@@ -1062,30 +1468,28 @@ func _build_ending_content() -> void:
 		_engine.ctx.calendar.get_ym(_engine.current_turn),
 		_engine.factions.secret_file_dark_edit_total,
 		_engine.factions.secret_file_extreme_disobey_total,
-	], 16, COL_PAPER_TEXT, true))
+	], 15, COL_PAPER_TEXT, true))
 
-	vb.add_child(_mk_label(_tr("ui.ending.anchors_hdr"), 17, COL_PAPER_TEXT))
+	vb.add_child(_mk_label(_tr("ui.ending.anchors_hdr"), 16, COL_PAPER_TEXT))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var avb := VBoxContainer.new()
-	avb.add_theme_constant_override("separation", 8)
+	avb.add_theme_constant_override("separation", 6)
 	for aid in _engine.anchors.states.keys():
 		var st: Dictionary = _engine.anchors.states[aid]
 		var st_key: String = str(st.get("state", "stable"))
-		var tps: Array = st.get("turning_points", [])
-		avb.add_child(_mk_label("• %s — %s\n  %s%s" % [
+		avb.add_child(_mk_label("• %s — %s\n  %s" % [
 			_tr("anc.%s.role" % aid, aid),
 			_tr("ui.anc_state.%s" % st_key, st_key),
 			_tr("anc.%s.end_%s" % [aid, st_key], ""),
-			(" [" + ", ".join(tps) + "]") if not tps.is_empty() else "",
-		], 14, COL_PAPER_TEXT, true))
+		], 13, COL_PAPER_TEXT, true))
 	scroll.add_child(avb)
 	vb.add_child(scroll)
 
 	var restart_btn := Button.new()
 	restart_btn.text = _tr("ui.btn.restart")
-	restart_btn.custom_minimum_size = Vector2(0, 50)
-	restart_btn.add_theme_font_size_override("font_size", 17)
+	restart_btn.custom_minimum_size = Vector2(0, 48)
+	restart_btn.add_theme_font_size_override("font_size", 16)
 	restart_btn.pressed.connect(func():
 		_seed_counter += 1
 		_start_new_campaign(_seed_counter)
