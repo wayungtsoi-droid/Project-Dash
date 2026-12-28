@@ -635,6 +635,7 @@ func _build_right_column(parent: PanelContainer) -> void:
 
 	_faction_header_lbl = _mk_label(_tr("ui.faction.header"), 14, COL_WARN, true)
 	vb.add_child(_faction_header_lbl)
+	vb.add_child(_mk_label("信任≥75 可用「政治保護傘」壓下抽查；＜30 會報復；＜15 會被撤職。", 10, COL_MUTED, true))
 	for fid in DashTypes.FACTION_KEYS:
 		var fdrop := DropZoneScript.new()
 		fdrop.setup(["blackmail"])
@@ -668,6 +669,7 @@ func _build_right_column(parent: PanelContainer) -> void:
 
 		var umb_btn := Button.new()
 		umb_btn.text = _tr("ui.btn.umbrella")
+		umb_btn.tooltip_text = "當信任度達 75 且正被調查時，花 20 信任度請這一方出面壓下審查。"
 		umb_btn.add_theme_font_size_override("font_size", 12)
 		umb_btn.pressed.connect(func():
 			if _engine.factions.use_umbrella(target_fid):
@@ -681,12 +683,18 @@ func _build_right_column(parent: PanelContainer) -> void:
 	# Draggable Blackmail Folder
 	_blackmail_card = DraggableTokenScript.new()
 	_blackmail_card.setup("blackmail", "黑料夾 (0) — 可拖出抵銷", Color(0.24, 0.16, 0.16), COL_DANGER, COL_TEXT)
+	_blackmail_card.tooltip_text = "查假帳抓到的把柄，可拖到上方某一方身上抵銷不滿、避免報復。"
 	vb.add_child(_blackmail_card)
+	vb.add_child(_mk_label("黑料夾：查假帳抓到的把柄，拖到某一方身上可壓下報復。", 10, COL_MUTED, true))
 
 	var dev_card := PanelContainer.new()
 	dev_card.add_theme_stylebox_override("panel", _make_style(COL_PANEL_ALT, COL_DANGER, 1, 6))
+	var dev_vb := VBoxContainer.new()
+	dev_vb.add_theme_constant_override("separation", 2)
 	_dev_chip_lbl = _mk_label("", 12, COL_TEXT, true)
-	dev_card.add_child(_dev_chip_lbl)
+	dev_vb.add_child(_dev_chip_lbl)
+	dev_vb.add_child(_mk_label("偏差率：做假或放水累積的破綻比例，太高會被逮捕。", 10, COL_MUTED, true))
+	dev_card.add_child(dev_vb)
 	vb.add_child(dev_card)
 
 	# Evidence Drawer (pull-out history, war notes, anchors, system)
@@ -711,9 +719,14 @@ func _build_right_column(parent: PanelContainer) -> void:
 
 	var t_anc_scroll := ScrollContainer.new()
 	t_anc_scroll.name = _tr("ui.tab.anchors")
+	var anc_vb := VBoxContainer.new()
+	anc_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	anc_vb.add_theme_constant_override("separation", 4)
+	anc_vb.add_child(_mk_label("關鍵人物處境：記錄前線與後方幾位受你批示影響的人。", 10, COL_MUTED, true))
 	_ev_anchors_lbl = _mk_label("", 12, COL_TEXT, true)
 	_ev_anchors_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t_anc_scroll.add_child(_ev_anchors_lbl)
+	anc_vb.add_child(_ev_anchors_lbl)
+	t_anc_scroll.add_child(anc_vb)
 	_evidence_tabs.add_child(t_anc_scroll)
 
 	var t_sys_scroll := ScrollContainer.new()
@@ -777,7 +790,7 @@ func _toggle_red_pen_mode() -> void:
 	if _red_pen_btn != null:
 		_red_pen_btn.button_pressed = _red_pen_mode
 		_red_pen_btn.text = "紅筆標記 [開]" if _red_pen_mode else "紅筆標記 [關]"
-	_status_msg = "紅筆模式已開啟：先點主表可疑欄位，再點右側附件或左側物流節點連線（免費）" if _red_pen_mode else "已退出紅筆模式"
+	_status_msg = "紅筆模式已開啟：先點主表可疑欄位，再點右側證據或左側前線倉庫存量連線（免費）" if _red_pen_mode else "已退出紅筆模式"
 	if _toast_lbl != null:
 		_toast_lbl.text = _status_msg
 	_refresh_field_highlights()
@@ -885,7 +898,7 @@ func _on_signature_stamp_dropped(data: Dictionary) -> void:
 	_stamp_dragging = false
 	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
 	if not _verifier.is_stamp_unlocked(_selected_doc_idx):
-		_status_msg = "尚未解鎖處置章：請先紅筆舉證、拖入 AP 銅幣，或按「無證強制移送」"
+		_status_msg = "尚未解鎖處置章：請先紅筆舉證、拖入「查核機會」，或按「無證強制解鎖」"
 		_toast_lbl.text = _status_msg
 		return
 
@@ -1299,7 +1312,7 @@ func _build_briefing_content() -> void:
 	_briefing_panel.add_child(vb)
 
 	vb.add_child(_mk_label(_tr("ui.brief.title") % [_engine.current_turn, _engine.ctx.calendar.get_ym(_engine.current_turn)], 22, COL_PAPER_TEXT))
-	vb.add_child(_mk_label("操作提示：左主卷宗、右附件並排；右鍵開紅筆雙點連線（免費），標對解鎖木柄印章；或拖 AP 銅幣兜底查核；點「核准實撥」劃改整數，再拖印章到簽章欄歸檔。", 13, Color(0.28, 0.24, 0.18), true))
+	vb.add_child(_mk_label("操作提示：左主申請單、右證據並排，找同名欄位比數字；右鍵開紅筆雙點連線（免費）；或拖「查核機會」自動找出矛盾並貼解釋便條；再選核減撥付／駁回並追回／照單放行，把木柄印章拖到簽章欄歸檔。", 13, Color(0.28, 0.24, 0.18), true))
 
 	var due: Array = _turn_start_data.get("due_events", [])
 	vb.add_child(_mk_label(_tr("ui.brief.due_hdr") % due.size(), 16, COL_PAPER_TEXT))
@@ -1360,7 +1373,9 @@ func _build_dual_pane_dossier() -> void:
 	# Header: doc title + queue position
 	var hdr := HBoxContainer.new()
 	var tk: String = str(doc.get("text_key", ""))
-	var doc_title: String = _tr("%s.title" % tk, str(doc.get("source_id", "")))
+	var doc_title: String = str(clue.get("title_override", ""))
+	if doc_title == "":
+		doc_title = _tr("%s.title" % tk, str(doc.get("source_id", "")))
 	var title_lbl := _mk_label("%s  |  %s" % [str(clue["batch_code"]), doc_title], 17, COL_PAPER_TEXT, true)
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(title_lbl)
@@ -1395,7 +1410,9 @@ func _build_dual_pane_dossier() -> void:
 	hdr.add_child(next_btn)
 	_dossier_main_vb.add_child(hdr)
 
-	var doc_body: String = _tr("%s.body" % tk, "")
+	var doc_body: String = str(clue.get("body_override", ""))
+	if doc_body == "":
+		doc_body = _tr("%s.body" % tk, "")
 	if doc_body != "":
 		_dossier_main_vb.add_child(_mk_label(doc_body, 13, Color(0.24, 0.21, 0.16), true))
 

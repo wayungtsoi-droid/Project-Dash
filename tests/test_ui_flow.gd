@@ -43,7 +43,7 @@ func _save_shot(name: String) -> void:
 
 func _scan_raw_keys(node: Node, hits: Array[String]) -> void:
 	var rx := RegEx.new()
-	rx.compile("\\b(east_center|east_north|east_south|west_front|rear_reich|silesia|ruhr|luftwaffe_four_year|static_inflated|duplicate_claim|overdesign|black_market|okh|Fuel|Ammo|PU|TU|AP|M-RM)\\b|B:\\d+|F:\\d+|A:\\d+|物流節點|五池|核准實撥")
+	rx.compile("\\b(east_center|east_north|east_south|west_front|rear_reich|silesia|ruhr|luftwaffe_four_year|static_inflated|duplicate_claim|overdesign|black_market|okh|Fuel|Ammo|PU|TU|AP|M-RM)\\b|B:\\d+|F:\\d+|A:\\d+|物流節點|五池|核准實撥|銅幣|兜底|劃改")
 	if node is Control and not (node as Control).visible:
 		return
 	var txt: String = ""
@@ -74,6 +74,15 @@ func _run_flow() -> void:
 	_assert(ui._engine != null, "UI initialized TurnEngine")
 	_assert(ui._ui_mode == "appointment" and ui._appointment_panel.visible, "UI starts with Opening Appointment Letter")
 	await _save_shot("s36_appointment_letter.png")
+
+	# Verify Morning Briefing page has zero forbidden jargon
+	ui._ui_mode = "briefing"
+	ui._refresh_all()
+	for _i in range(2):
+		await process_frame
+	var brief_hits: Array[String] = []
+	_scan_raw_keys(ui._briefing_panel, brief_hits)
+	_assert(brief_hits.is_empty(), "Morning briefing page has zero jargon (hits=%s)" % str(brief_hits))
 
 	# Dismiss appointment letter -> enter Turn 1 desk directly
 	ui._appointment_done = true

@@ -563,9 +563,13 @@ func _test_s35_dossier_gameplay(bundle: Dictionary) -> void:
 	var clate: Dictionary = ver_s36.build_clue_display_bundle(eng_s36, late_mock, 0, "zh_tw")
 	_assert(str(clate["stage"]) == "late" and (clate["ledger_rows"] as Array).size() == 6 and str(clate["forgery_warning"]) != "", "S3.6 late stage has 6 ledger rows and forgery warning")
 
-	# Disposition previews return 3 plain-language entries with concrete numbers
+	# Disposition previews return 3 plain-language entries with exact same numbers as main/evidence
+	eng_s36.current_turn = 1
 	var dpreviews: Array[Dictionary] = ver_s36.build_disposition_previews(eng_s36, eng_s36.current_docs[0], 0)
 	_assert(dpreviews.size() == 3 and str(dpreviews[0]["title"]).contains("核減撥付") and str(dpreviews[1]["title"]).contains("駁回並追回") and str(dpreviews[2]["title"]).contains("照單放行"), "S3.6 disposition previews provide 3 plain-language actions")
+	_assert(str(dpreviews[0]["title"]).contains("30 千噸") and str(dpreviews[0]["preview"]).contains("省下多報的 30 千噸"), "S3.6 demo doc 1 reduce preview matches cap 30 and saved 30 (no third set)")
+	_assert(str(dpreviews[1]["preview"]).contains("60 千噸") and str(dpreviews[2]["preview"]).contains("60 千噸"), "S3.6 demo doc 1 reject/approve previews match main 60 千噸")
+	_assert(str(c1["title_override"]).contains("燃油") and str(c1["body_override"]).contains("燃油"), "S3.6 demo doc 1 title and body match Fuel request")
 	_assert(DossierVerifier.get_handbook_entries().size() == 4, "S3.6 handbook covers all 4 forgery types")
 
 

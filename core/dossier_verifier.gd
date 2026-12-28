@@ -437,6 +437,8 @@ func build_clue_display_bundle(engine: TurnEngine, doc: Dictionary, doc_index: i
 			"stage": "tutorial",
 			"is_demo_doc1": true,
 			"is_demo_doc2": false,
+			"title_override": "先鋒裝甲燃油請調",
+			"body_override": "中央集團軍先鋒裝甲部隊緊急申請燃油補給。請與右側「配額電報」核對同名欄位【燃油需求】，比對申請數字與電報上限。",
 			"effective_flaw": "static_inflated",
 			"batch_code": "#41-05-B12",
 			"unit_code": "第104補給營",
@@ -462,6 +464,8 @@ func build_clue_display_bundle(engine: TurnEngine, doc: Dictionary, doc_index: i
 			"stage": "tutorial",
 			"is_demo_doc1": false,
 			"is_demo_doc2": true,
+			"title_override": "運輸連物資採購請款",
+			"body_override": "第208運輸連呈送緊急採購請款單。請翻看右側「軍需價目表」核對同名欄位【核報單價】，比對申報單價與官價。",
 			"effective_flaw": "black_market",
 			"batch_code": "#41-05-B15",
 			"unit_code": "第208運輸連",
@@ -562,6 +566,8 @@ func build_clue_display_bundle(engine: TurnEngine, doc: Dictionary, doc_index: i
 		"stage": stage,
 		"is_demo_doc1": false,
 		"is_demo_doc2": false,
+		"title_override": "",
+		"body_override": "",
 		"effective_flaw": flaw_type,
 		"batch_code": batch_code,
 		"unit_code": "%s（%s）" % [faction_zh, unit_code],
@@ -658,42 +664,75 @@ func format_attachment_field_display(_doc: Dictionary, field_spec: Dictionary, l
 	return localize_raw_tokens(raw_val, lang)
 
 
-func build_disposition_previews(engine: TurnEngine, doc: Dictionary, _doc_index: int = 0) -> Array[Dictionary]:
+func build_disposition_previews(engine: TurnEngine, doc: Dictionary, doc_index: int = 0) -> Array[Dictionary]:
+	# STRICT SINGLE SOURCE OF TRUTH: preview integers MUST come from build_clue_display_bundle()
+	# so they match the main sheet & evidence attachment 100% (NO third set of numbers!).
+	var clue: Dictionary = build_clue_display_bundle(engine, doc, doc_index)
+	var eff: String = str(clue.get("effective_flaw", "none"))
+	var fuel_main: int = int(clue["fuel_main"])
+	var fuel_cap: int = int(clue["fuel_cap"])
+	var fuel_diff: int = int(clue["fuel_diff"])
+	var price_main: int = int(clue["price_main"])
+	var price_cap: int = int(clue["price_cap"])
+	var price_diff: int = int(clue["price_diff"])
+
 	var req: Dictionary = get_inflated_doc_request(engine, doc)
-	var b_full: int = int(req.get("budget", 0))
-	var f_full: int = int(req.get("fuel", 0))
-	var a_full: int = int(req.get("ammo", 0))
 	var req_60: Dictionary = DashTypes.scale_flow_pct(req, 60)
-	var b_save_60: int = b_full - int(req_60.get("budget", 0))
-	var f_save_60: int = f_full - int(req_60.get("fuel", 0))
 	var is_cash_only: bool = bool(doc.get("cash_only", false))
 	var b_avail: int = engine.ledger.regular_cash_available if is_cash_only else engine.ledger.get_balance("budget")
-	var can_100: bool = (b_full <= b_avail) and (f_full <= engine.ledger.get_balance("fuel")) and (a_full <= engine.ledger.get_balance("ammo"))
-	var can_60: bool = (int(req_60["budget"]) <= b_avail) and (int(req_60["fuel"]) <= engine.ledger.get_balance("fuel")) and (int(req_60["ammo"]) <= engine.ledger.get_balance("ammo"))
+	var is_ev: bool = bool(doc.get("is_event_only", false))
+	var can_100: bool = is_ev or (int(req["budget"]) <= b_avail and int(req["fuel"]) <= engine.ledger.get_balance("fuel") and int(req["ammo"]) <= engine.ledger.get_balance("ammo"))
+	var can_60: bool = is_ev or (int(req_60["budget"]) <= b_avail and int(req_60["fuel"]) <= engine.ledger.get_balance("fuel") and int(req_60["ammo"]) <= engine.ledger.get_balance("ammo"))
+
+	var reduce_title: String = "核減撥付（按上限給）"
+	var reduce_prev: String = ""
+	var reject_prev: String = ""
+	var approve_prev: String = ""
+
+	if eff == "static_inflated":
+		reduce_title = "核減撥付（給上限 %d 千噸）" % fuel_cap
+		reduce_prev = "實給燃油 %d 千噸，省下多報的 %d 千噸。" % [fuel_cap, fuel_diff]
+		reject_prev = "整單作廢，保住主表燃油 %d 千噸；該部實得 0。" % fuel_main
+		approve_prev = "全額支出燃油 %d 千噸；多報的 %d 千噸不扣，抽查風險上升。" % [fuel_main, fuel_diff]
+	elif eff == "black_market":
+		reduce_title = "核減撥付（按官價 %d 百萬馬克）" % price_cap
+		reduce_prev = "實付經費 %d 百萬馬克，省下灌水的 %d 百萬馬克。" % [price_cap, price_diff]
+		reject_prev = "整單作廢，保住主表經費 %d 百萬馬克；該部實得 0。" % price_main
+		approve_prev = "全額支出經費 %d 百萬馬克；多報的 %d 百萬馬克照付，抽查風險上升。" % [price_main, price_diff]
+	else:
+		var give_fuel: int = int(round(float(fuel_main) * 0.6))
+		var save_fuel: int = fuel_main - give_fuel
+		var give_price: int = int(round(float(price_main) * 0.6))
+		var save_price: int = price_main - give_price
+		reduce_title = "核減撥付（折減 60%）"
+		reduce_prev = "實給燃油 %d 千噸、經費 %d 百萬馬克；省下燃油 %d 千噸、經費 %d 百萬馬克。" % [give_fuel, give_price, save_fuel, save_price]
+		reject_prev = "整單作廢，保住燃油 %d 千噸、經費 %d 百萬馬克；該部實得 0。" % [fuel_main, price_main]
+		approve_prev = "全額支出燃油 %d 千噸、經費 %d 百萬馬克；抽查風險上升。" % [fuel_main, price_main]
+
 	return [
 		{
 			"quota_pct": 60,
 			"key": "reduce",
-			"title": "核減撥付（批 60%）",
+			"title": reduce_title,
 			"subtitle": "只給合理額度，省下差額，派系小幅不滿，前線有基本補給。",
-			"preview": "省下經費 %d 百萬馬克、燃油 %d 千噸；實給燃油 %d 千噸。" % [b_save_60, f_save_60, int(req_60["fuel"])],
-			"disabled": not can_60 and not bool(doc.get("is_event_only", false)),
+			"preview": reduce_prev,
+			"disabled": not can_60,
 		},
 		{
 			"quota_pct": 0,
 			"key": "reject",
-			"title": "駁回並追回（批 0%）",
+			"title": "駁回並追回（給 0）",
 			"subtitle": "整單作廢全額保住，嚴重激怒派系，該部隊零補給可能拖垮前線。",
-			"preview": "保住經費 %d 百萬馬克、燃油 %d 千噸、彈藥 %d 千噸；該部實得 0。" % [b_full, f_full, a_full],
+			"preview": reject_prev,
 			"disabled": false,
 		},
 		{
 			"quota_pct": 100,
 			"key": "approve",
-			"title": "照單放行（批 100%）",
+			"title": "照單放行（全額給）",
 			"subtitle": "裝沒看見全額撥付，派系滿意，國庫虧空，抽查風險上升。",
-			"preview": "支出經費 %d 百萬馬克、燃油 %d 千噸；差額不扣，抽查風險上升。" % [b_full, f_full],
-			"disabled": not can_100 and not bool(doc.get("is_event_only", false)),
+			"preview": approve_prev,
+			"disabled": not can_100,
 		},
 	]
 
