@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://vmq7e8xc366e"
+
+[deps]
+
+files=["res://data/csv/faction_rules.aggregation.translation", "res://data/csv/faction_rules.trust.translation", "res://data/csv/faction_rules.trust.translation", "res://data/csv/faction_rules.trust.translation", "res://data/csv/faction_rules.warn.translation", "res://data/csv/faction_rules.warn.translation", "res://data/csv/faction_rules.retaliate.translation", "res://data/csv/faction_rules.retaliate.translation", "res://data/csv/faction_rules.purge.translation", "res://data/csv/faction_rules.purge.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.expose.translation", "res://data/csv/faction_rules.approve.translation", "res://data/csv/faction_rules.audit.translation", "res://data/csv/faction_rules.expose.translation", "res://data/csv/faction_rules.force.translation", "res://data/csv/faction_rules.approve.translation", "res://data/csv/faction_rules.reject.translation", "res://data/csv/faction_rules.reject.translation", "res://data/csv/faction_rules.retaliation.translation", "res://data/csv/faction_rules.retaliation.translation"]
+
+source_file="res://data/csv/faction_rules.csv"
+dest_files=["res://data/csv/faction_rules.aggregation.translation", "res://data/csv/faction_rules.trust.translation", "res://data/csv/faction_rules.trust.translation", "res://data/csv/faction_rules.trust.translation", "res://data/csv/faction_rules.warn.translation", "res://data/csv/faction_rules.warn.translation", "res://data/csv/faction_rules.retaliate.translation", "res://data/csv/faction_rules.retaliate.translation", "res://data/csv/faction_rules.purge.translation", "res://data/csv/faction_rules.purge.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.quota.translation", "res://data/csv/faction_rules.expose.translation", "res://data/csv/faction_rules.approve.translation", "res://data/csv/faction_rules.audit.translation", "res://data/csv/faction_rules.expose.translation", "res://data/csv/faction_rules.force.translation", "res://data/csv/faction_rules.approve.translation", "res://data/csv/faction_rules.reject.translation", "res://data/csv/faction_rules.reject.translation", "res://data/csv/faction_rules.retaliation.translation", "res://data/csv/faction_rules.retaliation.translation"]
+
+[params]
+
+compress=true
+delimiter=0

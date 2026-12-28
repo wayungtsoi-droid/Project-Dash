@@ -1,4 +1,4 @@
-faction_id,aggregation_mode,trust_init,trust_min,trust_max,warn_min,warn_max,retaliate_min,retaliate_max,purge_below,purge_consecutive_turns,quota_100_delta,quota_60_delta,quota_30_delta,quota_0_delta,expose_fraud_delta,approve_uninspected_delta,audit_by_rule_delta,expose_black_market_delta,force_downgrade_delta,approve_overdesign_delta,retaliation_pool,retaliation_cut_pct
-okh,weighted_quota,55,0,100,30,40,15,29,15,2,5,0,-3,-6,-8,0,0,0,0,0,intel,0
-luftwaffe_four_year,action_based,55,0,100,30,40,15,29,15,2,0,0,0,0,0,8,-1,-5,0,0,fuel,15
-armaments,action_based,55,0,100,30,40,15,29,15,2,0,0,0,0,1,0,0,0,2,-6,pu,15
+faction_id,aggregation_mode,trust_init,trust_min,trust_max,warn_min,warn_max,retaliate_min,retaliate_max,purge_below,purge_consecutive_turns,quota_100_delta,quota_60_delta,quota_30_delta,quota_0_delta,expose_fraud_delta,approve_uninspected_delta,audit_by_rule_delta,expose_black_market_delta,force_downgrade_delta,approve_overdesign_delta,reject_core_delta,reject_waive_delta,retaliation_pool,retaliation_cut_pct
+okh,weighted_quota,55,0,100,30,40,15,29,15,2,5,0,-3,-6,-8,0,0,0,0,0,0,0,intel,0
+luftwaffe_four_year,action_based,55,0,100,30,40,15,29,15,2,0,0,0,0,0,8,-8,-18,0,0,0,-14,fuel,15
+armaments,action_based,55,0,100,30,40,15,29,15,2,0,0,0,0,3,0,0,0,6,-12,-10,0,pu,15

@@ -38,8 +38,68 @@ def test_valid_baseline_compiles(tmp_path: Path) -> None:
         "handwritten_orders.json",
         "faction_rules.json",
         "anchors.json",
+        "ui_strings.json",
     }
     assert {p.name for p in out_dir.iterdir()} == expected
+
+
+def test_strict_mode_passes_baseline(tmp_path: Path) -> None:
+    res = subprocess.run(
+        [sys.executable, str(COMPILER), "--csv-dir", str(SRC_CSV), "--out-dir", str(tmp_path / "json"), "--strict"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stderr
+    assert "420 trilingual keys" in res.stdout
+
+
+def test_strict_rejects_banned_symbol_and_mefo(tmp_path: Path) -> None:
+    csv_dir = _copy_csvs(tmp_path)
+    p = csv_dir / "ui_strings.csv"
+    text = p.read_text(encoding="utf-8").replace("Special Wartime Requisition Note", "MEFO Note", 1)
+    p.write_text(text, encoding="utf-8")
+
+    res = subprocess.run(
+        [sys.executable, str(COMPILER), "--csv-dir", str(csv_dir), "--out-dir", str(tmp_path / "json"), "--strict"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode != 0
+    assert "banned pattern 'mefo_en'" in res.stderr
+
+
+def test_strict_rejects_placeholder_mismatch(tmp_path: Path) -> None:
+    csv_dir = _copy_csvs(tmp_path)
+    p = csv_dir / "ui_strings.csv"
+    text = p.read_text(encoding="utf-8").replace("Audit in %dT", "Audit soon", 1)
+    p.write_text(text, encoding="utf-8")
+
+    res = subprocess.run(
+        [sys.executable, str(COMPILER), "--csv-dir", str(csv_dir), "--out-dir", str(tmp_path / "json"), "--strict"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode != 0
+    assert "placeholder mismatch" in res.stderr
+
+
+def test_strict_rejects_length_overflow(tmp_path: Path) -> None:
+    csv_dir = _copy_csvs(tmp_path)
+    p = csv_dir / "ui_strings.csv"
+    text = p.read_text(encoding="utf-8").replace("Barbarossa Gauge Conversion", "X" * 60, 1)
+    p.write_text(text, encoding="utf-8")
+
+    res = subprocess.run(
+        [sys.executable, str(COMPILER), "--csv-dir", str(csv_dir), "--out-dir", str(tmp_path / "json"), "--strict"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode != 0
+    assert "en length 60 > 52" in res.stderr
 
 
 def test_rejects_decimal_in_integer_field(tmp_path: Path) -> None:

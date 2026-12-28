@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://7eefo0ps6c2w"
+
+[deps]
+
+files=["res://data/csv/campaign_calendar.ym.translation", "res://data/csv/campaign_calendar.end.translation", "res://data/csv/campaign_calendar.year.translation", "res://data/csv/campaign_calendar.start.translation", "res://data/csv/campaign_calendar.end.translation", "res://data/csv/campaign_calendar.months.translation", "res://data/csv/campaign_calendar.season.translation", "res://data/csv/campaign_calendar.act.translation", "res://data/csv/campaign_calendar.phase.translation", "res://data/csv/campaign_calendar.is.translation", "res://data/csv/campaign_calendar.east.translation", "res://data/csv/campaign_calendar.winter.translation", "res://data/csv/campaign_calendar.winter.translation", "res://data/csv/campaign_calendar.bombing.translation", "res://data/csv/campaign_calendar.despair.translation", "res://data/csv/campaign_calendar.floating.translation", "res://data/csv/campaign_calendar.escape.translation", "res://data/csv/campaign_calendar.intensity.translation"]
+
+source_file="res://data/csv/campaign_calendar.csv"
+dest_files=["res://data/csv/campaign_calendar.ym.translation", "res://data/csv/campaign_calendar.end.translation", "res://data/csv/campaign_calendar.year.translation", "res://data/csv/campaign_calendar.start.translation", "res://data/csv/campaign_calendar.end.translation", "res://data/csv/campaign_calendar.months.translation", "res://data/csv/campaign_calendar.season.translation", "res://data/csv/campaign_calendar.act.translation", "res://data/csv/campaign_calendar.phase.translation", "res://data/csv/campaign_calendar.is.translation", "res://data/csv/campaign_calendar.east.translation", "res://data/csv/campaign_calendar.winter.translation", "res://data/csv/campaign_calendar.winter.translation", "res://data/csv/campaign_calendar.bombing.translation", "res://data/csv/campaign_calendar.despair.translation", "res://data/csv/campaign_calendar.floating.translation", "res://data/csv/campaign_calendar.escape.translation", "res://data/csv/campaign_calendar.intensity.translation"]
+
+[params]
+
+compress=true
+delimiter=0

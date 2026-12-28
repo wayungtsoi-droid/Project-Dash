@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://demukuqjxm1kj"
+
+[deps]
+
+files=["res://data/csv/anchors.role.translation", "res://data/csv/anchors.primary.translation", "res://data/csv/anchors.initial.translation", "res://data/csv/anchors.max.translation", "res://data/csv/anchors.ending.translation", "res://data/csv/anchors.conflict.translation", "res://data/csv/anchors.text.translation", "res://data/csv/anchors.status.translation"]
+
+source_file="res://data/csv/anchors.csv"
+dest_files=["res://data/csv/anchors.role.translation", "res://data/csv/anchors.primary.translation", "res://data/csv/anchors.initial.translation", "res://data/csv/anchors.max.translation", "res://data/csv/anchors.ending.translation", "res://data/csv/anchors.conflict.translation", "res://data/csv/anchors.text.translation", "res://data/csv/anchors.status.translation"]
+
+[params]
+
+compress=true
+delimiter=0

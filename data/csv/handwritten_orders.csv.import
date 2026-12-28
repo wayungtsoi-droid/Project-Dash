@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bmdv8eq65442y"
+
+[deps]
+
+files=["res://data/csv/handwritten_orders.order.translation", "res://data/csv/handwritten_orders.trigger.translation", "res://data/csv/handwritten_orders.phase.translation", "res://data/csv/handwritten_orders.act.translation", "res://data/csv/handwritten_orders.slot.translation", "res://data/csv/handwritten_orders.doc.translation", "res://data/csv/handwritten_orders.faction.translation", "res://data/csv/handwritten_orders.anchor.translation", "res://data/csv/handwritten_orders.is.translation", "res://data/csv/handwritten_orders.is.translation", "res://data/csv/handwritten_orders.is.translation", "res://data/csv/handwritten_orders.flaw.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.linked.translation", "res://data/csv/handwritten_orders.text.translation", "res://data/csv/handwritten_orders.outcome.translation", "res://data/csv/handwritten_orders.reports.translation", "res://data/csv/handwritten_orders.status.translation"]
+
+source_file="res://data/csv/handwritten_orders.csv"
+dest_files=["res://data/csv/handwritten_orders.order.translation", "res://data/csv/handwritten_orders.trigger.translation", "res://data/csv/handwritten_orders.phase.translation", "res://data/csv/handwritten_orders.act.translation", "res://data/csv/handwritten_orders.slot.translation", "res://data/csv/handwritten_orders.doc.translation", "res://data/csv/handwritten_orders.faction.translation", "res://data/csv/handwritten_orders.anchor.translation", "res://data/csv/handwritten_orders.is.translation", "res://data/csv/handwritten_orders.is.translation", "res://data/csv/handwritten_orders.is.translation", "res://data/csv/handwritten_orders.flaw.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.req.translation", "res://data/csv/handwritten_orders.linked.translation", "res://data/csv/handwritten_orders.text.translation", "res://data/csv/handwritten_orders.outcome.translation", "res://data/csv/handwritten_orders.reports.translation", "res://data/csv/handwritten_orders.status.translation"]
+
+[params]
+
+compress=true
+delimiter=0

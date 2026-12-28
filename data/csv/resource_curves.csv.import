@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c1yyxhah02mgf"
+
+[deps]
+
+files=["res://data/csv/resource_curves.unit.translation", "res://data/csv/resource_curves.carry.translation", "res://data/csv/resource_curves.initial.translation", "res://data/csv/resource_curves.phase.translation", "res://data/csv/resource_curves.phase.translation", "res://data/csv/resource_curves.phase.translation", "res://data/csv/resource_curves.notes.translation"]
+
+source_file="res://data/csv/resource_curves.csv"
+dest_files=["res://data/csv/resource_curves.unit.translation", "res://data/csv/resource_curves.carry.translation", "res://data/csv/resource_curves.initial.translation", "res://data/csv/resource_curves.phase.translation", "res://data/csv/resource_curves.phase.translation", "res://data/csv/resource_curves.phase.translation", "res://data/csv/resource_curves.notes.translation"]
+
+[params]
+
+compress=true
+delimiter=0

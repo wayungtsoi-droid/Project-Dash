@@ -216,6 +216,9 @@ func stamp_and_settle_turn(decisions: Array, audit_commendations_to_spend: int =
 		var actual_flow: Dictionary = DashTypes.make_empty_flow()
 		var applied_quota: int = requested_quota
 		var doc_req_base: Dictionary = DashTypes.clone_flow(doc.get("request", {}))
+		var out_cfg: Dictionary = doc.get("outcome", {}) as Dictionary
+		if force_downgrade and out_cfg.has("downgrade_pu"):
+			doc_req_base["pu"] = int(out_cfg["downgrade_pu"])
 
 		if not is_event_only:
 			# Downgrade quota tier if insufficient pool balance (or regular cash for cash_only)
@@ -259,9 +262,12 @@ func stamp_and_settle_turn(decisions: Array, audit_commendations_to_spend: int =
 		var event_id: String = "AUD-%05d" % _next_audit_event_seq
 		_next_audit_event_seq += 1
 
-		var reports: Array = [
-			DashTypes.make_report("bureaucracy", "always", str(doc.get("text_key", ""))),
-		]
+		var doc_reports: Array = doc.get("reports", []) as Array
+		var reports: Array = []
+		if not doc_reports.is_empty():
+			reports = doc_reports.duplicate(true)
+		else:
+			reports = [DashTypes.make_report("bureaucracy", "always", str(doc.get("text_key", "")))]
 		var entry: Dictionary = DashTypes.make_audit_entry(
 			event_id,
 			str(doc.get("doc_id", "")),
@@ -290,24 +296,38 @@ func stamp_and_settle_turn(decisions: Array, audit_commendations_to_spend: int =
 			frontline_req_total += req_bv
 			frontline_eff_total += (((req_bv * applied_quota) / 100) * eff_delivery_pct) / 100
 
+		var fid: String = str(doc.get("faction_id", ""))
+		var waive_req: bool = bool(doc.get("waive_audit_requested", false))
+
 		# Rule #7: Warning penalties & conditions
 		if bool(active_warnings.get("okh", false)) and bool(doc.get("is_emergency_order", false)) and applied_quota <= 30:
-			action_events.append({"faction_id": "okh", "raw_delta": ctx.get_mod_int("warn_okh_emergency_cut_penalty", -5)})
-		if bool(active_warnings.get("luftwaffe_four_year", false)) and bool(doc.get("waive_audit_requested", false)) and is_inspected:
-			action_events.append({"faction_id": "luftwaffe_four_year", "raw_delta": ctx.get_mod_int("warn_luftwaffe_audit_penalty", -4)})
+			action_events.append({"faction_id": "okh", "raw_delta": ctx.get_mod_int("warn_okh_emergency_cut_penalty", -4)})
+		if bool(doc.get("is_retaliation_pressure", false)) and applied_quota == 0 and falsify_tag == "none":
+			action_events.append({"faction_id": fid, "raw_delta": ctx.get_mod_int("retaliation_unhandled_pressure_penalty", -4)})
 		if doc_type != "frontline_supply" and (applied_quota <= 60 or force_downgrade):
 			armaments_warning_satisfied = true
 
-		# Exposed fraud or force downgrade actions
-		var fid: String = str(doc.get("faction_id", ""))
-		if is_fraud and is_inspected and falsify_tag == "none":
-			if fid == "luftwaffe_four_year":
+		# S3 Faction action settlement (Luftwaffe & Armaments)
+		if fid == "luftwaffe_four_year":
+			if waive_req and applied_quota == 0:
+				action_events.append({"faction_id": fid, "action_key": "reject_waive"})
+			elif is_fraud and is_inspected and falsify_tag == "none":
 				action_events.append({"faction_id": fid, "action_key": "expose_black_market"})
-			elif fid == "armaments":
+				factions.add_blackmail(fid)
+			elif waive_req and is_inspected:
+				action_events.append({"faction_id": fid, "action_key": "audit_by_rule"})
+			elif waive_req and not is_inspected and applied_quota >= 100:
+				action_events.append({"faction_id": fid, "action_key": "approve_uninspected"})
+		elif fid == "armaments":
+			if force_downgrade:
+				action_events.append({"faction_id": fid, "action_key": "force_downgrade"})
+			elif is_fraud and is_inspected and falsify_tag == "none":
 				action_events.append({"faction_id": fid, "action_key": "expose_fraud"})
+				factions.add_blackmail(fid)
+			elif not is_fraud and doc_type == "industry_procurement" and applied_quota == 0:
+				action_events.append({"faction_id": fid, "action_key": "reject_core"})
+		elif is_fraud and is_inspected and falsify_tag == "none":
 			factions.add_blackmail(fid)
-		if force_downgrade and fid == "armaments":
-			action_events.append({"faction_id": fid, "action_key": "force_downgrade"})
 
 		# Rule #12: Named anchor stress update
 		var aid: String = str(doc.get("anchor_id", "none"))
@@ -337,7 +357,7 @@ func stamp_and_settle_turn(decisions: Array, audit_commendations_to_spend: int =
 
 	# Rule #7: Armaments warning unmet penalty
 	if bool(active_warnings.get("armaments", false)) and not armaments_warning_satisfied:
-		action_events.append({"faction_id": "armaments", "raw_delta": ctx.get_mod_int("warn_armaments_unmet_penalty", -6)})
+		action_events.append({"faction_id": "armaments", "raw_delta": ctx.get_mod_int("warn_armaments_unmet_penalty", -10)})
 
 	# Rule #11: Frontline defense threshold check
 	var delivery_pct: int = 100

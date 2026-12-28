@@ -1,0 +1,457 @@
+key,category,zh_tw,zh_cn,en
+ui.lang.label,ui,語言,语言,Lang
+ui.lang.zh_tw,ui,繁中,繁中,繁中
+ui.lang.zh_cn,ui,簡中,简中,简中
+ui.lang.en,ui,EN,EN,EN
+ui.btn.new_game,ui,新戰役,新战役,New Run
+ui.btn.save,ui,存檔,存档,Save
+ui.btn.load,ui,讀檔,读档,Load
+ui.btn.enter_audit,ui,進入盤點與卷宗審查 →,进入盘点与卷宗审查 →,Proceed to Ledger & Dossier →
+ui.btn.lock_settle,ui,鎖定帳冊並結算 (T%d),锁定账册并结算 (T%d),Seal Ledger & Settle (T%d)
+ui.btn.next_turn,ui,進入下一回合 →,进入下一回合 →,Next Turn →
+ui.btn.restart,ui,重新開始戰役,重新开始战役,Start New Campaign
+ui.btn.close_compare,ui,關閉對照,关闭对照,Close Comparison
+ui.btn.view_source,ui,[查閱原始單號],[查阅原始单号],[Inspect Source Doc]
+ui.btn.inspect,ui,查核此單據 (-1 AP),查核此单据 (-1 AP),Inspect Document (-1 AP)
+ui.btn.inspected,ui,已完成查核,已完成查核,Inspection Complete
+ui.btn.issue_note,ui,簽發期票 (+20 / T+3還22),签发期票 (+20 / T+3还22),Issue Requisition Note (+20 / 22 due)
+ui.btn.umbrella,ui,政治保護傘 (-20信任),政治保护伞 (-20信任),Political Patronage (-20 Trust)
+ui.top.turn,ui,T%d / %d · %s,T%d / %d · %s,T%d / %d · %s
+ui.top.bomb_none,ui,轟炸: 無,轰炸: 无,Raids: None
+ui.top.bomb_fmt,ui,轟炸: PU-%d%% TU-%d%%,轰炸: PU-%d%% TU-%d%%,Raids: PU-%d%% TU-%d%%
+ui.top.ap,ui,AP: %d / %d,AP: %d / %d,AP: %d / %d
+ui.top.audit_due,ui,本回合審計,本回合审计,Audit Due
+ui.top.audit_in,ui,距審計: %d 回合,距审计: %d 回合,Audit in %dT
+ui.pool.header,ui,五池總帳（期初 / 可用 / 試算 / 結餘）,五池总账（期初 / 可用 / 试算 / 结余）,5-Pool Ledger (Open/Avail/Proj/Bal)
+ui.pool.budget,ui,預算 (M-RM),预算 (M-RM),Budget (M-RM)
+ui.pool.fuel,ui,燃油 (kt),燃油 (kt),Fuel (kt)
+ui.pool.ammo,ui,彈藥 (kt),弹药 (kt),Ammo (kt)
+ui.pool.pu,ui,產能 (PU),产能 (PU),Capacity (PU)
+ui.pool.tu,ui,運力 (TU),运力 (TU),Transport (TU)
+ui.pool.row_fmt,ui,"%s
+期初 %d | 可用 %d | 核撥 %d | 結餘 %d","%s
+期初 %d | 可用 %d | 核拨 %d | 结余 %d","%s
+Op %d | Av %d | Al %d | Bal %d"
+ui.note.header,ui,戰時特別軍需期票與通膨,战时特别军需期票与通胀,Special Wartime Requisition Notes
+ui.note.info_fmt,ui,"未償本金: %d | 通膨: +%d%%%s%s
+正規現金上限: %d","未偿本金: %d | 通胀: +%d%%%s%s
+正规现金上限: %d","Outstanding: %d | Infl: +%d%%%s%s
+Regular Cash Cap: %d"
+ui.note.banned,ui, [禁發 %d 回合], [禁发 %d 回合], [Banned %dT]
+ui.note.refusal,ui, [拒收! 僅收現金], [拒收! 仅收现金], [Refused: Cash Only]
+ui.note.none,ui,（無流通期票）,（无流通期票）,(No outstanding notes)
+ui.note.row_fmt,ui,%s | 本金 %d | 到期 T%d | 兌付 %d | 展期 %d,%s | 本金 %d | 到期 T%d | 兑付 %d | 展期 %d,%s | Prin %d | Due T%d | Repay %d | Roll %d
+ui.log.header,ui,靜態動脈物流簡圖,静态动脉物流简图,Static Arterial Logistics
+ui.log.ruhr,ui,魯爾/西線產區,鲁尔/西线产区,Ruhr / West Works
+ui.log.berlin,ui,柏林樞紐,柏林枢纽,Berlin Hub
+ui.log.north,ui,東線北翼,东线北翼,East North
+ui.log.center,ui,東線中央,东线中央,East Center
+ui.log.south,ui,東線南翼,东线南翼,East South
+ui.log.hidden,ui,情報遭 OKH 扣留（燈號隱藏）,情报遭 OKH 扣留（灯号隐藏）,OKH intel withheld (status hidden)
+ui.log.balance,ui,可用運力結餘: %d TU（積壓 %d）,可用运力结余: %d TU（积压 %d）,Transport bal: %d TU (backlog %d)
+ui.faction.header,ui,三派系信任度 (15 / 30 / 75),三派系信任度 (15 / 30 / 75),Faction Trust (15 / 30 / 75)
+ui.faction.okh,ui,OKH 陸軍,OKH 陆军,OKH Army
+ui.faction.luftwaffe_four_year,ui,空軍 / 四年計劃,空军 / 四年计划,Luftwaffe / 4-Yr
+ui.faction.armaments,ui,軍備部,军备部,Armaments
+ui.faction.scale,ui,0   15(清洗)  30(警告/報復)    75(保護傘)  100,0   15(清洗)  30(警告/报复)    75(保护伞)  100,0  15(Purge) 30(Warn/Retal)  75(Patron) 100
+ui.faction.badge_purge,ui,清洗危險,清洗危险,Purge Risk
+ui.faction.badge_retal,ui,報復中,报复中,Retaliating
+ui.faction.badge_warn,ui,警告,警告,Warning
+ui.faction.badge_umb,ui,保護傘就緒,保护伞就绪,Patronage Ready
+ui.faction.badge_ok,ui,穩定 %d,稳定 %d,Stable %d
+ui.dev.chip,ui,偏差率: %d%% | 黑料 %d/3 | 嘉獎 %d/3 | %s,偏差率: %d%% | 黑料 %d/3 | 嘉奖 %d/3 | %s,Discrepancy: %d%% | Lev %d/3 | Comm %d/3 | %s
+ui.dev.inv,ui,立案審查中,立案审查中,Investigated
+ui.dev.ok,ui,正常,正常,Clear
+ui.tab.audit,ui,審計紀錄,审计纪录,Audit Log
+ui.tab.notes,ui,期票櫃,期票柜,Notes
+ui.tab.anchors,ui,錨點檔案,锚点档案,Anchors
+ui.tab.system,ui,系統,系统,System
+ui.season.early_summer,ui,早夏,早夏,Early Summer
+ui.season.mid_summer,ui,盛夏,盛夏,Mid Summer
+ui.season.autumn_mud,ui,秋泥 (-25%運力),秋泥 (-25%运力),Autumn Mud (-25% TU)
+ui.season.early_winter,ui,初冬 (-15%運力 / +20%燃油),初冬 (-15%运力 / +20%燃油),Early Winter (-15% TU/+20% Fuel)
+ui.season.deep_winter,ui,隆冬 (-15%運力 / +20%燃油),隆冬 (-15%运力 / +20%燃油),Deep Winter (-15% TU/+20% Fuel)
+ui.season.spring_mud,ui,春泥 (-25%運力),春泥 (-25%运力),Spring Mud (-25% TU)
+ui.doctype.frontline_supply,ui,前線補給,前线补给,Frontline Supply
+ui.doctype.industry_procurement,ui,軍工採購,军工采购,Procurement
+ui.doctype.civilian_project,ui,民生專案,民生专案,Civilian Project
+ui.doctype.faction_directive,ui,派系指令,派系指令,Directive
+ui.anc_state.stable,ui,穩定,稳定,Stable
+ui.anc_state.strained,ui,承壓,承压,Strained
+ui.anc_state.critical,ui,危殆,危殆,Critical
+ui.anc_state.lost,ui,失聯／鎖定,失联／锁定,Lost / Sealed
+ui.anc_state.survived,ui,倖存脫離,幸存脱离,Extracted
+ui.stamp.header,ui,印章托盤 — 四檔離散核減,印章托盘 — 四档离散核减,Stamp Tray — Discrete Allocation
+ui.stamp.q100,ui,● 100% 全額,● 100% 全额,● 100% Full
+ui.stamp.q60,ui,▲ 60% 核減,▲ 60% 核减,▲ 60% Reduced
+ui.stamp.q30,ui,◆ 30% 最低,◆ 30% 最低,◆ 30% Minimal
+ui.stamp.q0,ui,✕ 0% 駁回,✕ 0% 驳回,✕ 0% Rejected
+ui.stamp.dark_edit,ui,暗改帳目 (+%d%%偏差),暗改账目 (+%d%%偏差),Alter Entry (+%d%% Disc.)
+ui.stamp.extreme,ui,極端抗命 (+15%偏差),极端抗命 (+15%偏差),Extreme Defiance (+15% Disc.)
+ui.stamp.downgrade,ui,強制降規,强制降规,Mandatory De-spec.
+ui.stamp.comm_cancel,ui,嘉獎抵銷報復,嘉奖抵销报复,Spend Commendation
+ui.flag.cash_only,ui,[僅限現金],[仅限现金],[Cash Only]
+ui.flag.waive_audit,ui,[要求免審],[要求免审],[Audit Waiver]
+ui.flag.emergency,ui,[緊急施壓],[紧急施压],[Urgent Press]
+ui.flag.extreme,ui,[最高指令],[最高指令],[Supreme Order]
+ui.flag.intel_cut,ui,[線索隱蔽],[线索隐蔽],[Intel Cut]
+ui.flag.compound,ui,[複合異常],[复合异常],[Compound]
+ui.brief.title,ui,晨間簡報 — T%d (%s),晨间简报 — T%d (%s),Morning Briefing — T%d (%s)
+ui.brief.due_hdr,ui,延遲後果回報（%d 條）,延迟后果回报（%d 条）,Delayed Consequence Dispatches (%d)
+ui.brief.none,ui,本回合無前序延遲後果到期。,本回合无前序延迟后果到期。,No delayed consequences due this turn.
+ui.cmp.header,ui,Audit Trail 左右對照,Audit Trail 左右对照,Audit Trail Comparison
+ui.cmp.left,ui,"【原始簽核單據】
+單號: %s
+回合: T%d
+檔位: %s
+標記: %s","【原始签核单据】
+单号: %s
+回合: T%d
+档位: %s
+标记: %s","[Source Dossier]
+ID: %s
+Turn: T%d
+Stamp: %s
+Tag: %s"
+ui.cmp.right,ui,"【帳冊與實際流入】
+實撥: 預%d 燃%d 彈%d 產%d 運%d
+申報: 預%d 燃%d 彈%d 產%d 運%d","【账册与实际流入】
+实拨: 预%d 燃%d 弹%d 产%d 运%d
+申报: 预%d 燃%d 弹%d 产%d 运%d","[Ledger vs Actual]
+Actual: B%d F%d A%d P%d T%d
+Report: B%d F%d A%d P%d T%d"
+ui.audit.title,ui,半年總審計結果 — T%d,半年总审计结果 — T%d,Semi-Annual Audit — T%d
+ui.audit.body,ui,"最終偏差率: %d%%（減免前 %d%% / 使用嘉獎 %d 枚）
+裁定結果: %s
+剩餘嘉獎: %d/3 | 禁票剩餘: %d 回合","最终偏差率: %d%%（减免前 %d%% / 使用嘉奖 %d 枚）
+裁定结果: %s
+剩余嘉奖: %d/3 | 禁票剩余: %d 回合","Final Discrepancy: %d%% (raw %d%% / comm. used %d)
+Ruling: %s
+Commendations: %d/3 | Note Ban: %dT"
+ui.ending.title,ui,戰役卷宗封存,战役卷宗封存,Campaign Dossier Sealed
+ui.ending.completed_campaign,ui,撐過 1945 年 4 月（檔案封存）,撑过 1945 年 4 月（档案封存）,Reached April 1945 (Dossier Sealed)
+ui.ending.audit_arrest,ui,遭審計署立案逮捕,遭审计署立案逮捕,Arrested by Audit Office
+ui.ending.frontline_collapse,ui,東線後勤幹線全面中斷,东线后勤干线全面中断,Eastern Supply Arteries Collapsed
+ui.ending.faction_purge_okh,ui,遭陸軍總司令部撤職查辦,遭陆军总司令部撤职查办,Removed by OKH High Command
+ui.ending.faction_purge_luftwaffe_four_year,ui,遭空軍／四年計劃總署免職,遭空军／四年计划总署免职,Dismissed by Luftwaffe / 4-Yr Office
+ui.ending.faction_purge_armaments,ui,遭軍備部架空免職,遭军备部架空免职,Ousted by Armaments Ministry
+ui.ending.summary_fmt,ui,"結局：%s
+終止回合：T%d (%s)
+密檔紀錄：暗改 %d 次 / 極端抗命 %d 次","结局：%s
+终止回合：T%d (%s)
+密档纪录：暗改 %d 次 / 极端抗命 %d 次","Outcome: %s
+End Turn: T%d (%s)
+Secret File: Altered %d / Defied %d"
+ui.ending.anchors_hdr,ui,六份具名錨點封卷,六份具名锚点封卷,Six Named Anchor Dossiers
+ui.col.type,ui,類型,类型,Type
+ui.col.faction,ui,派系,派系,Faction
+ui.col.budget,ui,預算,预算,Budget
+ui.col.fuel,ui,燃油,燃油,Fuel
+ui.col.ammo,ui,彈藥,弹药,Ammo
+ui.col.pu,ui,產能,产能,PU
+ui.col.tu,ui,運力,运力,TU
+ui.msg.turn_started,ui,新回合開始：請閱讀晨間簡報,新回合开始：请阅读晨间简报,Turn started: review briefing
+ui.msg.saved,ui,存檔完成,存档完成,Saved
+ui.msg.save_fail,ui,存檔失敗,存档失败,Save failed
+ui.msg.loaded,ui,讀檔成功（校驗通過）,读档成功（校验通过）,Loaded (checksum verified)
+ui.msg.load_fail,ui,讀檔失敗：%s,读档失败：%s,Load failed: %s
+ui.msg.note_ok,ui,已簽發期票 %s（通膨 %d%%）,已签发期票 %s（通胀 %d%%）,Note issued %s (inflation %d%%)
+ui.msg.note_fail,ui,無法簽發期票：%s,无法签发期票：%s,Note denied: %s
+ui.msg.umbrella_ok,ui,已啟動 %s 政治保護傘,已启动 %s 政治保护伞,Patronage invoked: %s
+clue.clean.standard,clue,欄位與上期帳本相符，無異常註記。,字段与上期账本相符，无异常注记。,Matches prior ledger; no flagged entry.
+clue.clean.lag,clue,電報滯後一夜，請核對車皮編號。,电报滞后一夜，请核对车皮编号。,Cable lagged one night; verify wagon ID.
+clue.clean.urgent,clue,急件紅夾加蓋，仍需比對標準手冊。,急件红夹加盖，仍需比对标准手册。,Red clip urgent; cross-check manual.
+clue.flaw.static_inflated,clue,物流圖顯示該部駐守後方，損耗異常。,物流图显示该部驻守后方，损耗异常。,Map shows static rear unit; high loss.
+clue.flaw.duplicate_claim,clue,上期帳本載明同戰區已全額撥付。,上期账本载明同战区已全额拨付。,Prior ledger shows full payout last turn.
+clue.flaw.overdesign,clue,BOM 耗用超標準手冊 1.8 倍以上。,BOM 耗用超标准手册 1.8 倍以上。,BOM draw exceeds 1.8x standard manual.
+clue.flaw.black_market,clue,附免審條款，單價高於基準 25%。,附免审条款，单价高于基准 25%。,Audit waiver; price 25%+ over baseline.
+clue.flaw.compound,clue,雙重異常：破綻疊加免審急件催辦。,双重异常：破绽叠加免审急件催办。,Compound flag: anomaly + waiver rush.
+doc.his01.title,doc_title,巴巴羅薩寬軌換軌,巴巴罗萨宽轨换轨,Barbarossa Gauge Conversion
+doc.his01.body,doc_body,東線鐵路軌距差導致轉運積壓。調撥工程連與道釘鋼料，限期改築樞紐站線。,东线铁路轨距差导致转运积压。调拨工程连与道钉钢料，限期改筑枢纽站线。,Eastern gauge mismatch stalls railheads. Allocate steel and crews to convert priority trunk lines.
+doc.his02.title,doc_title,空軍免審油料,空军免审油料,Luftwaffe Unaudited Fuel
+doc.his02.body,doc_body,四年計劃總署來函要求免除航空煤油單價抽查，逕行簽發撥付憑證。,四年计划总署来函要求免除航空煤油单价抽查，径行签发拨付凭证。,Four-Year Plan office requests immediate aviation fuel release without unit-price inspection.
+doc.his03.title,doc_title,冬衣與炮彈專列,冬衣与炮弹专列,Winter Coats vs. Shell Train
+doc.his03.body,doc_body,秋泥封路，僅剩一組幹線車皮額度。波蘭倉庫冬衣與前線榴彈只能擇一發運。,秋泥封路，仅剩一组干线车皮额度。波兰仓库冬衣与前线榴弹只能择一发运。,Autumn mud leaves one trunk rail slot. Choose between Polish-staged winter coats or artillery shells.
+doc.his04.title,doc_title,防凍機油期票案,防冻机油期票案,Antifreeze Note Authorization
+doc.his04.body,doc_body,國庫現金見底。採購處呈報戰時特別軍需期票申請，換取緊急低溫機油配額。,国库现金见底。采购处呈报战时特别军需期票申请，换取紧急低温机油配额。,Cash reserves depleted. Procurement requests Special Wartime Requisition Notes for cold-weather oil.
+doc.his05.title,doc_title,占領區冬糧徵用,占领区冬粮征用,Occupied-Zone Grain Levy
+doc.his05.body,doc_body,前線口糧缺口擴大。後方處呈送例行徵用令，將占領區地方倉儲改撥野戰倉庫。,前线口粮缺口扩大。后方处呈送例行征用令，将占领区地方仓储改拨野战仓库。,Front rations run short. Routine levy diverts occupied-zone municipal grain stores to field depots.
+doc.his06.title,doc_title,重型戰車 BOM 審查,重型战车 BOM 审查,Heavy Tank BOM Review
+doc.his06.body,doc_body,裝甲局新版圖紙大幅增加精密工時。標準化處建議強制降規以釋放產線。,装甲局新版图纸大幅增加精密工时。标准化处建议强制降规以释放产线。,New tank blueprints double precision machining load. Standardization advises Mandatory De-specification.
+doc.his07.title,doc_title,藍色方案油彈,蓝色方案油弹,Case Blue Fuel & Ammo
+doc.his07.body,doc_body,南翼裝甲縱隊申請跨區增撥油料與重炮彈藥，要求壓縮中央鐵路窗口。,南翼装甲纵队申请跨区增拨油料与重炮弹药，要求压缩中央铁路窗口。,"Southern mobile corps requests extra fuel and heavy shells, compressing central rail windows."
+doc.his08.title,doc_title,高加索燃油爭奪,高加索燃油争夺,Caucasus Fuel Diversion
+doc.his08.body,doc_body,空軍採購處以緊急轉場為由要求截留南線燃油配額，單價高於現行通膨基準。,空军采购处以紧急转场为由要求截留南线燃油配额，单价高于現行通胀基准。,Air procurement demands southern fuel diversion under waiver at prices above the inflation benchmark.
+doc.his09.title,doc_title,伏爾加冬季彈藥,伏尔加冬季弹药,Volga Winter Ammunition
+doc.his09.body,doc_body,包圍圈外圍砲兵持續消耗基數。前線電報要求按最高額度補齊寒冬射擊彈藥。,包围圈外围炮兵持续消耗基数。前线电报要求按最高额度补齐寒冬射击弹药。,Perimeter batteries burn daily ammo quotas. Front cables request maximum winter replenishment.
+doc.his10.title,doc_title,頓河空運虛報帳單,顿河空运虚报账单,Don Airlift Inflated Ledger
+doc.his10.body,doc_body,空運處呈報超高燃油損耗與飛行架次。帳面出勤率與地面接收清單明顯不符。,空运处呈报超高燃油损耗与飞行架次。账面出勤率与地面接收清单明显不符。,Airlift office claims excessive fuel burn and sorties. Reported flights mismatch ground receipts.
+doc.his11.title,doc_title,配煤轉撥軍工,配煤转拨军工,Coal Shift to Armaments
+doc.his11.body,doc_body,總體戰動員啟動。軍備部要求切斷部分城鎮民用配煤，全數轉供鍊鋼高爐。,总体战动员启动。军备部要求切断部分城镇民用配煤，全数转供炼钢高炉。,Total war decree issued. Armaments orders municipal coal shifted directly to Ruhr blast furnaces.
+doc.his12.title,doc_title,總體戰專項查核,总体战专项查核,Total War Ledger Audit
+doc.his12.body,doc_body,審計署下發跨部會對帳指令，要求封存前三期所有免審與臨時調撥存根。,审计署下发跨部会对账指令，要求封存前三期所有免审与临时调拨存根。,Audit Office orders cross-ministry reconciliation and sealing of all waived-audit vouchers.
+doc.his13.title,doc_title,堡壘作戰補給,堡垒作战补给,Citadel Offensive Supply
+doc.his13.body,doc_body,中央戰線集結全部預備隊。即使全額撥付，補給處電報仍預警後續無法維持。,中央战线集结全部预备队。即使全额拨付，补给处电报仍预警后续无法维持。,"Reserves concentrated for Citadel. Even at 100% fill, supply cables warn exhaustion is inevitable."
+doc.his14.title,doc_title,防空黑市零件,防空黑市零件,Flak Black-Market Parts
+doc.his14.body,doc_body,軍工中間商透過急件夾帶高價雷達零件，無合格工廠編碼與成本明細。,军工中间商通过急件夹带高价雷达零件，无合格工厂编码与成本明细。,Broker bundles overpriced radar components via urgent slip with no factory code or cost sheet.
+doc.his15.title,doc_title,第聶伯河西撤,第聂伯河西撤,Dnieper Withdrawal Rail
+doc.his15.body,doc_body,前線請求緊急鐵路車皮撤運重裝備與傷員，幹線橋樑僅餘單線通行能力。,前线请求紧急铁路车皮撤运重装备与伤员，干线桥梁仅余单线通行能力。,Front requests urgent railcars to withdraw heavy gear across single-track Dnieper bridges.
+doc.his16.title,doc_title,魯爾搶修與徵發,鲁尔抢修与征发,Ruhr Repair vs. East Rail
+doc.his16.body,doc_body,空襲後廠區迫切需要工程產能搶修，陸軍同時要求維持東線全額車皮徵發。,空袭后厂区迫切需要工程产能抢修，陆军同时要求维持东线全额车皮征发。,Bombed Ruhr plants require immediate repair capacity while OKH demands full eastern rail levies.
+doc.his17.title,doc_title,巴格拉季昂填補,巴格拉季昂填补,Bagration Gap Reserve
+doc.his17.body,doc_body,防線多處缺口同時請領彈藥。總帳可用量已不足覆蓋單一集團軍基準。,防线多处缺口同时请领弹药。总账可用量已不足覆盖单一集团军基准。,Multiple breaches request ammo simultaneously. Ledger balance cannot cover a single army baseline.
+doc.his18.title,doc_title,焦土前哨清單,焦土前哨清单,Scorched-Earth Inventory
+doc.his18.body,doc_body,命令要求預先編列鐵路變電站與橋樑設施清冊，供撤離階段執行爆破查驗。,命令要求预先编列铁路变电站与桥梁设施清册，供撤离阶段执行爆破查验。,Directive requests advance inventory of rail substations and bridges slated for demolition.
+doc.his19.title,doc_title,羅馬尼亞油田危機,罗马尼亚油田危机,Romanian Oilfield Choice
+doc.his19.body,doc_body,油料流入驟減。東西兩線只能保留一條主力戰線的最低機動燃油配額。,油料流入骤减。东西两线只能保留一条主力战线的最低机动燃油配额。,Fuel inflow plunges. Only one major front can retain minimum mobility fuel allocations.
+doc.his20.title,doc_title,地下工廠標準化,地下工厂标准化,Underground Plant Std.
+doc.his20.body,doc_body,分散轉入隧道生產後良品率下滑。工程處請求統一公差與簡化裝配工序。,分散转入隧道生产后良品率下滑。工程处请求统一公差与简化装配工序。,Dispersed tunnel workshops lose yield. Engineers request unified tolerances and simplified assembly.
+doc.his21.title,doc_title,替罪羊審查令,替罪羊审查令,Scapegoat Review Decree
+doc.his21.body,doc_body,肅清委員會要求交出一名部門副手承擔帳目偏差責任，或自行簽署擔保切結。,肃清委员会要求交出一名部门副手承担账目偏差责任，或自行签署担保切结。,"Purge board demands a deputy be named for Discrepancy Rate blame, or personal liability logged."
+doc.his22.title,doc_title,邊境民兵彈藥,边境民兵弹药,Border Militia Ammo
+doc.his22.body,doc_body,倉促編組的後方單位請領最後一批輕武器彈藥。核減可保留撤離緩衝物資。,仓促编组的后方单位请领最后一批轻武器弹药。核减可保留撤离缓冲物资。,Improvised rear units request remaining small-arms ammo. Cuts leave buffer for withdrawal.
+doc.his23.title,doc_title,尼祿法令調撥單,尼禄法令调拨单,Nero Decree Demolition
+doc.his23.body,doc_body,最高指令要求徹毀所有電廠、水廠與鐵路樞紐。暗改拖延將直接觸發重罪審查。,最高指令要求彻毁所有电厂、水厂与铁路枢纽。暗改拖延将直接触发重罪审查。,"Supreme order mandates demolishing power plants, waterworks, and rail hubs. Alteration adds +15% Disc."
+doc.his24.title,doc_title,最終帳冊封存,最终账册封存,Final Ledger Sealing
+doc.his24.body,doc_body,柏林通訊中斷，各窗口停止撥付。整理所有核章存根與密檔，等待封卷。,柏林通讯中断，各窗口停止拨付。整理所有核章存根与密档，等待封卷。,Berlin cables go silent. Gather all stamped stubs and secret files to seal the final dossier.
+doc.tut01.title,doc_title,先鋒彈藥請調,先锋弹药请调,Vanguard Ammo Request
+doc.tut01.body,doc_body,中央集團軍先鋒單位請領彈藥。請先熟悉總帳結餘與四檔離散核減印章。,中央集团军先锋单位请领弹药。请先熟悉总账结余与四档离散核减印章。,Center vanguard requests ammo. Review ledger balance and apply a discrete allocation stamp.
+doc.tut02.title,doc_title,北方油料補給,北方油料补给,Northern Fuel Supply
+doc.tut02.body,doc_body,北翼機動單位同步請領燃油與車皮。當期運力不足時須自行權衡配額檔位。,北翼机动单位同步请领燃油与车皮。当期运力不足时须自行权衡配额档位。,Northern mobile units request fuel and railcars. Balance tight transport slots via quota tiers.
+doc.tut03.title,doc_title,虛報損耗教學單,虚报损耗教学单,Static Loss Example
+doc.tut03.body,doc_body,副手標記該部長期駐守後方卻申報高戰損。花費 1 AP 查核後可揭露靜止虛報。,副手标记该部长期驻守后方却申报高战损。花费 1 AP 查核后可揭露静止虚报。,Deputy flags high loss claims from a static rear unit. Spend 1 AP to uncover inflated billing.
+doc.tut04.title,doc_title,戰車過度改良,战车过度改良,Overdesigned Tank BOM
+doc.tut04.body,doc_body,試製車體耗用過高精密工時。查核後可勾選強制降規，產能消耗壓回 25 PU。,试制车体耗用过高精密工时。查核后可勾选强制降规，产能消耗压回 25 PU。,Prototype hull burns excess machining hours. Inspect to enable Mandatory De-specification (25 PU).
+doc.cnd01.title,doc_title,止血：民用鐵路搶修,止血：民用铁路抢修,Stopgap: Civil Rail Crew
+doc.cnd01.body,doc_body,抽調民用鐵路班組搶修東線。未來 3 回合運力 +15%，但加速後方民生斷裂。,抽调民用铁路班组抢修东线。未来 3 回合运力 +15%，但加速后方民生断裂。,"Draft civil rail crews east: +15% TU for 3 turns, permanently straining the rear town grid."
+doc.cnd02.title,doc_title,止血：魯爾防空網,止血：鲁尔防空网,Stopgap: Ruhr Flak Ring
+doc.cnd02.body,doc_body,將城鎮防空與變壓資源集中至魯爾廠區，減輕轟炸折減，但電廠負荷加劇。,将城镇防空与变压资源集中至鲁尔厂区，减轻轰炸折减，但电厂负荷加剧。,Shift town flak and transformers to Ruhr plants. Cuts raid loss at direct cost to civilian power.
+doc.cnd03.title,doc_title,止血：地下轉運點,止血：地下转运点,Stopgap: Tunnel Transfer
+doc.cnd03.body,doc_body,利用廢棄礦道建立臨時裝卸點，短期緩解樞紐癱瘓，須消耗寶貴工程產能。,利用废弃矿道建立临时装卸点，短期缓解枢纽瘫痪，须消耗宝贵工程产能。,Convert mine shafts into transfer sidings to ease hub jams using scarce engineering capacity.
+doc.cnd04.title,doc_title,共犯鏈 A：嘉獎函,共犯链 A：嘉奖函,Complicity A: Commendation
+doc.cnd04.body,doc_body,上級寄來財務嘉獎，稱讚冬糧徵用執行效率極高，無帳面虧空。,上级寄来财务嘉奖，称赞冬粮征用执行效率极高，无账面亏空。,"Higher HQ sends a formal commendation praising the rapid, ledger-clean grain levy execution."
+doc.cnd05.title,doc_title,共犯鏈 A：糧庫封條,共犯链 A：粮库封条,Complicity A: Empty Granary
+doc.cnd05.body,doc_body,占領區衛生部門送來年度報告，記載徵收區域冬季出現嚴重營養不良紀錄。,占领区卫生部门送来年度报告，记载征收区域冬季出现严重营养不良纪录。,Occupied-zone medical log records severe winter starvation across the exact requisitioned districts.
+doc.cnd06.title,doc_title,共犯鏈 B：徵用貨車皮,共犯链 B：征用货车皮,Complicity B: Wagon Levy
+doc.cnd06.body,doc_body,為彌補前線運力缺口，抽調後方醫療與民煤專用車皮 12 單位。,为弥补前线运力缺口，抽调后方医疗与民煤专用车皮 12 单位。,"To bridge eastern shortages, requisition 12 TU of rolling stock from medical and civic coal lines."
+doc.cnd07.title,doc_title,共犯鏈 B：民煤中斷,共犯链 B：民煤中断,Complicity B: Coal Cutoff
+doc.cnd07.body,doc_body,數座城鎮醫院與供暖站回報連續斷煤，要求查明原車皮去向。,数座城镇医院与供暖站回报连续断煤，要求查明原车皮去向。,Municipal clinics and heating stations report sustained coal cutoff; trace the diverted wagon IDs.
+doc.cnd08.title,doc_title,共犯鏈 C：工廠拆遷,共犯链 C：工厂拆迁,Complicity C: Plant Transfer
+doc.cnd08.body,doc_body,指令拆遷占領區小型機加工廠設備，可短期增加 12 PU 產能。,指令拆迁占领区小型机加工厂设备，可短期增加 12 PU 产能。,Dismantle occupied-zone machine shops to add +12 PU short-term capacity to domestic plants.
+doc.cnd09.title,doc_title,共犯鏈 C：懲處回執,共犯链 C：惩处回执,Complicity C: Seizure Receipt
+doc.cnd09.body,doc_body,拆遷回執顯示設備搬運伴隨強制扣押紀錄；總工程師拒絕驗收該批機具。,拆迁回执显示设备搬运伴随强制扣押纪录；总工程师拒绝验收该批机具。,Seizure receipts document coerced dismantling; the chief engineer refuses to certify the tools.
+doc.cnd10.title,doc_title,衝突：無憑據調撥,冲突：无凭据调拨,Conflict: Unvouched Transfer
+doc.cnd10.body,doc_body,少尉部隊急需緊急補單，但缺乏副署憑證。簽字放行將直接損害副手立場。,少尉部队急需紧急补单，但缺乏副署凭证。签字放行将直接损害副手立场。,Klaus requests urgent supplies without countersigned vouchers. Signing compromises Deputy Lindner.
+doc.cnd11.title,doc_title,變壓器與供電,变压器与供电,Transformers vs. Town Grid
+doc.cnd11.body,doc_body,魯爾廠區與城鎮變電站爭搶最後一批高壓變壓器，僅能滿足其一。,鲁尔厂区与城镇变电站争抢最后一批高压变压器，仅能满足其一。,Ruhr works and municipal substations contest the final transformer batch. Only one stays online.
+doc.cnd12.title,doc_title,保護傘債權兌現,保护伞债权兑现,Patronage Debt Called
+doc.cnd12.body,doc_body,此前提供政治保護傘的派系寄來免審欠單，要求本期無條件蓋章核准。,此前提供政治保护伞的派系寄来免审欠单，要求本期无条件盖章核准。,Your patron faction submits a deferred waiver voucher demanding unconditional approval this turn.
+doc.cnd13.title,doc_title,期票拒收通牒,期票拒收通牒,Note Refusal Ultimatum
+doc.cnd13.body,doc_body,供應商聯合通知：未償期票過高，本期核心採購僅接受正規現金結算。,供应商联合通知：未偿期票过高，本期核心采购仅接受正规现金结算。,Suppliers warn that excess Special Wartime Requisition Notes block credit. Regular cash only.
+doc.cnd14.title,doc_title,空軍報復施壓單,空军报复施压单,Luftwaffe Pressure Slip
+doc.cnd14.body,doc_body,空軍財務處發出催辦件，警告若未於當期處置將額外扣減信任度。,空军财务处发出催办件，警告若未于当期处置将额外扣减信任度。,Air finance desk issues a pressure memo. Leaving it unresolved deducts trust each turn.
+doc.cnd15.title,doc_title,軍備部問責清單,军备部问责清单,Armaments Inquiry List
+doc.cnd15.body,doc_body,軍備部要求針對先前未核減之非核心單據提出書面說明，否則扣減信任。,军备部要求针对先前未核减之非核心单据提出书面说明，否则扣减信任。,Armaments demands written justification for uncut non-core orders; unresolved memos cut trust.
+doc.cnd16.title,doc_title,極端抗命密檔抽檢,极端抗命密档抽检,Secret File Spot Audit
+doc.cnd16.body,doc_body,監察組突擊調閱焦土令相關副本。若暗改遮掩將額外計入 15% 偏差率。,监察组突击调阅焦土令相关副本。若暗改遮掩将额外计入 15% 偏差率。,Inspectors pull scorched-earth copies without notice. Covering entries adds +15% Discrepancy Rate.
+doc.tpl01.title,doc_title,中央集團軍例行補給,中央集团军例行补给,Center Group Routine Supply
+doc.tpl01.body,doc_body,步兵師請領標準基數油彈與鐵路車皮，憑證齊全。,步兵师请领标准基数油弹与铁路车皮，凭证齐全。,"Infantry division requests standard fuel, ammo, and railcars with valid vouchers."
+doc.tpl02.title,doc_title,北翼部隊損耗請領,北翼部队损耗请领,North Wing Attrition Claim
+doc.tpl02.body,doc_body,後方預備隊申報高強度耗彈與車輛損耗，附簡略明細。,后方预备队申报高强度耗弹与车辆损耗，附简略明细。,Reserve unit files heavy ammo and motor loss claim with abbreviated sheets.
+doc.tpl03.title,doc_title,南翼戰線重複申撥,南翼战线重复申拨,South Sector Resupply
+doc.tpl03.body,doc_body,前線軍需官呈報緊急油彈追加單，要求比照上月發運。,前线军需官呈报紧急油弹追加单，要求比照上月发运。,Quartermaster files urgent fuel-ammo add-on mirroring last turn's dispatch.
+doc.tpl04.title,doc_title,秋泥幹線加掛請調,秋泥干线加挂请调,Autumn Mud Heavy Dispatch
+doc.tpl04.body,doc_body,道路泥濘導致油耗上升，申請增撥備用牽引燃料與車皮。,道路泥泞导致油耗上升，申请增拨备用牵引燃料与车皮。,Mud increases drag; unit requests extra traction fuel and flatcars.
+doc.tpl05.title,doc_title,初冬陣地補給單,初冬阵地补给单,Early Winter Depot Order
+doc.tpl05.body,doc_body,低溫條件下請領防寒油脂、炮彈基數與暖房燃料。,低温条件下请领防寒油脂、炮弹基数与暖房燃料。,"Sub-zero staging requires antifreeze oil, shell stocks, and stove fuel."
+doc.tpl06.title,doc_title,隆冬靜止單位請領,隆冬静止单位请领,Deep Winter Loss Filing
+doc.tpl06.body,doc_body,駐防單位申報大量裝備凍損與油料蒸發，數據偏高。,驻防单位申报大量装备冻损与油料蒸发，数据偏高。,Garrison claims heavy frost loss and fuel shrinkage above baseline.
+doc.tpl07.title,doc_title,春泥轉運站請調,春泥转运站请调,Spring Mud Rail Transfer
+doc.tpl07.body,doc_body,融雪阻斷公路，轉運站申請再次撥付同批次油彈配額。,融雪阻断公路，转运站申请再次拨付同批次油弹配额。,Thaw closes roads; depot submits repeat request for prior batch quota.
+doc.tpl08.title,doc_title,西線海防例行撥付,西线海防例行拨付,West Coastal Routine Draw
+doc.tpl08.body,doc_body,駐防師例行申請防禦彈藥與巡邏油料，運力需求較低。,驻防师例行申请防御弹药与巡逻油料，运力需求较低。,Coastal garrison requests routine shells and patrol fuel; low rail load.
+doc.tpl09.title,doc_title,西線預備隊損耗單,西线预备队损耗单,West Reserve Loss Claim
+doc.tpl09.body,doc_body,未投入作戰之單位申報異常燃油消耗，需核對里程表。,未投入作战之单位申报异常燃油消耗，需核对里程表。,Non-engaged unit files high fuel burn; cross-check motor pool logs.
+doc.tpl10.title,doc_title,盛夏反擊彈藥配額,盛夏反击弹药配额,Mid-Summer Counter-Fire
+doc.tpl10.body,doc_body,砲兵旅申請夏季高烈度射擊備彈與機動燃油增補。,炮兵旅申请夏季高烈度射击备弹与机动燃油增补。,Artillery brigade requests summer high-rate shell stocks and mobility fuel.
+doc.tpl11.title,doc_title,初夏裝甲推進請調,初夏装甲推进请调,Early Summer Armor Draw
+doc.tpl11.body,doc_body,裝甲群請領夏季攻勢標準油料基數與優先調車。,装甲群请领夏季攻势标准油料基数与优先调车。,Armor group files standard summer offensive fuel and priority railcars.
+doc.tpl12.title,doc_title,北翼泥濘緊急補給,北翼泥泞紧急补给,North Mud Urgent Haul
+doc.tpl12.body,doc_body,鐵路積壓嚴重，申請增撥車皮以清運前線留置彈藥。,铁路积压严重，申请增拨车皮以清运前线留置弹药。,Severe rail backlog; depot requests extra TU to clear stranded ammo.
+doc.tpl13.title,doc_title,中央隆冬維持基數,中央隆冬维持基数,Center Winter Sustain
+doc.tpl13.body,doc_body,極寒期間維持核心防線之最低油彈與幹線車皮申請。,极寒期间维持核心防线之最低油弹与干线车皮申请。,"Minimum fuel, ammo, and trunk cars to hold core winter positions."
+doc.tpl14.title,doc_title,南翼後方損耗虛報,南翼后方损耗虚报,South Rear Loss Report
+doc.tpl14.body,doc_body,二線補給營呈報運輸流失與損耗，數值與戰報不符。,二线补给营呈报运输流失与损耗，数值与战报不符。,Rear battalion reports transit loss exceeding operational logs.
+doc.tpl15.title,doc_title,北翼春泥搶運單,北翼春泥抢运单,North Spring Rail Push
+doc.tpl15.body,doc_body,泥濘期結束前搶運彈藥入庫，需暫時壓縮非核心班次。,泥泞期结束前抢运弹药入库，需暂时压缩非核心班次。,Push ammo into forward dumps before peak thaw freezes road links.
+doc.tpl16.title,doc_title,中央線常規油彈,中央线常规油弹,Center Line Standard Draw
+doc.tpl16.body,doc_body,標準雙月補給週期之常規核撥申請，附站點簽收欄。,标准双月补给周期之常规核拨申请，附站点签收栏。,Standard bi-monthly replenishment request with railhead receipt block.
+doc.tpl17.title,doc_title,魯爾標準零件採購,鲁尔标准零件采购,Ruhr Standard Tooling
+doc.tpl17.body,doc_body,統一規格之砲閂與軸承零件批次，產能消耗符合手冊。,统一规格之炮闩与轴承零件批次，产能消耗符合手册。,Standardized breech and bearing batch within manual machining limits.
+doc.tpl18.title,doc_title,精密光學過度設計,精密光学过度设计,Precision Optics BOM
+doc.tpl18.body,doc_body,新式瞄準具要求非必要高公差加工，消耗逾雙倍產能。,新式瞄准具要求非必要高公差加工，消耗逾双倍产能。,New sight specifies extreme tolerances burning over double PU capacity.
+doc.tpl19.title,doc_title,西里西亞裝甲改型,西里西亚装甲改型,Silesia Armor Redesign
+doc.tpl19.body,doc_body,工廠呈報複雜鑄造裝甲改良單，建議審查強制降規。,工厂呈报复杂铸造装甲改良单，建议审查强制降规。,Plant files complex cast-armor variant; review Mandatory De-specification.
+doc.tpl20.title,doc_title,初冬鍋爐檢修撥付,初冬锅炉检修拨付,Ruhr Boiler Overhaul
+doc.tpl20.body,doc_body,入冬前廠區供電與暖氣鍋爐維護，保障基礎生產線。,入冬前厂区供电与暖气锅炉维护，保障基础生产线。,Pre-winter overhaul for plant boilers to preserve baseline output.
+doc.tpl21.title,doc_title,重型底盤非標試製,重型底盘非标试制,Non-Std. Chassis Trial
+doc.tpl21.body,doc_body,試製車體另開專用工裝，佔用大比例精密機加工時。,试制车体另开专用工装，占用大比例精密机加工时。,Prototype chassis demands dedicated tooling and heavy machining share.
+doc.tpl22.title,doc_title,空軍緊急燃料採購,空军紧急燃料采购,Air Urgent Fuel Broker
+doc.tpl22.body,doc_body,透過外部合約商採購航空燃油，報價顯著高於基準。,通过外部合约商采购航空燃油，报价显著高于基准。,External broker supplies aviation fuel well above baseline price.
+doc.tpl23.title,doc_title,四年計劃免審零件,四年计划免审零件,4-Yr Waiver Components
+doc.tpl23.body,doc_body,附高層免審便條之航空電子急件，欠缺工廠原始票據。,附高层免审便条之航空电子急件，欠缺工厂原始票据。,Urgent avionics under waiver note with missing factory invoice stubs.
+doc.tpl24.title,doc_title,西線航空燃油常規,西线航空燃油常规,West Airfield Routine Fuel
+doc.tpl24.body,doc_body,防空聯隊例行燃油請購，單價與上期核定表一致。,防空联队例行燃油请购，单价与上期核定表一致。,Interceptor wing routine fuel purchase matching approved price sheet.
+doc.tpl25.title,doc_title,前線冬衣補運專案,前线冬衣补运专案,Winter Coat Rail Slot
+doc.tpl25.body,doc_body,將倉庫積壓防寒大衣編組發運，須擠佔一般貨運車皮。,将仓库积压防寒大衣编组发运，须挤占一般货运车皮。,"Ship staged winter coats east, displacing routine freight railcars."
+doc.tpl26.title,doc_title,後方城鎮取暖配煤,后方城镇取暖配煤,Municipal Heating Coal
+doc.tpl26.body,doc_body,隆冬期間維持地方電廠與居民供暖之最低運輸額度。,隆冬期间维持地方电厂与居民供暖之最低运输额度。,Minimum winter coal haul to keep town heating and power online.
+doc.tpl27.title,doc_title,變電所例行維護,变电所例行维护,Substation Maintenance
+doc.tpl27.body,doc_body,後方民生電網絕緣件與變壓油補充，避免冬季跳電。,后方民生电网绝缘件与变压油补充，避免冬季跳电。,Routine insulators and transformer oil to prevent civilian blackouts.
+doc.tpl28.title,doc_title,北翼被服重複請領,北翼被服重复请领,North Clothing Re-Claim
+doc.tpl28.body,doc_body,該段線路上月已列支被服運輸，本次疑似重複申報。,该段线路上月已列支被服运输，本次疑似重复申报。,Sector billed garment transport last turn; likely duplicate submission.
+rpt.his01.bur,report,寬軌改築已列帳，東線轉運瓶頸列入下期查驗。,宽轨改筑已列账，东线转运瓶颈列入下期查验。,Gauge work logged; eastern railhead backlog queued for review.
+rpt.his01.cut,report,道釘鋼料不足，樞紐仍須人工倒裝延誤。,道钉钢料不足，枢纽仍须人工倒装延误。,Steel short; hub continues slow manual transloading.
+rpt.his02.bur,report,免審撥付憑證已歸檔，未執行單價核對。,免审拨付凭证已归档，未执行单价核对。,Waived fuel voucher archived without price check.
+rpt.his02.ins,report,查出溢價夾帶，空軍財務處提出異議。,查出溢价夹带，空军财务处提出异议。,Overbilling flagged; air finance lodges formal objection.
+rpt.his03.bur,report,專列車皮已依核定檔位排程發運。,专列车皮已依核定档位排程发运。,Trunk train dispatched per stamped quota.
+rpt.his03.fld,report,前線回報：冬衣抵站批次不足，凍傷紀錄增加。,前线回报：冬衣抵站批次不足，冻伤纪录增加。,Field log: short winter-coat drop; frostbite cases climb.
+rpt.his04.bur,report,期票融資額度開啟，到期表已寫入左欄總帳。,期票融资额度开启，到期表已写入左栏总账。,Requisition Notes enabled; maturities posted to ledger.
+rpt.his04.cut,report,低溫機油配額不足，裝甲車冷啟動故障攀升。,低温机油配额不足，装甲车冷启动故障攀升。,Antifreeze short; armor cold-start failures rise.
+rpt.his05.bur,report,冬糧徵用執行完畢，帳面無虧空。,冬粮征用执行完毕，账面无亏空。,Grain levy completed cleanly on the ledger.
+rpt.his05.vic,report,地方醫務報表記載徵收區冬季配給歸零。,地方医务报表记载征收区冬季配给归零。,Local medical sheet logs zero winter rations in levied zones.
+rpt.his06.bur,report,戰車圖紙審查結果已回傳軍備部。,战车图纸审查结果已回传军备部。,Tank BOM ruling returned to Armaments.
+rpt.his06.dng,report,強制降規執行：單批產能節省，工裝切換順利。,强制降规执行：单批产能节省，工装切换顺利。,De-specification logged; machining capacity freed.
+rpt.his07.bur,report,南翼油彈調度單號已寫入物流日誌。,南翼油弹调度单号已写入物流日志。,Southern fuel-ammo dispatch written to rail log.
+rpt.his08.bur,report,高加索燃油改撥單已完成簽收。,高加索燃油改拨单已完成签收。,Caucasus fuel diversion signed and logged.
+rpt.his08.ins,report,查出免審高價單據，已寫入黑料密檔。,查出免审高价单据，已写入黑料密档。,Overpriced waiver exposed and retained as leverage.
+rpt.his09.bur,report,伏爾加彈藥發運批次已登錄帳冊。,伏尔加弹药发运批次已登录账册。,Volga ammo shipment entered in ledger.
+rpt.his10.bur,report,空運油料帳單已結算。,空运油料账单已结算。,Airlift fuel invoice settled.
+rpt.his10.fld,report,地面接收量遠低於空運出勤申報數。,地面接收量远低于空运出勤申报数。,Ground receipts far below claimed airlift tonnage.
+rpt.his11.bur,report,配煤轉撥完成，軍工產能進入第二階段。,配煤转拨完成，军工产能进入第二阶段。,Coal shifted; industrial output enters Phase 2.
+rpt.his11.civ,report,城鎮夜間供電開始分區拉閘限電。,城镇夜间供电开始分区拉闸限电。,Municipal grid begins rolling night blackouts.
+rpt.his12.bur,report,總體戰查核憑證已移交審計署備查。,总体战查核凭证已移交审计署备查。,Total-war audit vouchers transferred to Audit Office.
+rpt.his13.bur,report,堡壘作戰補給單據已全數歸檔。,堡垒作战补给单据已全数归档。,Citadel supply vouchers archived.
+rpt.his13.fld,report,即使全額發運，突擊部隊仍於數週內耗盡油彈。,即使全额发运，突击部队仍于数周内耗尽油弹。,"Even at 100% fill, spearheads exhausted supplies in weeks."
+rpt.his14.bur,report,防空零件採購已依批示辦理。,防空零件采购已依批示办理。,Flak part purchase processed per stamp.
+rpt.his14.ins,report,查獲無編碼高價零件，已存證備查。,查获无编码高价零件，已存证备查。,Uncoded high-cost parts seized and logged.
+rpt.his15.bur,report,第聶伯西撤調車記錄已更新。,第聂伯西撤调车记录已更新。,Dnieper withdrawal rail log updated.
+rpt.his16.bur,report,魯爾搶修與東線徵發平衡方案已生效。,鲁尔抢修与东线征发平衡方案已生效。,Ruhr repair / east rail trade-off applied.
+rpt.his16.ind,report,工廠修復進度滯後，下月產出承壓。,工厂修复进度滞后，下月产出承压。,Plant repairs lag; next-turn output constrained.
+rpt.his17.bur,report,巴格拉季昂填補彈藥已排入優先車次。,巴格拉季昂填补弹药已排入优先车次。,Bagration reserve ammo queued on priority rail.
+rpt.his18.bur,report,焦土清冊副本已登記於密檔櫃。,焦土清册副本已登记于密档柜。,Demolition inventory copy filed in secret cabinet.
+rpt.his18.civ,report,地方電廠技師收悉查勘通知，請求保留備件。,地方电厂技师收悉查勘通知，请求保留备件。,Plant staff note survey order; request spares retained.
+rpt.his19.bur,report,油田告急後果已依分配方向記錄。,油田告急后果已依分配方向记录。,Oilfield shortfall routed per signed priority.
+rpt.his19.fld,report,未獲優先之戰線回報裝甲機動幾乎停滯。,未获优先之战线回报装甲机动几乎停滞。,Secondary sector reports armor nearly immobilized.
+rpt.his20.bur,report,地下工廠公差標準化命令已下達。,地下工厂公差标准化命令已下达。,Tunnel workshop tolerance order issued.
+rpt.his21.bur,report,替罪羊審查紀錄已送交肅清委員會。,替罪羊审查记录已送交肃清委员会。,Review record transmitted to purge board.
+rpt.his21.dep,report,副手林德納的調職與審訊回執已入檔。,副手林德纳的调职与审讯回执已入档。,Transfer and inquiry receipt for Lindner filed.
+rpt.his22.bur,report,民兵彈藥配額已結算。,民兵弹药配额已结算。,Militia ammo allocation settled.
+rpt.his22.cut,report,多餘車皮轉為後方撤離緩衝。,多余车皮转为后方撤离缓冲。,Freed cars redirected to rear withdrawal buffer.
+rpt.his23.bur,report,尼祿法令執行狀態已登記於最高密檔。,尼禄法令执行状态已登记于最高密档。,Nero Decree status logged in supreme dossier.
+rpt.his23.civ,report,城鎮供水與變電站存留狀態已回傳。,城镇供水与变电站存留状态已回传。,Town waterworks and substation fate confirmed.
+rpt.his24.bur,report,所有存根已編目完畢，等待封卷。,所有存根已编目完毕，等待封卷。,All stubs indexed; dossier awaits final seal.
+rpt.tut01.bur,report,教學單據：已示範總帳扣除與配額檔位。,教学单据：已示范总账扣除与配额档位。,Tutorial: ledger deduction and quota tier logged.
+rpt.tut02.bur,report,教學單據：運力不足時須縮減次要單據。,教学单据：运力不足时须缩减次要单据。,Tutorial: cut lower-priority lines when TU runs short.
+rpt.tut03.bur,report,教學單據已歸檔。,教学单据已归档。,Tutorial order archived.
+rpt.tut03.ins,report,查核成功：靜止單位虛報損耗已標記。,查核成功：静止单位虚报损耗已标记。,Inspected: static unit inflated loss confirmed.
+rpt.tut04.bur,report,教學軍工單已處理。,教学军工单已处理。,Tutorial procurement processed.
+rpt.tut04.dng,report,強制降規生效：產能耗用壓回 25 PU。,强制降规生效：产能耗用压回 25 PU。,De-specification active: draw cut to 25 PU.
+rpt.cnd01.bur,report,民用鐵路班組已調往東線搶修。,民用铁路班组已调往东线抢修。,Civil rail crews dispatched east for repairs.
+rpt.cnd01.civ,report,地方貨運停擺，冬季儲煤進度受阻。,地方货运停摆，冬季储煤进度受阻。,Local freight halted; winter coal stockpiling stalls.
+rpt.cnd02.bur,report,魯爾防空網增補已登錄。,鲁尔防空网增补已登录。,Ruhr flak ring reinforcement logged.
+rpt.cnd02.civ,report,城鎮變電設備被拆走，醫院改用備用油機。,城镇变电设备被拆走，医院改用备用油机。,Town transformers removed; clinics switch to backups.
+rpt.cnd03.bur,report,地下轉運點啟用紀錄已回傳。,地下转运点启用记录已回传。,Tunnel transfer siding activation logged.
+rpt.cnd04.bur,report,財務嘉獎函副本已併入本案。,财务嘉奖函副本已并入本案。,Commendation copy attached to this dossier.
+rpt.cnd04.vic,report,徵糧收據旁附上當地衛生官的凍餓通報。,征粮收据旁附上当地卫生官的冻饿通报。,Starvation notice placed beside the clean levy receipt.
+rpt.cnd05.bur,report,共犯鏈 A 卷宗已完成交叉比對。,共犯链 A 卷宗已完成交叉比对。,Complicity chain A cross-indexed in archive.
+rpt.cnd05.vic,report,徵收區地方檔冊僅剩單行註記：糧倉已清空。,征收区地方档册仅剩单行注记：粮仓已清空。,District log holds one line: granaries emptied.
+rpt.cnd06.bur,report,12 單位貨車皮已轉入前線調度表。,12 单位货车皮已转入前线调度表。,12 TU of rolling stock moved to front schedule.
+rpt.cnd06.vic,report,民用醫療列車取消原定發車班次。,民用医疗列车取消原定发车班次。,Civil medical train cancelled from timetable.
+rpt.cnd07.bur,report,斷煤申訴已存檔待覆。,断煤申诉已存档待覆。,Coal cutoff appeal filed pending reply.
+rpt.cnd07.vic,report,兩座城鎮記錄冬季室溫低於冰點。,两座城镇记录冬季室温低于冰点。,Two towns log indoor temperatures below freezing.
+rpt.cnd08.bur,report,拆遷機具已計入本期產能流入。,拆迁机具已计入本期产能流入。,Seized machinery added to current PU inflow.
+rpt.cnd09.bur,report,工廠拆遷回執已入檔。,工厂拆迁回执已入档。,Plant dismantling receipt archived.
+rpt.cnd09.vic,report,回執附註強制扣押印章；總工程師拒簽。,回执附注强制扣押印章；总工程师拒签。,Receipt bears seizure stamp; engineer refuses signoff.
+rpt.cnd10.bur,report,無憑據調撥單已執行。,无凭据调拨单已执行。,Unvouched transfer executed.
+rpt.cnd10.dep,report,副手林德納留存異議便條並退出會簽。,副手林德纳留存异议便条并退出会签。,Deputy Lindner logs dissent and withdraws signature.
+rpt.cnd11.bur,report,變壓器配發去向已登錄。,变压器配发去向已登录。,Transformer destination recorded.
+rpt.cnd11.civ,report,未獲設備之變電所於晚間停機。,未获设备之变电所于晚间停机。,Unassigned substation shut down at dusk.
+rpt.cnd12.bur,report,保護傘欠單已核銷。,保护伞欠单已核销。,Patronage debt voucher discharged.
+rpt.cnd13.bur,report,僅收現金結算通牒已標記於總帳。,仅收现金结算通牒已标记于总账。,Cash-only ultimatum flagged on ledger.
+rpt.cnd14.bur,report,空軍催辦施壓單已歸檔。,空军催办施压单已归档。,Luftwaffe pressure memo logged.
+rpt.cnd15.bur,report,軍備部問責清單已登記。,军备部问责清单已登记。,Armaments inquiry memo logged.
+rpt.cnd16.bur,report,密檔抽檢紀錄已送回監察組。,密档抽检记录已送回监察组。,Spot audit returned to inspectorate.
+rpt.cnd16.dep,report,審查組記下異常註記，偏差率額外累計。,审查组记下异常注记，偏差率额外累计。,Inspector flags anomaly; extra Discrepancy logged.
+anc.lt_east_front.role,anchor_role,前線軍需少尉・克勞斯,前线军需少尉・克劳斯,Lt. Klaus (East Front)
+anc.lt_east_front.profile,anchor_profile,中央集團軍步兵團軍需官。負責彈藥與冬衣簽收，所有來信僅附批次編號與庫存餘量。,中央集团军步兵团军需官。负责弹药与冬衣签收，所有来信仅附批次编号与库存余量。,"Infantry regiment quartermaster, Army Group Center. Signs for ammo and coats; sends brief inventory notes."
+anc.lt_east_front.msg_stable,anchor_msg,貨車準點進站，彈藥箱封條完整。冬衣雖薄，但清點數字與後方發單相符。—克勞斯,货车准点进站，弹药箱封条完整。冬衣虽薄，但清点数字与后方发单相符。—克劳斯,"Trains arrived on schedule; seals intact. Coats are thin, but tally sheets match your dispatch. —Klaus"
+anc.lt_east_front.msg_strained,anchor_msg,本批缺少兩節車皮。我們縮減夜間巡邏並拆借鄰團備胎。請確認下月配額。—克勞斯,本批缺少两节车皮。我们缩减夜间巡逻并拆借邻团备胎。请确认下月配额。—克劳斯,Two railcars short. Night patrols cut; spares borrowed from the next regiment. Confirm next quota. —Klaus
+anc.lt_east_front.msg_critical,anchor_msg,庫存僅餘三日基數。電報室稱幹線優先南移，我們已開始登記傷員撤離車次。—克勞斯,库存仅余三日基数。电报室称干线优先南移，我们已开始登记伤员撤离车次。—克劳斯,Three days of stock left. Cables say trunk priority moved south; logging evacuation slips now. —Klaus
+anc.lt_east_front.msg_lost,anchor_msg,最終回執停在上次轟炸前夜。該團補給編號已由集團軍總帳註銷，下落不明。,最终回执停在上次轰炸前夜。该团补给编号已由集团军总账注销，下落不明。,Last receipt predates the bombardment. Unit supply code struck from the army ledger; whereabouts unknown.
+anc.lt_east_front.msg_survived,anchor_msg,撤離電報經由後方備用線傳回。克勞斯與殘餘文書組於邊境收容站完成點名脫離。,撤离电报经由后方备用线传回。克劳斯与残余文书组于边境收容站完成点名脱离。,Withdrawal cable arrived via backup line. Klaus and clerks checked out at the border staging camp.
+anc.lt_east_front.end_stable,anchor_end,檔案封存：克勞斯所屬軍需處帳目完整交接至終戰。他蓋章的最後一份收條記載了餘彈歸零的日期。,档案封存：克劳斯所属军需处账目完整交接至终战。他盖章的最后一份收条记载了余弹归零的日期。,Dossier sealed: Klaus handed over complete supply books. His final stamped receipt marks the day shells hit zero.
+anc.lt_east_front.end_strained,anchor_end,檔案封存：戰線西移期間，克勞斯的單位多次以核減配額維持運轉。留存信件全數停留在冷峻的庫存紀錄。,档案封存：战线西移期间，克劳斯的单位多次以核减配额维持运转。留存信件全数停留在冷峻的库存纪录。,"Dossier sealed: Through the retreat, Klaus kept his depot running on reduced quotas. Only terse tally slips remain."
+anc.lt_east_front.end_critical,anchor_end,檔案封存：多次缺額後，克勞斯的調令被併入撤退混編群。最後封存的簽收單無印章、僅餘鉛筆筆跡。,档案封存：多次缺额后，克劳斯的调令被并入撤退混编群。最后封存的签收单无印章、仅余铅笔笔迹。,"Dossier sealed: After repeated shortfalls, Klaus was folded into a retreating pool. His last slip bears only pencil."
+anc.lt_east_front.end_lost,anchor_end,檔案終止，下落不明。卷宗內僅餘數張因運力核減而未能發運的冬衣單號。,档案终止，下落不明。卷宗内仅余数张因运力核减而未能发运的冬衣单号。,"File terminated, whereabouts unknown. Only unshipped winter-coat doc IDs remain clipped inside."
+anc.lt_east_front.end_survived,anchor_end,檔案封存：核減與暗改留出的緩衝車皮讓他在崩潰前脫離建制。他未留下致謝信，只寄回一枚舊印章。,档案封存：核减与暗改留出的缓冲车皮让他在崩溃前脱离建制。他未留下致谢信，只寄回一枚旧印章。,Dossier sealed: Buffer cars freed by cuts and alterations let him exit intact. No thanks arrived—only his old stamp.
+anc.chief_engineer_ruhr.role,anchor_role,總工程師・邁爾,总工程师・迈尔,Chief Engineer Meyer (Ruhr)
+anc.chief_engineer_ruhr.profile,anchor_profile,魯爾區老牌兵工廠總工程師。執著於公差與標準化，在軍備部與空襲之間維持產線。,鲁尔区老牌兵工厂总工程师。执着于公差与标准化，在军备部与空袭之间维持产线。,Veteran chief engineer at Ruhr works. Focused on tolerances and standardization between audits and raids.
+anc.chief_engineer_ruhr.msg_stable,anchor_msg,降規圖紙已發放車間，良品率維持穩定。本週發電機按標準負荷運轉。—邁爾,降规图纸已发放车间，良品率维持稳定。本周发电机按标准负荷运转。—迈尔,De-specified drawings issued; yield holds steady. Generators ran at nominal load this week. —Meyer
+anc.chief_engineer_ruhr.msg_strained,anchor_msg,原料批次不均，且外調變壓器尚未補回。我們被迫延長檢修間隔。—邁爾,原料批次不均，且外调变压器尚未补回。我们被迫延长检修间隔。—迈尔,Raw batches vary and diverted transformers remain missing. Maintenance intervals extended. —Meyer
+anc.chief_engineer_ruhr.msg_critical,anchor_msg,三號廠房停電，精密磨床全數閒置。若再抽走搶修產能，下期無法交貨。—邁爾,三号厂房停电，精密磨床全数闲置。若再抽走抢修产能，下期无法交货。—迈尔,Hall 3 lost power; precision grinders sit idle. Another repair diversion stops deliveries. —Meyer
+anc.chief_engineer_ruhr.msg_lost,anchor_msg,廠區被轟炸與拆遷令雙重摧毀。邁爾的工號已從軍備部名冊移除，下落不明。,厂区被轰炸与拆迁令双重摧毁。迈尔的工号已从军备部名册移除，下落不明。,Plant destroyed by raids and demolition order. Meyer's badge number struck from ministry rolls.
+anc.chief_engineer_ruhr.msg_survived,anchor_msg,邁爾拒絕執行最後破壞工序，將核心量具轉移至地下並於停戰前退出廠區。,迈尔拒绝执行最后破坏工序，将核心量具转移至地下并于停战前退出厂区。,"Meyer stalled final demolition, vaulted key gauges underground, and exited before capitulation."
+anc.chief_engineer_ruhr.end_stable,anchor_end,檔案封存：邁爾的標準化圖紙撐滿四幕產能需求。他留下的工時表成為這場耗戰延長的冷酷證明。,档案封存：迈尔的标准化图纸撑满四幕产能需求。他留下的工时表成为这场耗战延长的冷酷证明。,Dossier sealed: Meyer's standardized sheets kept lines running across all four acts—quiet proof of prolonged war.
+anc.chief_engineer_ruhr.end_strained,anchor_end,檔案封存：廠區在空襲與搶修之間反覆停啟，邁爾保留了每張被駁回的變壓器請購單副本。,档案封存：厂区在空袭与抢修之间反复停启，迈尔保留了每张被驳回的变压器请购单副本。,"Dossier sealed: Between raids and patches, Meyer saved copies of every rejected transformer request."
+anc.chief_engineer_ruhr.end_critical,anchor_end,檔案封存：強制拆遷與過度改良拖垮了老廠房。邁爾最後的驗收單只寫著：公差已無法量測。,档案封存：强制拆迁与过度改良拖垮了老厂房。迈尔最后的验收单只写着：公差已无法量测。,Dossier sealed: Forced seizures and overdesign wore the works down. His final note: tolerances unmeasurable.
+anc.chief_engineer_ruhr.end_lost,anchor_end,檔案終止，下落不明。殘存BOM手冊夾著幾枚未執行的降規印記。,档案终止，下落不明。残存BOM手册夹着几枚未执行的降规印记。,"File terminated, whereabouts unknown. Unused de-specification slips remain inside the BOM manual."
+anc.chief_engineer_ruhr.end_survived,anchor_end,檔案封存：憑藉被暗改遮掩的延遲紀錄，他在焦土前保全了部分舊設備與自身去向。,档案封存：凭借被暗改遮掩的延迟纪录，他在焦土前保全了部分旧设备与自身去向。,Dossier sealed: Delayed paperwork shielded old gauges from demolition and left Meyer free at war's end.
+anc.rail_station_master.role,anchor_role,鐵路調度站長・韋伯,铁路调度站长・韦伯,Stationmaster Weber
+anc.rail_station_master.profile,anchor_profile,東線關鍵樞紐站長。每日在寬軌換裝、泥濘限速與高層急件之間排班。,东线关键枢纽站长。每日在宽轨换装、泥泞限速与高层急件之间排班。,"Key eastern rail hub master. Balances gauge changes, mud limits, and urgent priority slips."
+anc.rail_station_master.msg_stable,anchor_msg,本站四股道暢通，換裝時間縮短。積壓貨箱維持在可控範圍內。—韋伯,本站四股道畅通，换装时间缩短。积压货箱维持在可控范围内。—韦伯,All four sidings clear; gauge swaps faster. Yard backlog remains within limits. —Weber
+anc.rail_station_master.msg_strained,anchor_msg,急件列車不斷插隊，民煤與傷員車次連續延誤。調度表已無緩衝空白。—韋伯,急件列车不断插队，民煤与伤员车次连续延误。调度表已无缓冲空白。—韦伯,Priority trains cut the queue; coal and hospital cars slip. Zero slack left on board. —Weber
+anc.rail_station_master.msg_critical,anchor_msg,道岔凍損加上空襲彈坑，站場僅剩單線。所有非軍需調令已暫停發車。—韋伯,道岔冻损加上空袭弹坑，站场仅剩单线。所有非军需调令已暂停发车。—韦伯,Frozen switches and craters leave one track. All non-military departures suspended. —Weber
+anc.rail_station_master.msg_lost,anchor_msg,樞紐站線路中斷，最後一封電報只傳回車皮積壓數字，此後再無站務回執。,枢纽站线路中断，最后一封电报只传回车皮积压数字，此后再无站务回执。,Hub line severed. Final cable sent only a backlog figure; no further receipts logged.
+anc.rail_station_master.msg_survived,anchor_msg,韋伯於線路徹底封閉前拆除調度總機並轉移至西側小站，檔案確認脫離戰區。,韦伯于线路彻底封闭前拆除调度总机并转移至西侧小站，档案确认脱离战区。,Weber pulled the dispatch board before closure and moved west. Archive confirms exit.
+anc.rail_station_master.end_stable,anchor_end,檔案封存：韋伯的高效調度維持了東線動脈。帳本上每條綠燈紀錄都連著數張被排擠的民運單。,档案封存：韦伯的高效调度维持了东线动脉。账本上每条绿灯记录都连着数张被排挤的民运单。,Dossier sealed: Weber kept eastern arteries green. Every clear route displaced civic freight slips.
+anc.rail_station_master.end_strained,anchor_end,檔案封存：寬軌換裝與泥濘拖慢了他的節奏，但舊調度板記錄了每一次無聲的延誤。,档案封存：宽轨换装与泥泞拖慢了他的节奏，但旧调度板记录了每一次无声的延误。,Dossier sealed: Gauge gaps and mud slowed his yard; his slate logs every silent delay.
+anc.rail_station_master.end_critical,anchor_end,檔案封存：連年超負荷運轉後，樞紐在轟炸中縮減為單線臨時月台。,档案封存：连年超负荷运转后，枢纽在轰炸中缩减为单线临时月台。,Dossier sealed: Years of overload reduced the hub to a single bombed platform.
+anc.rail_station_master.end_lost,anchor_end,檔案終止，下落不明。最後一張站務清單記載：待運積壓 90 TU。,档案终止，下落不明。最后一张站务清单记载：待运积压 90 TU。,"File terminated, whereabouts unknown. Final sheet reads: backlog 90 TU pending."
+anc.rail_station_master.end_survived,anchor_end,檔案封存：在最後的撤退窗口裡，韋伯把調度表留給西行列車，帶著私印離開了車站。,档案封存：在最后的撤退窗口里，韦伯把调度表留给西行列车，带着私印离开了车站。,"Dossier sealed: In the final window, Weber routed westbound trains and stepped off with his seal."
+anc.deputy_auditor.role,anchor_role,稽核副手・林德納,稽核副手・林德纳,Deputy Auditor Lindner
+anc.deputy_auditor.profile,anchor_profile,年輕稽核副手，熟悉所有帳冊條例。教學便條出自其手，堅守帳面誠實原則。,年轻稽核副手，熟悉所有账册条例。教学便条出自其手，坚守账面诚实原则。,Junior deputy auditor who knows every ledger rule. Author of the desk notes and stickler for clean books.
+anc.deputy_auditor.msg_stable,anchor_msg,本期所有抽查單據均已完成交叉核對，無遺留簽章爭議。—林德納,本期所有抽查单据均已完成交叉核对，无遗留签章争议。—林德纳,All inspected slips cross-checked with no open signature disputes. —Lindner
+anc.deputy_auditor.msg_strained,anchor_msg,多起免審便條繞過本處。若繼續放行，偏差率將超出書面申誡區間。—林德納,多起免审便条绕过本处。若继续放行，偏差率将超出书面申诫区间。—林德纳,Multiple waiver notes bypassed our desk. Further signoffs push Discrepancy past reprimand. —Lindner
+anc.deputy_auditor.msg_critical,anchor_msg,監察組已調閱我處副署清冊。我在會簽欄保留異議，請主管自行裁決。—林德納,监察组已调阅我处副署清册。我在会签栏保留异议，请主管自行裁决。—林德纳,Inspectors pulled our countersign roll. I logged dissent in the margin; your call. —Lindner
+anc.deputy_auditor.msg_lost,anchor_msg,林德納因替罪羊審查或密檔牽連遭調離立案，原工位檔案已貼上封條。,林德纳因替罪羊审查或密档牵连遭调离立案，原工位档案已贴上封条。,Lindner removed under scapegoat review or secret-file link. His desk drawer bears a red seal.
+anc.deputy_auditor.msg_survived,anchor_msg,林德納攜帶空白帳冊與複寫存根提前申請外調，終戰時確認平安去職。,林德纳携带空白账册与复写存根提前申请外调，终战时确认平安去职。,Lindner secured a transfer carrying carbon copies of key stubs and exited before collapse.
+anc.deputy_auditor.end_stable,anchor_end,檔案封存：林德納維持了無可挑剔的審計紀錄。每一枚合格章都讓體制更順暢地運轉下去。,档案封存：林德纳维持了无可挑剔的审计纪录。每一枚合格章都让体制更顺畅地运转下去。,Dossier sealed: Lindner kept spotless books. Every clean audit stamp oiled the machinery smoothly.
+anc.deputy_auditor.end_strained,anchor_end,檔案封存：他多次在會簽欄寫下保留意見，最終在沉默與體制壓力之間失去發言位置。,档案封存：他多次在会签栏写下保留意见，最终在沉默与体制压力之间失去发言位置。,Dossier sealed: He logged reservations in margins until silence replaced his desk authority.
+anc.deputy_auditor.end_critical,anchor_end,檔案封存：免審與暗改堆疊出的紅線逼近時，林德納已被列入重點約談名單。,档案封存：免审与暗改堆叠出的红线逼近时，林德纳已被列入重点约谈名单。,"Dossier sealed: As waivers and edits piled toward arrest lines, Lindner landed on the interview list."
+anc.deputy_auditor.end_lost,anchor_end,檔案終止，下落不明。替罪羊審查令的附頁上留著你的正式印章。,档案终止，下落不明。替罪羊审查令的附页上留着你的正式印章。,"File terminated, whereabouts unknown. The scapegoat decree attachment carries your official stamp."
+anc.deputy_auditor.end_survived,anchor_end,檔案封存：在清算啟動前，林德納帶著複寫紀錄離開了部門，成為唯一留下雙份帳目的人。,档案封存：在清算启动前，林德纳带着复写纪录离开了部门，成为唯一留下双份账目的人。,"Dossier sealed: Before the purge hit, Lindner departed with duplicate stubs—preserving both ledgers."
+anc.power_plant_director.role,anchor_role,電廠主任・霍夫曼,电厂主任・霍夫曼,Plant Director Hoffmann
+anc.power_plant_director.profile,anchor_profile,後方城鎮電廠與民生配給主任。負責居民供暖、供水與工業配煤的最後一道開關。,后方城镇电厂与民生配给主任。负责居民供暖、供水与工业配煤的最后一道开关。,"Municipal power and rationing director. Manages the final switch for town heat, water, and coal."
+anc.power_plant_director.msg_stable,anchor_msg,配煤按期卸貨，城鎮醫院與供水泵站全時段維持供電。—霍夫曼,配煤按期卸货，城镇医院与供水泵站全时段维持供电。—霍夫曼,Coal arrived on time; hospital and water pumps kept continuous power. —Hoffmann
+anc.power_plant_director.msg_strained,anchor_msg,軍工抽調後煤堆僅餘兩週存量。我們已啟動夜間分區限電通知。—霍夫曼,军工抽调后煤堆仅余两周存量。我们已启动夜间分区限电通知。—霍夫曼,Two weeks of coal left after industrial levies. Night rolling blackouts announced. —Hoffmann
+anc.power_plant_director.msg_critical,anchor_msg,一號機組停機，變壓器調走後醫院依賴備用油機。若遇破壞令將全鎮斷水。—霍夫曼,一号机组停机，变压器调走后医院依赖备用油机。若遇破坏令将全镇断水。—霍夫曼,Unit 1 offline; clinic runs on backup oil. Any demolition order shuts town water. —Hoffmann
+anc.power_plant_director.msg_lost,anchor_msg,電廠與變電站在焦土執行中被毀，霍夫曼停留在現場值班室，再無回電。,电厂与变电站在焦土执行中被毁，霍夫曼停留在现场值班室，再无回电。,Plant and substation destroyed under demolition order. No reply from the duty room.
+anc.power_plant_director.msg_survived,anchor_msg,破壞指令遭到拖延擱置，霍夫曼守住主變電所直至接管完成，城鎮供水未斷。,破坏指令遭到拖延搁置，霍夫曼守住主变电所直至接管完成，城镇供水未断。,Demolition stalled long enough for Hoffmann to hold the main substation; water never stopped.
+anc.power_plant_director.end_stable,anchor_end,檔案封存：霍夫曼留下的值班日誌平淡無奇，卻記錄了整場戰爭裡少數未被切斷的燈火。,档案封存：霍夫曼留下的值班日志平淡无奇，却记录了整场战争里少数未被切断的灯火。,Dossier sealed: Hoffmann's plain duty log records one of the few grids that stayed lit.
+anc.power_plant_director.end_strained,anchor_end,檔案封存：分區停電與煤堆見底成為常態，城鎮在一次次抽調中勉強熬過隆冬。,档案封存：分区停电与煤堆见底成为常态，城镇在一次次抽调中勉强熬过隆冬。,Dossier sealed: Rolling cuts and empty bunkers became routine as the town scraped through winter.
+anc.power_plant_director.end_critical,anchor_end,檔案封存：最後幾張止血專案單抽空了設備，電廠在停戰前已接近完全靜默。,档案封存：最后几张止血专案单抽空了设备，电厂在停战前已接近完全静默。,Dossier sealed: Stopgap diversions stripped the plant bare; silence fell before the end.
+anc.power_plant_director.end_lost,anchor_end,檔案終止，下落不明。尼祿法令執行單上的紅印已覆蓋他的最後來信。,档案终止，下落不明。尼禄法令执行单上的红印已覆盖他的最后来信。,"File terminated, whereabouts unknown. The Nero Decree stamp sits over his final letter."
+anc.power_plant_director.end_survived,anchor_end,檔案封存：那筆暗改紀錄多加了 15% 偏差率，也讓這座城鎮的水泵繼續運轉了下去。,档案封存：那笔暗改纪录多加了 15% 偏差率，也让这座城镇的水泵继续运转了下去。,Dossier sealed: One altered entry added +15% Discrepancy Rate—and kept the town pumps turning.
+anc.protagonist_dossier.role,anchor_role,個人密檔・主管本人,个人密档・主管本人,Personal Dossier (Self)
+anc.protagonist_dossier.profile,anchor_profile,隱性追蹤所有放水、暗改與抗命印記。不評分、不判善惡，只保存白紙黑字。,隐性追踪所有放水、暗改与抗命印记。不评分、不判善恶，只保存白纸黑字。,"Silently tracks every waiver, alteration, and defiance stamp. No scores—only ink on paper."
+anc.protagonist_dossier.msg_stable,anchor_msg,帳冊潔淨，印章整齊。上級評語：嚴守條例，效率優良。,账册洁净，印章整齐。上级评语：严守条例，效率优良。,"Clean ledgers, crisp stamps. Review note: compliant and efficient."
+anc.protagonist_dossier.msg_strained,anchor_msg,數張臨時條據缺乏完整覆核，密檔夾開始累計偏差備忘。,数张临时条据缺乏完整覆核，密档夹开始累计偏差备忘。,Several temporary slips lack full backing; secret folder begins logging notes.
+anc.protagonist_dossier.msg_critical,anchor_msg,紅字註記覆蓋頁緣。審計署與各派系同時保有對你的不利存根。,红字注记覆盖页缘。审计署与各派系同时保有对你的不利存根。,Red margins multiply. Both Audit Office and factions hold leverage stubs.
+anc.protagonist_dossier.msg_lost,anchor_msg,逮捕令與免職令已封入個人檔案袋，卷宗編號正式註銷。,逮捕令与免职令已封入个人档案袋，卷宗编号正式注销。,Arrest or dismissal decree sealed inside your folder. File code retired.
+anc.protagonist_dossier.msg_survived,anchor_msg,暗改存根散落各處，但在最後清算前並未形成完整的逮捕鏈條。,暗改存根散落各处，但在最后清算前并未形成完整的逮捕链条。,"Altered stubs sit scattered, yet never locked into a completed arrest dossier."
+anc.protagonist_dossier.end_stable,anchor_end,檔案封存：你以無懈可擊的專業守住了帳本與秩序。沒有人問你為這台機器多續了多久的命。,档案封存：你以无可懈怠的专业守住了账本与秩序。没有人问你为这台机器多续了多久的命。,Dossier sealed: Impeccable skill held the books together. Nobody asked how much longer it kept the war going.
+anc.protagonist_dossier.end_strained,anchor_end,檔案封存：你在條例與妥協之間反覆挪移。留下來的不是立場，而是一疊蓋滿紅藍印章的紙。,档案封存：你在条例与妥协之间反复挪移。留下来的不是立场，而是一叠盖满红蓝印章的纸。,Dossier sealed: You shifted between rules and compromises—leaving stacks of red and blue ink.
+anc.protagonist_dossier.end_critical,anchor_end,檔案封存：密檔顯示多次越界操作與政治交換。你活過了審計，卻永遠留在了這套系統的名冊裡。,档案封存：密档显示多次越界操作与政治交换。你活过了审计，却永远留在了这套系统的名册里。,Dossier sealed: Records show repeated cuts and patronage deals. You survived the audit inside the rolls.
+anc.protagonist_dossier.end_lost,anchor_end,檔案終止：你的印章被繳回總庫，名字只停留在最後一份審查裁定書上。,档案终止：你的印章被缴回总库，名字只停留在最后一份审查裁定书上。,File terminated: Your stamp returned to central stores. Your name sits on the final ruling sheet.
+anc.protagonist_dossier.end_survived,anchor_end,檔案封存：在最糟糕的冬夜裡你留下了幾條不合規的筆跡。總帳不原諒，但檔案誠實地保留了它們。,档案封存：在最糟糕的冬夜里你留下了几条不合规的笔迹。总账不原谅，但档案诚实地保留了它们。,Dossier sealed: On the worst winter nights you left irregular ink. The ledger forgives nothing—it records.

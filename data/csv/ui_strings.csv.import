@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b37cmqs2dpvgc"
+
+[deps]
+
+files=["res://data/csv/ui_strings.category.translation", "res://data/csv/ui_strings.zh.translation", "res://data/csv/ui_strings.zh.translation", "res://data/csv/ui_strings.en.translation"]
+
+source_file="res://data/csv/ui_strings.csv"
+dest_files=["res://data/csv/ui_strings.category.translation", "res://data/csv/ui_strings.zh.translation", "res://data/csv/ui_strings.zh.translation", "res://data/csv/ui_strings.en.translation"]
+
+[params]
+
+compress=true
+delimiter=0

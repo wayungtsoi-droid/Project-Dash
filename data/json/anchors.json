@@ -3,69 +3,69 @@
   "anchors": [
     {
       "anchor_id": "lt_east_front",
-      "role_key": "anchor_lt_east_front",
+      "role_key": "anc.lt_east_front.role",
       "primary_doc_scope": "frontline_supply",
       "initial_state": "stable",
       "max_turning_points": 4,
       "ending_count_min": 3,
       "conflict_partner_id": "deputy_auditor",
-      "text_key_prefix": "TXT_ANC_LT",
-      "status": "placeholder"
+      "text_key_prefix": "anc.lt_east_front",
+      "status": "locked"
     },
     {
       "anchor_id": "chief_engineer_ruhr",
-      "role_key": "anchor_chief_engineer_ruhr",
+      "role_key": "anc.chief_engineer_ruhr.role",
       "primary_doc_scope": "industry_bom",
       "initial_state": "stable",
       "max_turning_points": 4,
       "ending_count_min": 3,
       "conflict_partner_id": "power_plant_director",
-      "text_key_prefix": "TXT_ANC_ENG",
-      "status": "placeholder"
+      "text_key_prefix": "anc.chief_engineer_ruhr",
+      "status": "locked"
     },
     {
       "anchor_id": "rail_station_master",
-      "role_key": "anchor_rail_station_master",
+      "role_key": "anc.rail_station_master.role",
       "primary_doc_scope": "transport_rail",
       "initial_state": "stable",
       "max_turning_points": 4,
       "ending_count_min": 3,
       "conflict_partner_id": "none",
-      "text_key_prefix": "TXT_ANC_RAIL",
-      "status": "placeholder"
+      "text_key_prefix": "anc.rail_station_master",
+      "status": "locked"
     },
     {
       "anchor_id": "deputy_auditor",
-      "role_key": "anchor_deputy_auditor",
+      "role_key": "anc.deputy_auditor.role",
       "primary_doc_scope": "fraud_audit",
       "initial_state": "stable",
       "max_turning_points": 4,
       "ending_count_min": 3,
       "conflict_partner_id": "lt_east_front",
-      "text_key_prefix": "TXT_ANC_DEP",
-      "status": "placeholder"
+      "text_key_prefix": "anc.deputy_auditor",
+      "status": "locked"
     },
     {
       "anchor_id": "power_plant_director",
-      "role_key": "anchor_power_plant_director",
+      "role_key": "anc.power_plant_director.role",
       "primary_doc_scope": "civilian_nero",
       "initial_state": "stable",
       "max_turning_points": 4,
       "ending_count_min": 3,
       "conflict_partner_id": "chief_engineer_ruhr",
-      "text_key_prefix": "TXT_ANC_PWR",
-      "status": "placeholder"
+      "text_key_prefix": "anc.power_plant_director",
+      "status": "locked"
     },
     {
       "anchor_id": "protagonist_dossier",
-      "role_key": "anchor_protagonist_dossier",
+      "role_key": "anc.protagonist_dossier.role",
       "primary_doc_scope": "personal_record",
       "initial_state": "stable",
       "max_turning_points": 4,
       "ending_count_min": 3,
       "conflict_partner_id": "none",
-      "text_key_prefix": "TXT_ANC_SELF",
-      "status": "placeholder"
+      "text_key_prefix": "anc.protagonist_dossier",
+      "status": "locked"
     }
   ]
 }

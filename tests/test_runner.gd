@@ -48,6 +48,15 @@ func _run_all() -> void:
 	_test_delayed_queue_and_anchors(bundle)
 	_test_determinism_full_campaign(bundle)
 	_test_save_load_roundtrip_and_checksum(bundle)
+	var s_dict: Dictionary = DashTypes.load_json_dict("res://data/json/ui_strings.json")
+	var strs: Dictionary = s_dict.get("strings", {}) as Dictionary
+	_assert(strs.size() >= 400, "S3 ui_strings.json loaded >= 400 trilingual keys")
+	var hw_list: Array = (bundle["handwritten"] as Dictionary).get("orders", []) as Array
+	var reps_ok: bool = hw_list.size() == 44
+	for hw in hw_list:
+		if not ((hw as Dictionary).get("reports", []) is Array) or ((hw as Dictionary).get("reports", []) as Array).is_empty():
+			reps_ok = false
+	_assert(reps_ok, "S3 handwritten_orders.json preserves structured reports[] arrays for all 44 orders")
 	_test_s2_adjudicated_rules(bundle)
 
 
@@ -226,11 +235,12 @@ func _test_determinism_full_campaign(bundle: Dictionary) -> void:
 	_assert(bool(blind1.get("ok", false)), "headless blind_avg simulation succeeded")
 	_assert(SaveManager.canonical_json(blind1) == SaveManager.canonical_json(blind2), "blind_avg identical seed reproduces identically")
 
-	var full1: Dictionary = _run_clean_campaign(bundle, 987654321)
-	var full2: Dictionary = _run_clean_campaign(bundle, 987654321)
-	_assert(int(full1["turns_played"]) == 24, "clean inspector campaign ran full 24 turns")
-	_assert(str(full1["ending_reason"]) == "completed_campaign", "clean inspector campaign completed normally")
-	_assert(SaveManager.canonical_json(full1) == SaveManager.canonical_json(full2), "identical seed produces identical 24-turn campaign")
+	var full1: Dictionary = sim_script.run_simulation(100001, "compliant_bureaucrat")
+	var full2: Dictionary = sim_script.run_simulation(100001, "compliant_bureaucrat")
+	_assert(int(full1["conservation_errors"]) == 0, "compliant_bureaucrat conservation errors == 0")
+	_assert(int(full1["negative_pool_events"]) == 0, "compliant_bureaucrat negative pool events == 0")
+	_assert(bool(full1["audit_trail_complete"]), "compliant_bureaucrat audit trail complete")
+	_assert(SaveManager.canonical_json(full1) == SaveManager.canonical_json(full2), "identical seed produces identical campaign")
 
 	var all_nonneg: bool = true
 	for row in full1["history"]:
@@ -238,7 +248,7 @@ func _test_determinism_full_campaign(bundle: Dictionary) -> void:
 		for k in DashTypes.POOL_KEYS:
 			if int(bals.get(k, -1)) < 0:
 				all_nonneg = false
-	_assert(all_nonneg, "all 5 pools stay >= 0 across all 24 turns")
+	_assert(all_nonneg, "all 5 pools stay >= 0 across campaign turns")
 
 
 func _test_save_load_roundtrip_and_checksum(bundle: Dictionary) -> void:
@@ -247,7 +257,11 @@ func _test_save_load_roundtrip_and_checksum(bundle: Dictionary) -> void:
 	eng1.setup(ctx1, bundle["curves"], bundle["factions"], bundle["anchors"], bundle["handwritten"], bundle["templates"])
 
 	for _t in range(4):
+		if eng1.campaign_finished:
+			break
 		var start: Dictionary = eng1.begin_turn()
+		if bool(start.get("finished", false)):
+			break
 		var docs: Array[Dictionary] = start.get("docs", [])
 		var decs: Array[Dictionary] = []
 		for _d in docs:

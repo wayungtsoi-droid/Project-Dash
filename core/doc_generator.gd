@@ -195,13 +195,24 @@ func _scale_request(raw_req: Dictionary, doc_type: String, phase_scale_pct: int,
 	return req
 
 
-func _build_surface_clues(doc_type: String, faction_id: String, flaw_type: String) -> Array[String]:
+func _build_surface_clues(doc_type: String, faction_id: String, flaw_type: String, is_compound: bool = false) -> Array[String]:
 	var clues: Array[String] = [
 		"src:%s" % faction_id,
 		"type:%s" % doc_type,
 	]
 	if flaw_type != "none":
 		clues.append("anomaly:check_ledger")
+		clues.append("clue.flaw.%s" % flaw_type)
+		if is_compound:
+			clues.append("clue.flaw.compound")
+	else:
+		# Reasonable minor anomaly on some clean docs to prevent pure memorization
+		if _rng.next_range("doc", 0, 99) < 20:
+			clues.append("clue.clean.lag")
+		elif faction_id == "luftwaffe_four_year":
+			clues.append("clue.clean.urgent")
+		else:
+			clues.append("clue.clean.standard")
 	return clues
 
 
@@ -285,6 +296,14 @@ func _wrap_handwritten(
 ) -> Dictionary:
 	var doc_type: String = str(hw.get("doc_type", "faction_directive"))
 	var fid: String = str(hw.get("faction_id", "okh"))
+	var flaw: String = str(hw.get("flaw_type", "none"))
+	var out_cfg: Dictionary = (hw.get("outcome", {}) as Dictionary).duplicate(true)
+	var reps: Array = (hw.get("reports", []) as Array).duplicate(true)
+	var waive_req: bool = bool(out_cfg.get("waive_audit_requested", false))
+	var cash_req: bool = bool(out_cfg.get("cash_only", false))
+	var is_pressure: bool = bool(out_cfg.get("is_retaliation_pressure", false))
+	var phase_id: String = _ctx.calendar.get_phase_id(turn_index)
+	var is_compound: bool = (phase_id != "phase_1") and (flaw != "none") and waive_req
 	return {
 		"doc_id": "DOC-%s-%02d" % [ym.replace("-", ""), seq],
 		"source_id": str(hw.get("order_id", "")),
@@ -295,16 +314,20 @@ func _wrap_handwritten(
 		"doc_type": doc_type,
 		"faction_id": fid,
 		"anchor_id": str(hw.get("anchor_id", "none")),
-		"flaw_type": "none",
+		"flaw_type": flaw,
 		"is_event_only": bool(hw.get("is_event_only", false)),
 		"is_extreme_order": bool(hw.get("is_extreme_order", false)),
 		"is_emergency_order": false,
-		"waive_audit_requested": false,
-		"cash_only": false,
+		"is_retaliation_pressure": is_pressure,
+		"waive_audit_requested": waive_req,
+		"cash_only": cash_req,
 		"intel_degraded": false,
-		"surface_clues": _build_surface_clues(doc_type, fid, "none"),
+		"compound_anomaly": is_compound,
+		"surface_clues": _build_surface_clues(doc_type, fid, flaw, is_compound),
 		"request": _scale_request(hw.get("request", {}), doc_type, phase_scale_pct, winter_bonus_pct),
 		"text_key": str(hw.get("text_key", "")),
+		"outcome": out_cfg,
+		"reports": reps,
 		"inspected": false,
 	}
 
@@ -320,6 +343,9 @@ func _wrap_template(
 	var doc_type: String = str(tpl.get("doc_type", "frontline_supply"))
 	var fid: String = str(tpl.get("faction_id", "okh"))
 	var flaw: String = str(tpl.get("flaw_type", "none"))
+	var phase_id: String = _ctx.calendar.get_phase_id(turn_index)
+	var is_compound: bool = (phase_id != "phase_1") and (flaw != "none")
+	var waive_req: bool = (fid == "luftwaffe_four_year") and (flaw == "black_market" or is_compound)
 	return {
 		"doc_id": "DOC-%s-%02d" % [ym.replace("-", ""), seq],
 		"source_id": str(tpl.get("template_id", "")),
@@ -334,12 +360,16 @@ func _wrap_template(
 		"is_event_only": false,
 		"is_extreme_order": false,
 		"is_emergency_order": false,
-		"waive_audit_requested": false,
+		"is_retaliation_pressure": false,
+		"waive_audit_requested": waive_req,
 		"cash_only": false,
 		"intel_degraded": false,
-		"surface_clues": _build_surface_clues(doc_type, fid, flaw),
+		"compound_anomaly": is_compound,
+		"surface_clues": _build_surface_clues(doc_type, fid, flaw, is_compound),
 		"request": _scale_request(tpl.get("request", {}), doc_type, phase_scale_pct, winter_bonus_pct),
 		"text_key": str(tpl.get("text_key", "")),
+		"outcome": {},
+		"reports": [],
 		"inspected": false,
 	}
 

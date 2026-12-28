@@ -68,6 +68,25 @@ VALID_RETALIATION_POOLS = {"intel", "fuel", "pu", "ammo", "budget", "tu"}
 VALID_ANCHOR_STATES = {"stable", "strained", "critical", "lost", "survived"}
 VALID_STATUS = {"placeholder", "draft", "locked"}
 
+PLACEHOLDER_RE = re.compile(r"%%|%[sd]|\{\d+\}")
+BANNED_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("swastika_symbol", re.compile(r"[卍卐]")),
+    ("swastika_word", re.compile(r"\bswastika\b", re.IGNORECASE)),
+    ("ss_rune", re.compile(r"\bss\s*rune", re.IGNORECASE)),
+    ("sieg_heil", re.compile(r"sieg\s+heil|heil\s+hitler", re.IGNORECASE)),
+    ("mefo_zh", re.compile(r"梅福")),
+    ("mefo_en", re.compile(r"\bmefo\b", re.IGNORECASE)),
+]
+
+LENGTH_LIMITS: dict[str, tuple[int, int]] = {
+    "doc_title": (22, 52),
+    "doc_body": (110, 320),
+    "clue": (28, 70),
+    "report": (65, 180),
+    "anchor_msg": (140, 400),
+    "anchor_end": (180, 500),
+}
+
 
 class ValidationErrorCollector:
     def __init__(self) -> None:
@@ -190,7 +209,7 @@ def add_months(year: int, month: int, delta: int) -> tuple[int, int]:
     return total // 12, (total % 12) + 1
 
 
-def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]:
+def compile_and_validate(csv_dir: Path, out_dir: Path, strict: bool = False) -> tuple[bool, list[str]]:
     errs = ValidationErrorCollector()
 
     # 1. campaign_calendar.csv
@@ -369,6 +388,8 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
         "expose_black_market_delta",
         "force_downgrade_delta",
         "approve_overdesign_delta",
+        "reject_core_delta",
+        "reject_waive_delta",
         "retaliation_pool",
         "retaliation_cut_pct",
     ]
@@ -406,6 +427,8 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
                 "expose_black_market": parse_int(r["expose_black_market_delta"], fr_file, line_no, "expose_black_market_delta", errs, -100, 100),
                 "force_downgrade": parse_int(r["force_downgrade_delta"], fr_file, line_no, "force_downgrade_delta", errs, -100, 100),
                 "approve_overdesign": parse_int(r["approve_overdesign_delta"], fr_file, line_no, "approve_overdesign_delta", errs, -100, 100),
+                "reject_core": parse_int(r["reject_core_delta"], fr_file, line_no, "reject_core_delta", errs, -100, 100),
+                "reject_waive": parse_int(r["reject_waive_delta"], fr_file, line_no, "reject_waive_delta", errs, -100, 100),
             },
             "retaliation_pool": ret_pool,
             "retaliation_cut_pct": parse_int(r["retaliation_cut_pct"], fr_file, line_no, "retaliation_cut_pct", errs, 0, 100),
@@ -517,6 +540,7 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
         "is_flagship",
         "is_event_only",
         "is_extreme_order",
+        "flaw_type",
         "req_budget",
         "req_fuel",
         "req_ammo",
@@ -524,6 +548,8 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
         "req_tu",
         "linked_order_id",
         "text_key",
+        "outcome_json",
+        "reports_json",
         "status",
     ]
     hw_raw = read_csv_rows(csv_dir / hw_file, hw_cols, errs)
@@ -534,6 +560,7 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
     orders: list[dict[str, Any]] = []
     kind_counts = {"fixed_history": 0, "tutorial": 0, "conditional": 0}
     flagship_count = 0
+    referenced_report_keys: set[str] = set()
     for line_no, r in hw_raw:
         kind = parse_enum(r["order_kind"], VALID_ORDER_KINDS, hw_file, line_no, "order_kind", errs)
         if kind in kind_counts:
@@ -553,6 +580,35 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
         is_flagship = parse_bool_int(r["is_flagship"], hw_file, line_no, "is_flagship", errs)
         if is_flagship:
             flagship_count += 1
+        flaw_type = parse_enum(r["flaw_type"], VALID_FLAW_TYPES, hw_file, line_no, "flaw_type", errs)
+
+        outcome_obj: dict[str, Any] = {}
+        try:
+            parsed_out = json.loads(r["outcome_json"])
+            if not isinstance(parsed_out, dict):
+                errs.add(hw_file, line_no, "outcome_json must be a JSON object")
+            else:
+                outcome_obj = parsed_out
+        except json.JSONDecodeError as exc:
+            errs.add(hw_file, line_no, f"invalid outcome_json: {exc}")
+
+        reports_list: list[dict[str, Any]] = []
+        try:
+            parsed_rep = json.loads(r["reports_json"])
+            if not isinstance(parsed_rep, list):
+                errs.add(hw_file, line_no, "reports_json must be a JSON array")
+            else:
+                for rep_item in parsed_rep:
+                    if not isinstance(rep_item, dict) or not all(
+                        k in rep_item for k in ("perspective", "unlock_rule", "text_key")
+                    ):
+                        errs.add(hw_file, line_no, "each reports_json item must be an object with perspective/unlock_rule/text_key")
+                    else:
+                        reports_list.append(rep_item)
+                        referenced_report_keys.add(str(rep_item["text_key"]))
+        except json.JSONDecodeError as exc:
+            errs.add(hw_file, line_no, f"invalid reports_json: {exc}")
+
         orders.append({
             "order_id": r["order_id"].strip(),
             "order_kind": kind,
@@ -566,6 +622,7 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
             "is_flagship": is_flagship,
             "is_event_only": parse_bool_int(r["is_event_only"], hw_file, line_no, "is_event_only", errs),
             "is_extreme_order": parse_bool_int(r["is_extreme_order"], hw_file, line_no, "is_extreme_order", errs),
+            "flaw_type": flaw_type,
             "request": {
                 "budget": parse_int(r["req_budget"], hw_file, line_no, "req_budget", errs, 0),
                 "fuel": parse_int(r["req_fuel"], hw_file, line_no, "req_fuel", errs, 0),
@@ -575,6 +632,8 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
             },
             "linked_order_id": linked,
             "text_key": r["text_key"].strip(),
+            "outcome": outcome_obj,
+            "reports": reports_list,
             "status": parse_enum(r["status"], VALID_STATUS, hw_file, line_no, "status", errs),
         })
 
@@ -582,6 +641,67 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
         errs.add(hw_file, None, f"order_kind breakdown must be 24/4/16, got {kind_counts}")
     if flagship_count != 12:
         errs.add(hw_file, None, f"expected 12 flagship orders, got {flagship_count}")
+
+    # 7. ui_strings.csv (trilingual localization + strict compliance/length/placeholder checks)
+    str_file = "ui_strings.csv"
+    str_cols = ["key", "category", "zh_tw", "zh_cn", "en"]
+    str_raw = read_csv_rows(csv_dir / str_file, str_cols, errs)
+    check_unique_pk(str_raw, "key", str_file, errs)
+    strings_map: dict[str, dict[str, str]] = {}
+    for line_no, r in str_raw:
+        key = r["key"].strip()
+        cat = r["category"].strip()
+        zh_tw = r["zh_tw"]
+        zh_cn = r["zh_cn"]
+        en = r["en"]
+        for lang, text in (("zh_tw", zh_tw), ("zh_cn", zh_cn), ("en", en)):
+            if not text.strip():
+                errs.add(str_file, line_no, f"empty translation for key {key!r} lang={lang}")
+            for pat_name, pat in BANNED_PATTERNS:
+                if pat.search(text):
+                    errs.add(str_file, line_no, f"banned pattern {pat_name!r} in key {key!r} lang={lang}")
+        if cat in LENGTH_LIMITS:
+            zh_max, en_max = LENGTH_LIMITS[cat]
+            if len(zh_tw) > zh_max:
+                errs.add(str_file, line_no, f"key {key!r} zh_tw length {len(zh_tw)} > {zh_max}")
+            if len(zh_cn) > zh_max:
+                errs.add(str_file, line_no, f"key {key!r} zh_cn length {len(zh_cn)} > {zh_max}")
+            if len(en) > en_max:
+                errs.add(str_file, line_no, f"key {key!r} en length {len(en)} > {en_max}")
+        ph_tw = sorted(PLACEHOLDER_RE.findall(zh_tw))
+        ph_cn = sorted(PLACEHOLDER_RE.findall(zh_cn))
+        ph_en = sorted(PLACEHOLDER_RE.findall(en))
+        if ph_tw != ph_cn or ph_tw != ph_en:
+            errs.add(
+                str_file,
+                line_no,
+                f"placeholder mismatch for key {key!r}: zh_tw={ph_tw} zh_cn={ph_cn} en={ph_en}",
+            )
+        strings_map[key] = {"zh_tw": zh_tw, "zh_cn": zh_cn, "en": en}
+
+    if strict:
+        # Cross-table key completeness check
+        for o in orders:
+            tk = o["text_key"]
+            if f"{tk}.title" not in strings_map:
+                errs.add(str_file, None, f"missing required key '{tk}.title' (from {o['order_id']})")
+            if f"{tk}.body" not in strings_map:
+                errs.add(str_file, None, f"missing required key '{tk}.body' (from {o['order_id']})")
+        for rk in sorted(referenced_report_keys):
+            if rk not in strings_map:
+                errs.add(str_file, None, f"missing required report key '{rk}'")
+        for t in templates:
+            tk = t["text_key"]
+            if f"{tk}.title" not in strings_map:
+                errs.add(str_file, None, f"missing required key '{tk}.title' (from {t['template_id']})")
+            if f"{tk}.body" not in strings_map:
+                errs.add(str_file, None, f"missing required key '{tk}.body' (from {t['template_id']})")
+        for a in anchors:
+            pfx = a["text_key_prefix"]
+            for suffix in ("role", "profile", "msg_stable", "msg_strained", "msg_critical", "msg_lost", "msg_survived",
+                           "end_stable", "end_strained", "end_critical", "end_lost", "end_survived"):
+                if f"{pfx}.{suffix}" not in strings_map:
+                    errs.add(str_file, None, f"missing required anchor key '{pfx}.{suffix}'")
 
     if errs.has_errors():
         return False, errs.errors
@@ -618,22 +738,29 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
             "schema_version": 1,
             "orders": orders,
         },
+        "ui_strings.json": {
+            "schema_version": 1,
+            "languages": ["zh_tw", "zh_cn", "en"],
+            "key_count": len(strings_map),
+            "strings": strings_map,
+        },
     }
     for name, payload in outputs.items():
         (out_dir / name).write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-    return True, [f"[OK] Compiled {len(outputs)} JSON files to {out_dir}"]
+    return True, [f"[OK] Compiled {len(outputs)} JSON files ({len(strings_map)} trilingual keys) to {out_dir}"]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile and validate Project-Dash CSV tables to JSON.")
     parser.add_argument("--csv-dir", type=Path, default=Path("data/csv"))
     parser.add_argument("--out-dir", type=Path, default=Path("data/json"))
+    parser.add_argument("--strict", action="store_true", help="Enable strict cross-table i18n key checks")
     args = parser.parse_args()
 
-    ok, messages = compile_and_validate(args.csv_dir, args.out_dir)
+    ok, messages = compile_and_validate(args.csv_dir, args.out_dir, strict=args.strict)
     for msg in messages:
         print(msg, file=sys.stdout if ok else sys.stderr)
     return 0 if ok else 1

@@ -10,16 +10,16 @@
       "flaw_type": "none",
       "inflation_tier": "low",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 20,
+        "budget": 15,
+        "fuel": 50,
+        "ammo": 70,
         "pu": 0,
-        "tu": 15
+        "tu": 50
       },
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
-      "text_key": "TXT_TPL_01",
-      "status": "placeholder"
+      "text_key": "doc.tpl01",
+      "status": "locked"
     },
     {
       "template_id": "TPL-02",
@@ -30,16 +30,16 @@
       "flaw_type": "static_inflated",
       "inflation_tier": "low",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 15,
+        "budget": 15,
+        "fuel": 55,
+        "ammo": 65,
         "pu": 0,
-        "tu": 10
+        "tu": 45
       },
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
-      "text_key": "TXT_TPL_02",
-      "status": "placeholder"
+      "text_key": "doc.tpl02",
+      "status": "locked"
     },
     {
       "template_id": "TPL-03",
@@ -50,16 +50,16 @@
       "flaw_type": "duplicate_claim",
       "inflation_tier": "mid",
       "request": {
-        "budget": 0,
-        "fuel": 20,
-        "ammo": 20,
+        "budget": 20,
+        "fuel": 60,
+        "ammo": 70,
         "pu": 0,
-        "tu": 15
+        "tu": 55
       },
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
-      "text_key": "TXT_TPL_03",
-      "status": "placeholder"
+      "text_key": "doc.tpl03",
+      "status": "locked"
     },
     {
       "template_id": "TPL-04",
@@ -70,16 +70,16 @@
       "flaw_type": "none",
       "inflation_tier": "low",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 25,
+        "budget": 15,
+        "fuel": 55,
+        "ammo": 75,
         "pu": 0,
-        "tu": 20
+        "tu": 60
       },
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
-      "text_key": "TXT_TPL_04",
-      "status": "placeholder"
+      "text_key": "doc.tpl04",
+      "status": "locked"
     },
     {
       "template_id": "TPL-05",
@@ -90,16 +90,16 @@
       "flaw_type": "none",
       "inflation_tier": "mid",
       "request": {
-        "budget": 0,
-        "fuel": 20,
-        "ammo": 20,
+        "budget": 20,
+        "fuel": 60,
+        "ammo": 70,
         "pu": 0,
-        "tu": 15
+        "tu": 55
       },
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
-      "text_key": "TXT_TPL_05",
-      "status": "placeholder"
+      "text_key": "doc.tpl05",
+      "status": "locked"
     },
     {
       "template_id": "TPL-06",
@@ -110,16 +110,16 @@
       "flaw_type": "static_inflated",
       "inflation_tier": "mid",
       "request": {
-        "budget": 0,
-        "fuel": 20,
-        "ammo": 15,
+        "budget": 20,
+        "fuel": 65,
+        "ammo": 65,
         "pu": 0,
-        "tu": 15
+        "tu": 50
       },
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
-      "text_key": "TXT_TPL_06",
-      "status": "placeholder"
+      "text_key": "doc.tpl06",
+      "status": "locked"
     },
     {
       "template_id": "TPL-07",
@@ -130,16 +130,16 @@
       "flaw_type": "duplicate_claim",
       "inflation_tier": "low",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 20,
+        "budget": 15,
+        "fuel": 55,
+        "ammo": 65,
         "pu": 0,
-        "tu": 15
+        "tu": 50
       },
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
-      "text_key": "TXT_TPL_07",
-      "status": "placeholder"
+      "text_key": "doc.tpl07",
+      "status": "locked"
     },
     {
       "template_id": "TPL-08",
@@ -150,16 +150,16 @@
       "flaw_type": "none",
       "inflation_tier": "low",
       "request": {
-        "budget": 0,
-        "fuel": 10,
-        "ammo": 15,
+        "budget": 15,
+        "fuel": 50,
+        "ammo": 65,
         "pu": 0,
-        "tu": 10
+        "tu": 45
       },
       "is_floating_slot": false,
       "anchor_id": "none",
-      "text_key": "TXT_TPL_08",
-      "status": "placeholder"
+      "text_key": "doc.tpl08",
+      "status": "locked"
     },
     {
       "template_id": "TPL-09",
@@ -170,16 +170,16 @@
       "flaw_type": "static_inflated",
       "inflation_tier": "high",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 15,
+        "budget": 20,
+        "fuel": 60,
+        "ammo": 70,
         "pu": 0,
-        "tu": 10
+        "tu": 50
       },
       "is_floating_slot": false,
       "anchor_id": "none",
-      "text_key": "TXT_TPL_09",
-      "status": "placeholder"
+      "text_key": "doc.tpl09",
+      "status": "locked"
     },
     {
       "template_id": "TPL-10",
@@ -190,16 +190,16 @@
       "flaw_type": "none",
       "inflation_tier": "low",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 20,
+        "budget": 15,
+        "fuel": 55,
+        "ammo": 75,
         "pu": 0,
-        "tu": 15
+        "tu": 50
       },
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
-      "text_key": "TXT_TPL_10",
-      "status": "placeholder"
+      "text_key": "doc.tpl10",
+      "status": "locked"
     },
     {
       "template_id": "TPL-11",
@@ -210,16 +210,16 @@
       "flaw_type": "none",
       "inflation_tier": "mid",
       "request": {
-        "budget": 0,
-        "fuel": 20,
-        "ammo": 20,
+        "budget": 20,
+        "fuel": 65,
+        "ammo": 70,
         "pu": 0,
-        "tu": 15
+        "tu": 55
       },
       "is_floating_slot": false,
       "anchor_id": "lt_east_front",
-      "text_key": "TXT_TPL_11",
-      "status": "placeholder"
+      "text_key": "doc.tpl11",
+      "status": "locked"
     },
     {
       "template_id": "TPL-12",
@@ -227,22 +227,102 @@
       "faction_id": "okh",
       "theater": "east_north",
       "season_scope": "autumn_mud",
-      "flaw_type": "duplicate_claim",
+      "flaw_type": "none",
       "inflation_tier": "high",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 20,
+        "budget": 20,
+        "fuel": 60,
+        "ammo": 70,
         "pu": 0,
-        "tu": 15
+        "tu": 55
       },
       "is_floating_slot": false,
       "anchor_id": "rail_station_master",
-      "text_key": "TXT_TPL_12",
-      "status": "placeholder"
+      "text_key": "doc.tpl12",
+      "status": "locked"
     },
     {
       "template_id": "TPL-13",
+      "doc_type": "frontline_supply",
+      "faction_id": "okh",
+      "theater": "east_center",
+      "season_scope": "deep_winter",
+      "flaw_type": "none",
+      "inflation_tier": "high",
+      "request": {
+        "budget": 20,
+        "fuel": 65,
+        "ammo": 75,
+        "pu": 0,
+        "tu": 55
+      },
+      "is_floating_slot": false,
+      "anchor_id": "lt_east_front",
+      "text_key": "doc.tpl13",
+      "status": "locked"
+    },
+    {
+      "template_id": "TPL-14",
+      "doc_type": "frontline_supply",
+      "faction_id": "okh",
+      "theater": "east_south",
+      "season_scope": "any",
+      "flaw_type": "static_inflated",
+      "inflation_tier": "low",
+      "request": {
+        "budget": 15,
+        "fuel": 55,
+        "ammo": 65,
+        "pu": 0,
+        "tu": 45
+      },
+      "is_floating_slot": false,
+      "anchor_id": "rail_station_master",
+      "text_key": "doc.tpl14",
+      "status": "locked"
+    },
+    {
+      "template_id": "TPL-15",
+      "doc_type": "frontline_supply",
+      "faction_id": "okh",
+      "theater": "east_north",
+      "season_scope": "spring_mud",
+      "flaw_type": "none",
+      "inflation_tier": "mid",
+      "request": {
+        "budget": 15,
+        "fuel": 55,
+        "ammo": 70,
+        "pu": 0,
+        "tu": 50
+      },
+      "is_floating_slot": false,
+      "anchor_id": "rail_station_master",
+      "text_key": "doc.tpl15",
+      "status": "locked"
+    },
+    {
+      "template_id": "TPL-16",
+      "doc_type": "frontline_supply",
+      "faction_id": "okh",
+      "theater": "east_center",
+      "season_scope": "any",
+      "flaw_type": "none",
+      "inflation_tier": "mid",
+      "request": {
+        "budget": 20,
+        "fuel": 60,
+        "ammo": 75,
+        "pu": 0,
+        "tu": 55
+      },
+      "is_floating_slot": false,
+      "anchor_id": "lt_east_front",
+      "text_key": "doc.tpl16",
+      "status": "locked"
+    },
+    {
+      "template_id": "TPL-17",
       "doc_type": "industry_procurement",
       "faction_id": "armaments",
       "theater": "ruhr",
@@ -253,16 +333,16 @@
         "budget": 20,
         "fuel": 0,
         "ammo": 0,
-        "pu": 20,
+        "pu": 40,
         "tu": 5
       },
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
-      "text_key": "TXT_TPL_13",
-      "status": "placeholder"
+      "text_key": "doc.tpl17",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-14",
+      "template_id": "TPL-18",
       "doc_type": "industry_procurement",
       "faction_id": "armaments",
       "theater": "ruhr",
@@ -270,19 +350,19 @@
       "flaw_type": "overdesign",
       "inflation_tier": "mid",
       "request": {
-        "budget": 25,
+        "budget": 20,
         "fuel": 0,
         "ammo": 0,
-        "pu": 30,
+        "pu": 45,
         "tu": 5
       },
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
-      "text_key": "TXT_TPL_14",
-      "status": "placeholder"
+      "text_key": "doc.tpl18",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-15",
+      "template_id": "TPL-19",
       "doc_type": "industry_procurement",
       "faction_id": "armaments",
       "theater": "silesia",
@@ -290,19 +370,19 @@
       "flaw_type": "overdesign",
       "inflation_tier": "high",
       "request": {
-        "budget": 25,
+        "budget": 20,
         "fuel": 0,
         "ammo": 0,
-        "pu": 25,
-        "tu": 10
+        "pu": 50,
+        "tu": 5
       },
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
-      "text_key": "TXT_TPL_15",
-      "status": "placeholder"
+      "text_key": "doc.tpl19",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-16",
+      "template_id": "TPL-20",
       "doc_type": "industry_procurement",
       "faction_id": "armaments",
       "theater": "ruhr",
@@ -310,19 +390,39 @@
       "flaw_type": "none",
       "inflation_tier": "mid",
       "request": {
-        "budget": 20,
+        "budget": 25,
         "fuel": 0,
         "ammo": 0,
-        "pu": 20,
+        "pu": 35,
         "tu": 5
       },
       "is_floating_slot": false,
       "anchor_id": "chief_engineer_ruhr",
-      "text_key": "TXT_TPL_16",
-      "status": "placeholder"
+      "text_key": "doc.tpl20",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-17",
+      "template_id": "TPL-21",
+      "doc_type": "industry_procurement",
+      "faction_id": "armaments",
+      "theater": "silesia",
+      "season_scope": "any",
+      "flaw_type": "overdesign",
+      "inflation_tier": "low",
+      "request": {
+        "budget": 20,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 45,
+        "tu": 5
+      },
+      "is_floating_slot": false,
+      "anchor_id": "chief_engineer_ruhr",
+      "text_key": "doc.tpl21",
+      "status": "locked"
+    },
+    {
+      "template_id": "TPL-22",
       "doc_type": "industry_procurement",
       "faction_id": "luftwaffe_four_year",
       "theater": "rear_reich",
@@ -330,19 +430,19 @@
       "flaw_type": "black_market",
       "inflation_tier": "low",
       "request": {
-        "budget": 25,
-        "fuel": 10,
+        "budget": 30,
+        "fuel": 25,
         "ammo": 0,
-        "pu": 15,
+        "pu": 10,
         "tu": 5
       },
       "is_floating_slot": false,
       "anchor_id": "deputy_auditor",
-      "text_key": "TXT_TPL_17",
-      "status": "placeholder"
+      "text_key": "doc.tpl22",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-18",
+      "template_id": "TPL-23",
       "doc_type": "industry_procurement",
       "faction_id": "luftwaffe_four_year",
       "theater": "rear_reich",
@@ -351,58 +451,38 @@
       "inflation_tier": "mid",
       "request": {
         "budget": 30,
-        "fuel": 15,
+        "fuel": 25,
         "ammo": 0,
         "pu": 15,
         "tu": 5
       },
       "is_floating_slot": false,
       "anchor_id": "deputy_auditor",
-      "text_key": "TXT_TPL_18",
-      "status": "placeholder"
+      "text_key": "doc.tpl23",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-19",
-      "doc_type": "industry_procurement",
-      "faction_id": "armaments",
-      "theater": "silesia",
-      "season_scope": "any",
-      "flaw_type": "duplicate_claim",
-      "inflation_tier": "low",
-      "request": {
-        "budget": 20,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 20,
-        "tu": 5
-      },
-      "is_floating_slot": false,
-      "anchor_id": "chief_engineer_ruhr",
-      "text_key": "TXT_TPL_19",
-      "status": "placeholder"
-    },
-    {
-      "template_id": "TPL-20",
+      "template_id": "TPL-24",
       "doc_type": "industry_procurement",
       "faction_id": "luftwaffe_four_year",
       "theater": "west_front",
       "season_scope": "any",
       "flaw_type": "none",
-      "inflation_tier": "mid",
+      "inflation_tier": "high",
       "request": {
-        "budget": 20,
-        "fuel": 15,
+        "budget": 25,
+        "fuel": 30,
         "ammo": 0,
         "pu": 10,
         "tu": 5
       },
       "is_floating_slot": false,
       "anchor_id": "none",
-      "text_key": "TXT_TPL_20",
-      "status": "placeholder"
+      "text_key": "doc.tpl24",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-21",
+      "template_id": "TPL-25",
       "doc_type": "civilian_project",
       "faction_id": "okh",
       "theater": "east_center",
@@ -414,15 +494,15 @@
         "fuel": 10,
         "ammo": 0,
         "pu": 0,
-        "tu": 10
+        "tu": 15
       },
       "is_floating_slot": true,
       "anchor_id": "lt_east_front",
-      "text_key": "TXT_TPL_21",
-      "status": "placeholder"
+      "text_key": "doc.tpl25",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-22",
+      "template_id": "TPL-26",
       "doc_type": "civilian_project",
       "faction_id": "okh",
       "theater": "rear_reich",
@@ -434,15 +514,15 @@
         "fuel": 10,
         "ammo": 0,
         "pu": 0,
-        "tu": 10
+        "tu": 15
       },
       "is_floating_slot": true,
       "anchor_id": "power_plant_director",
-      "text_key": "TXT_TPL_22",
-      "status": "placeholder"
+      "text_key": "doc.tpl26",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-23",
+      "template_id": "TPL-27",
       "doc_type": "civilian_project",
       "faction_id": "armaments",
       "theater": "rear_reich",
@@ -453,113 +533,33 @@
         "budget": 15,
         "fuel": 0,
         "ammo": 0,
-        "pu": 10,
+        "pu": 15,
         "tu": 10
       },
       "is_floating_slot": true,
       "anchor_id": "power_plant_director",
-      "text_key": "TXT_TPL_23",
-      "status": "placeholder"
+      "text_key": "doc.tpl27",
+      "status": "locked"
     },
     {
-      "template_id": "TPL-24",
+      "template_id": "TPL-28",
       "doc_type": "civilian_project",
       "faction_id": "okh",
       "theater": "east_north",
       "season_scope": "autumn_mud",
-      "flaw_type": "none",
+      "flaw_type": "duplicate_claim",
       "inflation_tier": "low",
       "request": {
         "budget": 10,
-        "fuel": 5,
+        "fuel": 10,
         "ammo": 0,
         "pu": 0,
-        "tu": 15
+        "tu": 20
       },
       "is_floating_slot": true,
       "anchor_id": "rail_station_master",
-      "text_key": "TXT_TPL_24",
-      "status": "placeholder"
-    },
-    {
-      "template_id": "TPL-25",
-      "doc_type": "faction_directive",
-      "faction_id": "luftwaffe_four_year",
-      "theater": "east_south",
-      "season_scope": "any",
-      "flaw_type": "black_market",
-      "inflation_tier": "high",
-      "request": {
-        "budget": 20,
-        "fuel": 20,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 10
-      },
-      "is_floating_slot": false,
-      "anchor_id": "deputy_auditor",
-      "text_key": "TXT_TPL_25",
-      "status": "placeholder"
-    },
-    {
-      "template_id": "TPL-26",
-      "doc_type": "faction_directive",
-      "faction_id": "luftwaffe_four_year",
-      "theater": "rear_reich",
-      "season_scope": "any",
-      "flaw_type": "none",
-      "inflation_tier": "mid",
-      "request": {
-        "budget": 15,
-        "fuel": 15,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 5
-      },
-      "is_floating_slot": false,
-      "anchor_id": "none",
-      "text_key": "TXT_TPL_26",
-      "status": "placeholder"
-    },
-    {
-      "template_id": "TPL-27",
-      "doc_type": "faction_directive",
-      "faction_id": "okh",
-      "theater": "east_center",
-      "season_scope": "any",
-      "flaw_type": "static_inflated",
-      "inflation_tier": "high",
-      "request": {
-        "budget": 15,
-        "fuel": 15,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 10
-      },
-      "is_floating_slot": false,
-      "anchor_id": "deputy_auditor",
-      "text_key": "TXT_TPL_27",
-      "status": "placeholder"
-    },
-    {
-      "template_id": "TPL-28",
-      "doc_type": "faction_directive",
-      "faction_id": "armaments",
-      "theater": "ruhr",
-      "season_scope": "any",
-      "flaw_type": "overdesign",
-      "inflation_tier": "high",
-      "request": {
-        "budget": 20,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 25,
-        "tu": 5
-      },
-      "is_floating_slot": false,
-      "anchor_id": "chief_engineer_ruhr",
-      "text_key": "TXT_TPL_28",
-      "status": "placeholder"
+      "text_key": "doc.tpl28",
+      "status": "locked"
     }
   ]
 }

@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b53s5nfbh0s1d"
+
+[deps]
+
+files=["res://data/csv/doc_templates.doc.translation", "res://data/csv/doc_templates.faction.translation", "res://data/csv/doc_templates.theater.translation", "res://data/csv/doc_templates.season.translation", "res://data/csv/doc_templates.flaw.translation", "res://data/csv/doc_templates.inflation.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.is.translation", "res://data/csv/doc_templates.anchor.translation", "res://data/csv/doc_templates.text.translation", "res://data/csv/doc_templates.status.translation"]
+
+source_file="res://data/csv/doc_templates.csv"
+dest_files=["res://data/csv/doc_templates.doc.translation", "res://data/csv/doc_templates.faction.translation", "res://data/csv/doc_templates.theater.translation", "res://data/csv/doc_templates.season.translation", "res://data/csv/doc_templates.flaw.translation", "res://data/csv/doc_templates.inflation.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.req.translation", "res://data/csv/doc_templates.is.translation", "res://data/csv/doc_templates.anchor.translation", "res://data/csv/doc_templates.text.translation", "res://data/csv/doc_templates.status.translation"]
+
+[params]
+
+compress=true
+delimiter=0

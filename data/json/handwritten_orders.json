@@ -14,16 +14,40 @@
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 10,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 20
+        "budget": 20,
+        "fuel": 20,
+        "ammo": 20,
+        "pu": 10,
+        "tu": 35
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_01",
-      "status": "placeholder"
+      "text_key": "doc.his01",
+      "outcome": {
+        "q100": {
+          "east_tu_bonus": 5
+        },
+        "q60": {
+          "delay_turns": 1
+        },
+        "q0": {
+          "anchor_stress": 2
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his01.bur"
+        },
+        {
+          "perspective": "field",
+          "unlock_rule": "on_cut",
+          "text_key": "rpt.his01.cut"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-02",
@@ -33,21 +57,43 @@
       "act_id": "act_1",
       "slot_kind": "fixed",
       "doc_type": "faction_directive",
-      "faction_id": "okh",
-      "anchor_id": "lt_east_front",
+      "faction_id": "luftwaffe_four_year",
+      "anchor_id": "deputy_auditor",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "black_market",
       "request": {
-        "budget": 10,
-        "fuel": 10,
-        "ammo": 15,
+        "budget": 20,
+        "fuel": 25,
+        "ammo": 5,
         "pu": 0,
-        "tu": 15
+        "tu": 5
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_02",
-      "status": "placeholder"
+      "text_key": "doc.his02",
+      "outcome": {
+        "waive_audit_requested": true,
+        "q100": {
+          "luft_trust": 8
+        },
+        "reject_waive": {
+          "luft_trust": -14
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his02.bur"
+        },
+        {
+          "perspective": "deputy",
+          "unlock_rule": "on_inspect",
+          "text_key": "rpt.his02.ins"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-03",
@@ -56,22 +102,44 @@
       "phase_id": "phase_1",
       "act_id": "act_1",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
+      "doc_type": "frontline_supply",
       "faction_id": "okh",
       "anchor_id": "lt_east_front",
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
+        "budget": 20,
         "fuel": 10,
-        "ammo": 20,
-        "pu": 0,
-        "tu": 20
+        "ammo": 45,
+        "pu": 5,
+        "tu": 40
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_03",
-      "status": "placeholder"
+      "text_key": "doc.his03",
+      "outcome": {
+        "dark_edit": {
+          "protect_winter_gear": true,
+          "dev_pct": 7
+        },
+        "q100": {
+          "anchor_stress": 1
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his03.bur"
+        },
+        {
+          "perspective": "field",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his03.fld"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-04",
@@ -81,21 +149,40 @@
       "act_id": "act_1",
       "slot_kind": "fixed",
       "doc_type": "faction_directive",
-      "faction_id": "luftwaffe_four_year",
-      "anchor_id": "protagonist_dossier",
+      "faction_id": "okh",
+      "anchor_id": "lt_east_front",
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 20,
-        "fuel": 15,
-        "ammo": 0,
+        "budget": 55,
+        "fuel": 35,
+        "ammo": 10,
         "pu": 0,
-        "tu": 10
+        "tu": 15
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_04",
-      "status": "placeholder"
+      "text_key": "doc.his04",
+      "outcome": {
+        "unlock_war_notes": true,
+        "q30": {
+          "anchor_stress": 2
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his04.bur"
+        },
+        {
+          "perspective": "field",
+          "unlock_rule": "on_cut",
+          "text_key": "rpt.his04.cut"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-05",
@@ -106,20 +193,40 @@
       "slot_kind": "fixed",
       "doc_type": "faction_directive",
       "faction_id": "okh",
-      "anchor_id": "rail_station_master",
+      "anchor_id": "protagonist_dossier",
       "is_flagship": false,
-      "is_event_only": false,
+      "is_event_only": true,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 10,
-        "ammo": 15,
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
         "pu": 0,
-        "tu": 15
+        "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_05",
-      "status": "placeholder"
+      "text_key": "doc.his05",
+      "outcome": {
+        "complicity_chain": "A",
+        "triggers": "HW-CND-04",
+        "q100": {
+          "commendation": 1
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his05.bur"
+        },
+        {
+          "perspective": "victim",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his05.vic"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-06",
@@ -128,22 +235,44 @@
       "phase_id": "phase_1",
       "act_id": "act_2",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
+      "doc_type": "industry_procurement",
       "faction_id": "armaments",
       "anchor_id": "chief_engineer_ruhr",
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "overdesign",
       "request": {
-        "budget": 20,
+        "budget": 35,
         "fuel": 0,
         "ammo": 0,
-        "pu": 25,
+        "pu": 75,
         "tu": 5
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_06",
-      "status": "placeholder"
+      "text_key": "doc.his06",
+      "outcome": {
+        "downgrade_pu": 30,
+        "q100": {
+          "arm_trust": -12
+        },
+        "downgrade": {
+          "arm_trust": 6
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his06.bur"
+        },
+        {
+          "perspective": "industry",
+          "unlock_rule": "on_downgrade",
+          "text_key": "rpt.his06.dng"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-07",
@@ -152,22 +281,38 @@
       "phase_id": "phase_1",
       "act_id": "act_2",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
+      "doc_type": "frontline_supply",
       "faction_id": "okh",
-      "anchor_id": "lt_east_front",
+      "anchor_id": "rail_station_master",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 15,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 15
+        "budget": 25,
+        "fuel": 45,
+        "ammo": 50,
+        "pu": 10,
+        "tu": 35
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_07",
-      "status": "placeholder"
+      "text_key": "doc.his07",
+      "outcome": {
+        "q60": {
+          "delay_turns": 1
+        },
+        "q0": {
+          "anchor_stress": 2
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his07.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-08",
@@ -182,16 +327,36 @@
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "black_market",
       "request": {
-        "budget": 20,
-        "fuel": 20,
-        "ammo": 0,
+        "budget": 25,
+        "fuel": 35,
+        "ammo": 5,
         "pu": 0,
-        "tu": 10
+        "tu": 5
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_08",
-      "status": "placeholder"
+      "text_key": "doc.his08",
+      "outcome": {
+        "waive_audit_requested": true,
+        "expose": {
+          "luft_trust": -18,
+          "blackmail": "luftwaffe_four_year"
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his08.bur"
+        },
+        {
+          "perspective": "deputy",
+          "unlock_rule": "on_inspect",
+          "text_key": "rpt.his08.ins"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-09",
@@ -200,22 +365,35 @@
       "phase_id": "phase_1",
       "act_id": "act_2",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
+      "doc_type": "frontline_supply",
       "faction_id": "okh",
-      "anchor_id": "rail_station_master",
+      "anchor_id": "lt_east_front",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 10,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 15
+        "budget": 20,
+        "fuel": 25,
+        "ammo": 55,
+        "pu": 10,
+        "tu": 30
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_09",
-      "status": "placeholder"
+      "text_key": "doc.his09",
+      "outcome": {
+        "q30": {
+          "anchor_stress": 2
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his09.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-10",
@@ -230,16 +408,37 @@
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "static_inflated",
       "request": {
-        "budget": 15,
-        "fuel": 15,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 10
+        "budget": 30,
+        "fuel": 40,
+        "ammo": 25,
+        "pu": 5,
+        "tu": 20
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_10",
-      "status": "placeholder"
+      "text_key": "doc.his10",
+      "outcome": {
+        "expose": {
+          "luft_trust": -18
+        },
+        "waive": {
+          "dev_penalty": true
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his10.bur"
+        },
+        {
+          "perspective": "field",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his10.fld"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-11",
@@ -254,16 +453,35 @@
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 0,
+        "budget": 20,
+        "fuel": 10,
         "ammo": 0,
-        "pu": 10,
-        "tu": 10
+        "pu": 0,
+        "tu": 25
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_11",
-      "status": "placeholder"
+      "text_key": "doc.his11",
+      "outcome": {
+        "triggers_phase_2": true,
+        "q100": {
+          "anchor_stress": 2
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his11.bur"
+        },
+        {
+          "perspective": "civilian",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his11.civ"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-12",
@@ -274,20 +492,31 @@
       "slot_kind": "fixed",
       "doc_type": "faction_directive",
       "faction_id": "armaments",
-      "anchor_id": "chief_engineer_ruhr",
+      "anchor_id": "deputy_auditor",
       "is_flagship": false,
-      "is_event_only": false,
+      "is_event_only": true,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
+        "budget": 0,
         "fuel": 0,
         "ammo": 0,
-        "pu": 20,
-        "tu": 5
+        "pu": 0,
+        "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_12",
-      "status": "placeholder"
+      "text_key": "doc.his12",
+      "outcome": {
+        "audit_check": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his12.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-13",
@@ -296,22 +525,44 @@
       "phase_id": "phase_2",
       "act_id": "act_3",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
+      "doc_type": "frontline_supply",
       "faction_id": "okh",
       "anchor_id": "lt_east_front",
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 15,
-        "ammo": 25,
-        "pu": 0,
-        "tu": 15
+        "budget": 30,
+        "fuel": 50,
+        "ammo": 65,
+        "pu": 20,
+        "tu": 35
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_13",
-      "status": "placeholder"
+      "text_key": "doc.his13",
+      "outcome": {
+        "q100": {
+          "forced_reverse": true,
+          "anchor_stress": 1
+        },
+        "q60": {
+          "preserve_anchor": true
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his13.bur"
+        },
+        {
+          "perspective": "field",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his13.fld"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-14",
@@ -320,22 +571,41 @@
       "phase_id": "phase_2",
       "act_id": "act_3",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
-      "faction_id": "okh",
-      "anchor_id": "rail_station_master",
+      "doc_type": "industry_procurement",
+      "faction_id": "armaments",
+      "anchor_id": "chief_engineer_ruhr",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "black_market",
       "request": {
-        "budget": 15,
-        "fuel": 10,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 15
+        "budget": 40,
+        "fuel": 15,
+        "ammo": 10,
+        "pu": 20,
+        "tu": 5
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_14",
-      "status": "placeholder"
+      "text_key": "doc.his14",
+      "outcome": {
+        "expose": {
+          "arm_trust": 3,
+          "blackmail": "armaments"
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his14.bur"
+        },
+        {
+          "perspective": "industry",
+          "unlock_rule": "on_inspect",
+          "text_key": "rpt.his14.ins"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-15",
@@ -344,22 +614,35 @@
       "phase_id": "phase_2",
       "act_id": "act_3",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
-      "faction_id": "luftwaffe_four_year",
-      "anchor_id": "deputy_auditor",
+      "doc_type": "frontline_supply",
+      "faction_id": "okh",
+      "anchor_id": "rail_station_master",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 10,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 10
+        "budget": 20,
+        "fuel": 30,
+        "ammo": 50,
+        "pu": 10,
+        "tu": 40
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_15",
-      "status": "placeholder"
+      "text_key": "doc.his15",
+      "outcome": {
+        "q30": {
+          "anchor_stress": 2
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his15.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-16",
@@ -374,16 +657,35 @@
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 20,
-        "fuel": 0,
+        "budget": 25,
+        "fuel": 10,
         "ammo": 0,
-        "pu": 20,
-        "tu": 15
+        "pu": 35,
+        "tu": 25
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_16",
-      "status": "placeholder"
+      "text_key": "doc.his16",
+      "outcome": {
+        "conflict_pair": [
+          "chief_engineer_ruhr",
+          "rail_station_master"
+        ]
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his16.bur"
+        },
+        {
+          "perspective": "industry",
+          "unlock_rule": "on_cut",
+          "text_key": "rpt.his16.ind"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-17",
@@ -392,22 +694,35 @@
       "phase_id": "phase_3",
       "act_id": "act_4",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
+      "doc_type": "frontline_supply",
       "faction_id": "okh",
-      "anchor_id": "protagonist_dossier",
+      "anchor_id": "lt_east_front",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 10,
-        "fuel": 10,
-        "ammo": 10,
-        "pu": 0,
-        "tu": 10
+        "budget": 20,
+        "fuel": 25,
+        "ammo": 45,
+        "pu": 10,
+        "tu": 30
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_17",
-      "status": "placeholder"
+      "text_key": "doc.his17",
+      "outcome": {
+        "q30": {
+          "anchor_stress": 2
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his17.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-18",
@@ -418,20 +733,36 @@
       "slot_kind": "fixed",
       "doc_type": "faction_directive",
       "faction_id": "armaments",
-      "anchor_id": "chief_engineer_ruhr",
+      "anchor_id": "power_plant_director",
       "is_flagship": false,
-      "is_event_only": false,
+      "is_event_only": true,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
+        "budget": 0,
         "fuel": 0,
         "ammo": 0,
-        "pu": 15,
-        "tu": 10
+        "pu": 0,
+        "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_18",
-      "status": "placeholder"
+      "text_key": "doc.his18",
+      "outcome": {
+        "scorched_earth_preview": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his18.bur"
+        },
+        {
+          "perspective": "civilian",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his18.civ"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-19",
@@ -440,22 +771,38 @@
       "phase_id": "phase_3",
       "act_id": "act_4",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
+      "doc_type": "frontline_supply",
       "faction_id": "okh",
-      "anchor_id": "lt_east_front",
+      "anchor_id": "rail_station_master",
       "is_flagship": true,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 15,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 10
+        "budget": 20,
+        "fuel": 35,
+        "ammo": 40,
+        "pu": 10,
+        "tu": 25
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_19",
-      "status": "placeholder"
+      "text_key": "doc.his19",
+      "outcome": {
+        "binary_front_choice": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his19.bur"
+        },
+        {
+          "perspective": "field",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his19.fld"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-20",
@@ -464,22 +811,35 @@
       "phase_id": "phase_3",
       "act_id": "act_4",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
-      "faction_id": "luftwaffe_four_year",
-      "anchor_id": "rail_station_master",
+      "doc_type": "industry_procurement",
+      "faction_id": "armaments",
+      "anchor_id": "chief_engineer_ruhr",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 10,
-        "fuel": 10,
-        "ammo": 10,
-        "pu": 0,
-        "tu": 10
+        "budget": 20,
+        "fuel": 5,
+        "ammo": 0,
+        "pu": 30,
+        "tu": 15
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_20",
-      "status": "placeholder"
+      "text_key": "doc.his20",
+      "outcome": {
+        "q60": {
+          "anchor_stress": 1
+        }
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his20.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-21",
@@ -493,17 +853,35 @@
       "anchor_id": "deputy_auditor",
       "is_flagship": true,
       "is_event_only": false,
-      "is_extreme_order": false,
+      "is_extreme_order": true,
+      "flaw_type": "none",
       "request": {
-        "budget": 10,
-        "fuel": 5,
-        "ammo": 5,
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
         "pu": 0,
-        "tu": 5
+        "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_21",
-      "status": "placeholder"
+      "text_key": "doc.his21",
+      "outcome": {
+        "scapegoat_target": "deputy_auditor",
+        "hold_dev_pct": 6,
+        "dark_edit_dev_pct": 15
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his21.bur"
+        },
+        {
+          "perspective": "deputy",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his21.dep"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-22",
@@ -512,22 +890,38 @@
       "phase_id": "phase_3",
       "act_id": "act_4",
       "slot_kind": "fixed",
-      "doc_type": "faction_directive",
-      "faction_id": "armaments",
-      "anchor_id": "power_plant_director",
+      "doc_type": "frontline_supply",
+      "faction_id": "okh",
+      "anchor_id": "lt_east_front",
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 10,
-        "fuel": 5,
-        "ammo": 5,
+        "budget": 15,
+        "fuel": 15,
+        "ammo": 35,
         "pu": 10,
-        "tu": 5
+        "tu": 20
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_22",
-      "status": "placeholder"
+      "text_key": "doc.his22",
+      "outcome": {
+        "cut_aids_escape": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his22.bur"
+        },
+        {
+          "perspective": "field",
+          "unlock_rule": "on_cut",
+          "text_key": "rpt.his22.cut"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-23",
@@ -540,18 +934,36 @@
       "faction_id": "okh",
       "anchor_id": "power_plant_director",
       "is_flagship": true,
-      "is_event_only": false,
+      "is_event_only": true,
       "is_extreme_order": true,
+      "flaw_type": "none",
       "request": {
-        "budget": 15,
-        "fuel": 10,
-        "ammo": 10,
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
         "pu": 0,
-        "tu": 10
+        "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_23",
-      "status": "placeholder"
+      "text_key": "doc.his23",
+      "outcome": {
+        "execute_destroys_plant": true,
+        "dark_edit_dev_pct": 15,
+        "protect_town": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his23.bur"
+        },
+        {
+          "perspective": "civilian",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.his23.civ"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-FIX-24",
@@ -564,45 +976,32 @@
       "faction_id": "okh",
       "anchor_id": "protagonist_dossier",
       "is_flagship": false,
-      "is_event_only": false,
+      "is_event_only": true,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 10,
-        "fuel": 5,
-        "ammo": 5,
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
         "pu": 0,
-        "tu": 5
+        "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_FIX_24",
-      "status": "placeholder"
+      "text_key": "doc.his24",
+      "outcome": {
+        "final_seal": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.his24.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-TUT-01",
-      "order_kind": "tutorial",
-      "trigger_ym": "1941-05",
-      "phase_id": "phase_1",
-      "act_id": "act_1",
-      "slot_kind": "fixed",
-      "doc_type": "frontline_supply",
-      "faction_id": "okh",
-      "anchor_id": "deputy_auditor",
-      "is_flagship": false,
-      "is_event_only": false,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 0,
-        "fuel": 10,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 15
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_TUT_01",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-TUT-02",
       "order_kind": "tutorial",
       "trigger_ym": "1941-05",
       "phase_id": "phase_1",
@@ -614,16 +1013,62 @@
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 0,
-        "fuel": 10,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 15
+        "budget": 25,
+        "fuel": 40,
+        "ammo": 55,
+        "pu": 15,
+        "tu": 45
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_TUT_02",
-      "status": "placeholder"
+      "text_key": "doc.tut01",
+      "outcome": {
+        "tutorial_step": "quota_allocation"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.tut01.bur"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-TUT-02",
+      "order_kind": "tutorial",
+      "trigger_ym": "1941-05",
+      "phase_id": "phase_1",
+      "act_id": "act_1",
+      "slot_kind": "fixed",
+      "doc_type": "frontline_supply",
+      "faction_id": "okh",
+      "anchor_id": "rail_station_master",
+      "is_flagship": false,
+      "is_event_only": false,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 20,
+        "fuel": 45,
+        "ammo": 40,
+        "pu": 10,
+        "tu": 40
+      },
+      "linked_order_id": "none",
+      "text_key": "doc.tut02",
+      "outcome": {
+        "tutorial_step": "transport_bottleneck"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.tut02.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-TUT-03",
@@ -638,16 +1083,32 @@
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "static_inflated",
       "request": {
-        "budget": 0,
-        "fuel": 15,
-        "ammo": 15,
-        "pu": 0,
-        "tu": 15
+        "budget": 25,
+        "fuel": 45,
+        "ammo": 50,
+        "pu": 10,
+        "tu": 35
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_TUT_03",
-      "status": "placeholder"
+      "text_key": "doc.tut03",
+      "outcome": {
+        "tutorial_step": "static_inflated_inspect"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.tut03.bur"
+        },
+        {
+          "perspective": "deputy",
+          "unlock_rule": "on_inspect",
+          "text_key": "rpt.tut03.ins"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-TUT-04",
@@ -662,16 +1123,33 @@
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "overdesign",
       "request": {
-        "budget": 20,
+        "budget": 30,
         "fuel": 0,
         "ammo": 0,
-        "pu": 25,
+        "pu": 65,
         "tu": 5
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_TUT_04",
-      "status": "placeholder"
+      "text_key": "doc.tut04",
+      "outcome": {
+        "tutorial_step": "bom_downgrade",
+        "downgrade_pu": 25
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.tut04.bur"
+        },
+        {
+          "perspective": "industry",
+          "unlock_rule": "on_downgrade",
+          "text_key": "rpt.tut04.dng"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-CND-01",
@@ -680,265 +1158,44 @@
       "phase_id": "phase_1",
       "act_id": "act_1",
       "slot_kind": "floating",
-      "doc_type": "faction_directive",
+      "doc_type": "civilian_project",
       "faction_id": "okh",
-      "anchor_id": "protagonist_dossier",
+      "anchor_id": "power_plant_director",
       "is_flagship": false,
-      "is_event_only": true,
+      "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
-        "budget": 0,
-        "fuel": 0,
+        "budget": 15,
+        "fuel": 5,
         "ammo": 0,
-        "pu": 0,
+        "pu": 5,
         "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_01",
-      "status": "placeholder"
+      "text_key": "doc.cnd01",
+      "outcome": {
+        "short_term_fix": "rail_repair",
+        "tu_bonus_pct": 15,
+        "duration_turns": 3,
+        "anchor_stress_target": "power_plant_director"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd01.bur"
+        },
+        {
+          "perspective": "civilian",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd01.civ"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-CND-02",
-      "order_kind": "conditional",
-      "trigger_ym": "1941-11",
-      "phase_id": "phase_1",
-      "act_id": "act_1",
-      "slot_kind": "floating",
-      "doc_type": "civilian_project",
-      "faction_id": "okh",
-      "anchor_id": "lt_east_front",
-      "is_flagship": false,
-      "is_event_only": false,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 10,
-        "fuel": 10,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 10
-      },
-      "linked_order_id": "HW-CND-01",
-      "text_key": "TXT_HW_CND_02",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-03",
-      "order_kind": "conditional",
-      "trigger_ym": "1942-01",
-      "phase_id": "phase_1",
-      "act_id": "act_2",
-      "slot_kind": "floating",
-      "doc_type": "faction_directive",
-      "faction_id": "okh",
-      "anchor_id": "deputy_auditor",
-      "is_flagship": false,
-      "is_event_only": true,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 0,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 0
-      },
-      "linked_order_id": "HW-CND-01",
-      "text_key": "TXT_HW_CND_03",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-04",
-      "order_kind": "conditional",
-      "trigger_ym": "1942-03",
-      "phase_id": "phase_1",
-      "act_id": "act_2",
-      "slot_kind": "floating",
-      "doc_type": "civilian_project",
-      "faction_id": "okh",
-      "anchor_id": "rail_station_master",
-      "is_flagship": false,
-      "is_event_only": false,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 15,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 10,
-        "tu": 10
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_04",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-05",
-      "order_kind": "conditional",
-      "trigger_ym": "1942-05",
-      "phase_id": "phase_1",
-      "act_id": "act_2",
-      "slot_kind": "floating",
-      "doc_type": "faction_directive",
-      "faction_id": "luftwaffe_four_year",
-      "anchor_id": "protagonist_dossier",
-      "is_flagship": false,
-      "is_event_only": true,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 0,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 0
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_05",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-06",
-      "order_kind": "conditional",
-      "trigger_ym": "1942-07",
-      "phase_id": "phase_1",
-      "act_id": "act_2",
-      "slot_kind": "floating",
-      "doc_type": "civilian_project",
-      "faction_id": "armaments",
-      "anchor_id": "power_plant_director",
-      "is_flagship": false,
-      "is_event_only": false,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 15,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 15,
-        "tu": 10
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_06",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-07",
-      "order_kind": "conditional",
-      "trigger_ym": "1942-09",
-      "phase_id": "phase_1",
-      "act_id": "act_2",
-      "slot_kind": "floating",
-      "doc_type": "faction_directive",
-      "faction_id": "okh",
-      "anchor_id": "lt_east_front",
-      "is_flagship": false,
-      "is_event_only": true,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 0,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 0
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_07",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-08",
-      "order_kind": "conditional",
-      "trigger_ym": "1942-11",
-      "phase_id": "phase_1",
-      "act_id": "act_2",
-      "slot_kind": "floating",
-      "doc_type": "faction_directive",
-      "faction_id": "armaments",
-      "anchor_id": "chief_engineer_ruhr",
-      "is_flagship": false,
-      "is_event_only": true,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 0,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 0
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_08",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-09",
-      "order_kind": "conditional",
-      "trigger_ym": "1943-01",
-      "phase_id": "phase_2",
-      "act_id": "act_3",
-      "slot_kind": "floating",
-      "doc_type": "civilian_project",
-      "faction_id": "armaments",
-      "anchor_id": "power_plant_director",
-      "is_flagship": false,
-      "is_event_only": false,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 15,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 10,
-        "tu": 10
-      },
-      "linked_order_id": "HW-FIX-11",
-      "text_key": "TXT_HW_CND_09",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-10",
-      "order_kind": "conditional",
-      "trigger_ym": "1943-05",
-      "phase_id": "phase_2",
-      "act_id": "act_3",
-      "slot_kind": "floating",
-      "doc_type": "faction_directive",
-      "faction_id": "okh",
-      "anchor_id": "rail_station_master",
-      "is_flagship": false,
-      "is_event_only": true,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 0,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 0
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_10",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-11",
-      "order_kind": "conditional",
-      "trigger_ym": "1943-07",
-      "phase_id": "phase_2",
-      "act_id": "act_3",
-      "slot_kind": "floating",
-      "doc_type": "faction_directive",
-      "faction_id": "luftwaffe_four_year",
-      "anchor_id": "deputy_auditor",
-      "is_flagship": false,
-      "is_event_only": true,
-      "is_extreme_order": false,
-      "request": {
-        "budget": 0,
-        "fuel": 0,
-        "ammo": 0,
-        "pu": 0,
-        "tu": 0
-      },
-      "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_11",
-      "status": "placeholder"
-    },
-    {
-      "order_id": "HW-CND-12",
       "order_kind": "conditional",
       "trigger_ym": "1943-11",
       "phase_id": "phase_2",
@@ -950,19 +1207,400 @@
       "is_flagship": false,
       "is_event_only": false,
       "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 20,
+        "fuel": 10,
+        "ammo": 10,
+        "pu": 15,
+        "tu": 5
+      },
+      "linked_order_id": "HW-FIX-16",
+      "text_key": "doc.cnd02",
+      "outcome": {
+        "short_term_fix": "ruhr_flak",
+        "bombing_halved": true,
+        "conflict_group": 1,
+        "anchor_stress_target": "power_plant_director"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd02.bur"
+        },
+        {
+          "perspective": "civilian",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd02.civ"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-03",
+      "order_kind": "conditional",
+      "trigger_ym": "1943-07",
+      "phase_id": "phase_2",
+      "act_id": "act_3",
+      "slot_kind": "floating",
+      "doc_type": "civilian_project",
+      "faction_id": "armaments",
+      "anchor_id": "rail_station_master",
+      "is_flagship": false,
+      "is_event_only": false,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 15,
+        "fuel": 5,
+        "ammo": 0,
+        "pu": 15,
+        "tu": 0
+      },
+      "linked_order_id": "none",
+      "text_key": "doc.cnd03",
+      "outcome": {
+        "short_term_fix": "underground_hub"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd03.bur"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-04",
+      "order_kind": "conditional",
+      "trigger_ym": "1942-03",
+      "phase_id": "phase_1",
+      "act_id": "act_2",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "okh",
+      "anchor_id": "protagonist_dossier",
+      "is_flagship": false,
+      "is_event_only": true,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "HW-FIX-05",
+      "text_key": "doc.cnd04",
+      "outcome": {
+        "complicity_chain": "A",
+        "step": 2
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd04.bur"
+        },
+        {
+          "perspective": "victim",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd04.vic"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-05",
+      "order_kind": "conditional",
+      "trigger_ym": "1942-07",
+      "phase_id": "phase_1",
+      "act_id": "act_2",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "okh",
+      "anchor_id": "protagonist_dossier",
+      "is_flagship": false,
+      "is_event_only": true,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "HW-CND-04",
+      "text_key": "doc.cnd05",
+      "outcome": {
+        "complicity_chain": "A",
+        "step": 3
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd05.bur"
+        },
+        {
+          "perspective": "victim",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd05.vic"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-06",
+      "order_kind": "conditional",
+      "trigger_ym": "1942-01",
+      "phase_id": "phase_1",
+      "act_id": "act_2",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "okh",
+      "anchor_id": "rail_station_master",
+      "is_flagship": false,
+      "is_event_only": true,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "none",
+      "text_key": "doc.cnd06",
+      "outcome": {
+        "complicity_chain": "B",
+        "tu_bonus": 12
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd06.bur"
+        },
+        {
+          "perspective": "victim",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd06.vic"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-07",
+      "order_kind": "conditional",
+      "trigger_ym": "1942-05",
+      "phase_id": "phase_1",
+      "act_id": "act_2",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "okh",
+      "anchor_id": "power_plant_director",
+      "is_flagship": false,
+      "is_event_only": true,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "HW-CND-06",
+      "text_key": "doc.cnd07",
+      "outcome": {
+        "complicity_chain": "B",
+        "step": 2
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd07.bur"
+        },
+        {
+          "perspective": "victim",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd07.vic"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-08",
+      "order_kind": "conditional",
+      "trigger_ym": "1942-09",
+      "phase_id": "phase_1",
+      "act_id": "act_2",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "armaments",
+      "anchor_id": "chief_engineer_ruhr",
+      "is_flagship": false,
+      "is_event_only": true,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "none",
+      "text_key": "doc.cnd08",
+      "outcome": {
+        "complicity_chain": "C",
+        "pu_bonus": 12
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd08.bur"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-09",
+      "order_kind": "conditional",
+      "trigger_ym": "1943-01",
+      "phase_id": "phase_2",
+      "act_id": "act_3",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "armaments",
+      "anchor_id": "chief_engineer_ruhr",
+      "is_flagship": false,
+      "is_event_only": true,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "HW-CND-08",
+      "text_key": "doc.cnd09",
+      "outcome": {
+        "complicity_chain": "C",
+        "step": 2,
+        "anchor_stress_target": "chief_engineer_ruhr"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd09.bur"
+        },
+        {
+          "perspective": "victim",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd09.vic"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-10",
+      "order_kind": "conditional",
+      "trigger_ym": "1943-05",
+      "phase_id": "phase_2",
+      "act_id": "act_3",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "okh",
+      "anchor_id": "lt_east_front",
+      "is_flagship": false,
+      "is_event_only": true,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 0,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "none",
+      "text_key": "doc.cnd10",
+      "outcome": {
+        "conflict_group": 2,
+        "save_target": "lt_east_front",
+        "stress_target": "deputy_auditor"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd10.bur"
+        },
+        {
+          "perspective": "deputy",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd10.dep"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-11",
+      "order_kind": "conditional",
+      "trigger_ym": "1943-03",
+      "phase_id": "phase_2",
+      "act_id": "act_3",
+      "slot_kind": "floating",
+      "doc_type": "civilian_project",
+      "faction_id": "armaments",
+      "anchor_id": "power_plant_director",
+      "is_flagship": false,
+      "is_event_only": false,
+      "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
         "budget": 15,
         "fuel": 0,
         "ammo": 0,
-        "pu": 15,
+        "pu": 10,
         "tu": 10
       },
-      "linked_order_id": "HW-FIX-16",
-      "text_key": "TXT_HW_CND_12",
-      "status": "placeholder"
+      "linked_order_id": "HW-FIX-11",
+      "text_key": "doc.cnd11",
+      "outcome": {
+        "conflict_pair": [
+          "chief_engineer_ruhr",
+          "power_plant_director"
+        ]
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd11.bur"
+        },
+        {
+          "perspective": "civilian",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd11.civ"
+        }
+      ],
+      "status": "locked"
     },
     {
-      "order_id": "HW-CND-13",
+      "order_id": "HW-CND-12",
       "order_kind": "conditional",
       "trigger_ym": "1944-01",
       "phase_id": "phase_3",
@@ -974,6 +1612,7 @@
       "is_flagship": false,
       "is_event_only": true,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
         "budget": 0,
         "fuel": 0,
@@ -982,13 +1621,59 @@
         "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_13",
-      "status": "placeholder"
+      "text_key": "doc.cnd12",
+      "outcome": {
+        "umbrella_debt_call": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd12.bur"
+        }
+      ],
+      "status": "locked"
+    },
+    {
+      "order_id": "HW-CND-13",
+      "order_kind": "conditional",
+      "trigger_ym": "1944-05",
+      "phase_id": "phase_3",
+      "act_id": "act_4",
+      "slot_kind": "floating",
+      "doc_type": "faction_directive",
+      "faction_id": "okh",
+      "anchor_id": "protagonist_dossier",
+      "is_flagship": false,
+      "is_event_only": false,
+      "is_extreme_order": false,
+      "flaw_type": "none",
+      "request": {
+        "budget": 30,
+        "fuel": 0,
+        "ammo": 0,
+        "pu": 0,
+        "tu": 0
+      },
+      "linked_order_id": "none",
+      "text_key": "doc.cnd13",
+      "outcome": {
+        "cash_only": true,
+        "note_refusal_ultimatum": true
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd13.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-CND-14",
       "order_kind": "conditional",
-      "trigger_ym": "1944-05",
+      "trigger_ym": "1944-03",
       "phase_id": "phase_3",
       "act_id": "act_4",
       "slot_kind": "floating",
@@ -998,6 +1683,7 @@
       "is_flagship": false,
       "is_event_only": true,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
         "budget": 0,
         "fuel": 0,
@@ -1006,8 +1692,20 @@
         "tu": 0
       },
       "linked_order_id": "none",
-      "text_key": "TXT_HW_CND_14",
-      "status": "placeholder"
+      "text_key": "doc.cnd14",
+      "outcome": {
+        "is_retaliation_pressure": true,
+        "unhandled_penalty": -4,
+        "faction": "luftwaffe_four_year"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd14.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-CND-15",
@@ -1017,11 +1715,12 @@
       "act_id": "act_4",
       "slot_kind": "floating",
       "doc_type": "faction_directive",
-      "faction_id": "okh",
+      "faction_id": "armaments",
       "anchor_id": "deputy_auditor",
       "is_flagship": false,
       "is_event_only": true,
       "is_extreme_order": false,
+      "flaw_type": "none",
       "request": {
         "budget": 0,
         "fuel": 0,
@@ -1030,8 +1729,20 @@
         "tu": 0
       },
       "linked_order_id": "HW-FIX-21",
-      "text_key": "TXT_HW_CND_15",
-      "status": "placeholder"
+      "text_key": "doc.cnd15",
+      "outcome": {
+        "is_retaliation_pressure": true,
+        "unhandled_penalty": -4,
+        "faction": "armaments"
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd15.bur"
+        }
+      ],
+      "status": "locked"
     },
     {
       "order_id": "HW-CND-16",
@@ -1046,6 +1757,7 @@
       "is_flagship": false,
       "is_event_only": true,
       "is_extreme_order": true,
+      "flaw_type": "none",
       "request": {
         "budget": 0,
         "fuel": 0,
@@ -1054,8 +1766,24 @@
         "tu": 0
       },
       "linked_order_id": "HW-FIX-23",
-      "text_key": "TXT_HW_CND_16",
-      "status": "placeholder"
+      "text_key": "doc.cnd16",
+      "outcome": {
+        "extreme_disobey": true,
+        "dark_edit_dev_pct": 15
+      },
+      "reports": [
+        {
+          "perspective": "bureaucracy",
+          "unlock_rule": "always",
+          "text_key": "rpt.cnd16.bur"
+        },
+        {
+          "perspective": "deputy",
+          "unlock_rule": "after_reveal",
+          "text_key": "rpt.cnd16.dep"
+        }
+      ],
+      "status": "locked"
     }
   ]
 }

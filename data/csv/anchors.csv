@@ -1,7 +1,7 @@
 anchor_id,role_key,primary_doc_scope,initial_state,max_turning_points,ending_count_min,conflict_partner_id,text_key_prefix,status
-lt_east_front,anchor_lt_east_front,frontline_supply,stable,4,3,deputy_auditor,TXT_ANC_LT,placeholder
-chief_engineer_ruhr,anchor_chief_engineer_ruhr,industry_bom,stable,4,3,power_plant_director,TXT_ANC_ENG,placeholder
-rail_station_master,anchor_rail_station_master,transport_rail,stable,4,3,none,TXT_ANC_RAIL,placeholder
-deputy_auditor,anchor_deputy_auditor,fraud_audit,stable,4,3,lt_east_front,TXT_ANC_DEP,placeholder
-power_plant_director,anchor_power_plant_director,civilian_nero,stable,4,3,chief_engineer_ruhr,TXT_ANC_PWR,placeholder
-protagonist_dossier,anchor_protagonist_dossier,personal_record,stable,4,3,none,TXT_ANC_SELF,placeholder
+lt_east_front,anc.lt_east_front.role,frontline_supply,stable,4,3,deputy_auditor,anc.lt_east_front,locked
+chief_engineer_ruhr,anc.chief_engineer_ruhr.role,industry_bom,stable,4,3,power_plant_director,anc.chief_engineer_ruhr,locked
+rail_station_master,anc.rail_station_master.role,transport_rail,stable,4,3,none,anc.rail_station_master,locked
+deputy_auditor,anc.deputy_auditor.role,fraud_audit,stable,4,3,lt_east_front,anc.deputy_auditor,locked
+power_plant_director,anc.power_plant_director.role,civilian_nero,stable,4,3,chief_engineer_ruhr,anc.power_plant_director,locked
+protagonist_dossier,anc.protagonist_dossier.role,personal_record,stable,4,3,none,anc.protagonist_dossier,locked
