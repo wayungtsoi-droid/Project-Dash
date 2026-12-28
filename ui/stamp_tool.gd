@@ -45,6 +45,12 @@ func set_enabled(enabled: bool) -> void:
 	modulate = Color(1, 1, 1, 1) if drag_enabled else Color(0.55, 0.55, 0.55, 0.72)
 
 
+func set_label_text(p_label: String) -> void:
+	drag_label = p_label
+	if _lbl != null:
+		_lbl.text = drag_label
+
+
 func _build() -> void:
 	for ch in get_children():
 		ch.queue_free()

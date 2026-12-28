@@ -1,10 +1,10 @@
 # Project-Dash（《二戰德軍後勤部門主管》）— S3.5 玩法重構灰盒（Papers, Please 式查驗）
 
-Godot 4.3-stable（Compatibility 渲染器，鎖定於 `.godot-version`）純 2D 桌面審計遊戲。規格以 [`docs/PLAN_v1.1.md`](docs/PLAN_v1.1.md) 為準，平衡數據與判讀報告見 `docs/S3_BALANCE_REPORT.md`。
+Godot 4.8-stable（Compatibility 渲染器，鎖定於 `.godot-version`）純 2D 桌面審計遊戲。規格以 [`docs/PLAN_v1.1.md`](docs/PLAN_v1.1.md) 為準，平衡數據與判讀報告見 `docs/S3_BALANCE_REPORT.md`。
 
 ## S3.5 操作說明（灰盒互動層）
 
-- **啟動灰盒桌面**：`godot4 --path . res://ui/main_greybox.tscn`（需本機 Godot 4.3-stable GUI）
+- **啟動灰盒桌面**：`godot4 --path . res://ui/main_greybox.tscn`（需本機 Godot 4.8-stable GUI）
 - **雙頁卷宗並排**：左側為主申請表（8 欄 `InspectableField`，無系統異常提示燈號），點下方附件頁籤（`物流電報` / `上期回執` / `BOM 清單` / `通膨基準表`）即可抽出至右側並排對照；翻頁不扣時鐘。
 - **紅筆標記（免費，0 AP / 0 信任懲罰）**：按 **滑鼠右鍵** 或點擊上方 **「紅筆標記」** 按鈕開啟標記模式；先點主表可疑欄位，再點證據欄位（附件或左側物流節點）完成自動紅圈連線。
   - 標對：解鎖下方木柄處置章托盤。
@@ -44,6 +44,6 @@ godot4 --headless --path . --script res://tools/run_balance_grid.gd -- --smoke=1
 # 執行單場無頭模擬（固定種子）
 GODOT_BIN=godot4 bash tools/run_headless.sh 100001 political_opportunist
 
-# 啟動灰盒桌面 UI（需本機 Godot 4.3-stable GUI）
+# 啟動灰盒桌面 UI（需本機 Godot 4.8-stable GUI）
 godot4 --path . res://ui/main_greybox.tscn
 ```

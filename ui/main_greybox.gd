@@ -148,7 +148,8 @@ func _input(event: InputEvent) -> void:
 			var mb: InputEventMouseButton = event
 			if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
 				_toggle_red_pen_mode()
-				accept_event()
+				if get_viewport() != null:
+					get_viewport().set_input_as_handled()
 
 
 func _init_placeholder_audio() -> void:
@@ -757,12 +758,10 @@ func _on_signature_stamp_dropped(data: Dictionary) -> void:
 	_verifier.archive_doc(_selected_doc_idx, qv, offset, rot_deg, dec)
 	_play_stamp_thud()
 
-	# Tactile stamp tween + micro-shake + slide-out feedback
+	# Tactile stamp tween using scale/pivot (never fights HBoxContainer position layout)
+	_dossier_drop.pivot_offset = _dossier_drop.size * 0.5
 	var tw := create_tween()
-	var orig_pos: Vector2 = _dossier_drop.position
 	tw.tween_property(_dossier_drop, "scale", Vector2(0.97, 0.97), 0.06)
-	tw.tween_property(_dossier_drop, "position", orig_pos + Vector2(4, 3), 0.04)
-	tw.tween_property(_dossier_drop, "position", orig_pos, 0.05)
 	tw.tween_property(_dossier_drop, "scale", Vector2.ONE, 0.08)
 
 	if penalty != 0:
@@ -778,11 +777,11 @@ func _on_signature_stamp_dropped(data: Dictionary) -> void:
 	_selected_field_a = ""
 
 	if _verifier.all_archived(_engine.current_docs.size()):
-		_on_lock_and_settle()
+		call_deferred("_on_lock_and_settle")
 	else:
 		_selected_doc_idx = _verifier.get_next_unarchived_index(_engine.current_docs.size(), _selected_doc_idx)
 		_select_default_attachment_for_doc()
-		_refresh_all()
+		call_deferred("_refresh_all")
 
 
 func _on_issue_note_clicked() -> void:
@@ -865,22 +864,7 @@ func _refresh_all() -> void:
 		_coin_tray.add_child(coin)
 
 	# Left rail: backgrounded 5-pool cards (arithmetic ONLY visible during hover/drag!)
-	var show_preview: bool = (_hover_quota >= 0) or _stamp_dragging
-	var preview_map: Dictionary = _verifier.build_projected_pool_preview(
-		_engine, _decisions, _selected_doc_idx if _hover_quota >= 0 else -1, _hover_quota
-	)
-	for pid in DashTypes.POOL_KEYS:
-		var pinfo: Dictionary = preview_map[pid]
-		var alert: String = str(pinfo["alert"])
-		var alert_zh: String = "充足" if alert == "ok" else ("警戒" if alert == "warn" else "赤字!")
-		var row: Dictionary = _ledger_rows[pid]
-		var slbl: Label = row["stock_lbl"]
-		var plbl: Label = row["preview_lbl"]
-		slbl.text = "%s：%d  [%s]" % [_tr("ui.pool.%s" % pid), int(pinfo["avail"]), alert_zh]
-		slbl.add_theme_color_override("font_color", COL_DANGER if alert == "danger" else (COL_WARN if alert == "warn" else COL_TEXT))
-		plbl.visible = show_preview
-		if show_preview:
-			plbl.text = "┄ 預扣 %d  |  鉛筆結餘 %d" % [int(pinfo["allocated"]), int(pinfo["remaining"])]
+	var preview_map: Dictionary = _refresh_ledger_preview_only()
 
 	# War notes
 	var infl: Dictionary = _engine.ledger.get_inflation_info()
@@ -941,7 +925,7 @@ func _refresh_all() -> void:
 		(info["umb_btn"] as Button).disabled = not (_engine.factions.can_use_umbrella(fid) and _engine.factions.under_investigation)
 
 	var bm_cnt: int = _engine.factions.get_total_blackmail()
-	_blackmail_card.setup("blackmail", "黑料夾 (%d) — 可拖至派系抵銷" % bm_cnt, Color(0.26, 0.16, 0.16), COL_DANGER, COL_TEXT)
+	_blackmail_card.set_label_text("黑料夾 (%d) — 可拖至派系抵銷" % bm_cnt)
 	_blackmail_card.set_enabled(bm_cnt > 0)
 
 	_dev_chip_lbl.text = _tr("ui.dev.chip") % [
@@ -953,6 +937,36 @@ func _refresh_all() -> void:
 
 	_refresh_evidence_drawer()
 	_refresh_center()
+
+
+func _set_hover_quota_preview(qv: int) -> void:
+	_hover_quota = qv
+	_refresh_ledger_preview_only()
+
+
+func _set_stamp_drag_preview(active: bool) -> void:
+	_stamp_dragging = active
+	_refresh_ledger_preview_only()
+
+
+func _refresh_ledger_preview_only() -> Dictionary:
+	var show_preview: bool = (_hover_quota >= 0) or _stamp_dragging
+	var preview_map: Dictionary = _verifier.build_projected_pool_preview(
+		_engine, _decisions, _selected_doc_idx if _hover_quota >= 0 else -1, _hover_quota
+	)
+	for pid in DashTypes.POOL_KEYS:
+		var pinfo: Dictionary = preview_map[pid]
+		var alert: String = str(pinfo["alert"])
+		var alert_zh: String = "充足" if alert == "ok" else ("警戒" if alert == "warn" else "赤字!")
+		var row: Dictionary = _ledger_rows[pid]
+		var slbl: Label = row["stock_lbl"]
+		var plbl: Label = row["preview_lbl"]
+		slbl.text = "%s：%d  [%s]" % [_tr("ui.pool.%s" % pid), int(pinfo["avail"]), alert_zh]
+		slbl.add_theme_color_override("font_color", COL_DANGER if alert == "danger" else (COL_WARN if alert == "warn" else COL_TEXT))
+		plbl.visible = show_preview
+		if show_preview:
+			plbl.text = "┄ 預扣 %d  |  鉛筆結餘 %d" % [int(pinfo["allocated"]), int(pinfo["remaining"])]
+	return preview_map
 
 
 func _update_telegraph_banner() -> void:
@@ -1323,12 +1337,10 @@ func _build_stamp_tray() -> void:
 	)
 	stamp.set_enabled(unlocked)
 	stamp.drag_started.connect(func(_k: String):
-		_stamp_dragging = true
-		_refresh_all()
+		_set_stamp_drag_preview(true)
 	)
 	stamp.drag_ended.connect(func(_k: String):
-		_stamp_dragging = false
-		_refresh_all()
+		_set_stamp_drag_preview(false)
 	)
 	_stamp_tray_content.add_child(stamp)
 

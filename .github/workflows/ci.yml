@@ -36,7 +36,7 @@ jobs:
         id: godot_ver
         run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
 
-      - name: Download Godot 4.3-stable
+      - name: Download Godot 4.8-stable
         run: |
           VER="${{ steps.godot_ver.outputs.version }}"
           curl -sSL "https://github.com/godotengine/godot/releases/download/${VER}/Godot_v${VER}_linux.x86_64.zip" -o /tmp/godot.zip
@@ -60,6 +60,9 @@ jobs:
 
       - name: Verify greybox scene loads cleanly
         run: godot4 --headless --path . --quit res://ui/main_greybox.tscn
+
+      - name: Run T1-T3 UI interaction flow test (Godot 4.8)
+        run: godot4 --headless --path . --script res://tests/test_ui_flow.gd
 
       - name: Run 500-game conservation smoke simulation
         run: godot4 --headless --path . --script res://tools/run_balance_grid.gd -- --smoke=1 > /tmp/smoke_500.json
@@ -85,7 +88,7 @@ jobs:
         id: godot_ver
         run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
 
-      - name: Download Godot 4.3-stable
+      - name: Download Godot 4.8-stable
         run: |
           VER="${{ steps.godot_ver.outputs.version }}"
           curl -sSL "https://github.com/godotengine/godot/releases/download/${VER}/Godot_v${VER}_linux.x86_64.zip" -o /tmp/godot.zip
