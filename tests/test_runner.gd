@@ -475,6 +475,8 @@ func _test_s35_dossier_gameplay(bundle: Dictionary) -> void:
 	var flawed_idx: int = -1
 	var clean_idx: int = -1
 	for i in range(eng.current_docs.size()):
+		if i <= 1 and eng.current_turn == 1:
+			continue
 		if str(eng.current_docs[i].get("flaw_type", "none")) != "none" and flawed_idx < 0:
 			flawed_idx = i
 		elif str(eng.current_docs[i].get("flaw_type", "none")) == "none" and clean_idx < 0:
@@ -531,5 +533,40 @@ func _test_s35_dossier_gameplay(bundle: Dictionary) -> void:
 		if not eng.campaign_finished and turn_step < 2:
 			eng.begin_turn()
 	_assert(flow_ok and eng.current_turn >= 3, "S3.5 T1-T3 single-turn flow completes without deadlock")
+
+	# 10. S3.6 Readability & Difficulty Curve assertions
+	var eng_s36 := TurnEngine.new()
+	eng_s36.setup(_make_ctx(bundle, 100001), bundle["curves"], bundle["factions"], bundle["anchors"], bundle["handwritten"], bundle["templates"])
+	eng_s36.begin_turn()
+	var ver_s36 := DossierVerifier.new()
+	ver_s36.reset_turn(eng_s36.current_docs.size())
+
+	# Tutorial Order #1 (60 vs 30) & Order #2 (20 vs 10)
+	var c1: Dictionary = ver_s36.build_clue_display_bundle(eng_s36, eng_s36.current_docs[0], 0, "zh_tw")
+	_assert(int(c1["fuel_main"]) == 60 and int(c1["fuel_cap"]) == 30 and str(c1["effective_flaw"]) == "static_inflated", "S3.6 demo doc 1 is Fuel 60 vs 30 千噸")
+	var c2: Dictionary = ver_s36.build_clue_display_bundle(eng_s36, eng_s36.current_docs[1], 1, "zh_tw")
+	_assert(int(c2["price_main"]) == 20 and int(c2["price_cap"]) == 10 and str(c2["effective_flaw"]) == "black_market", "S3.6 demo doc 2 is Unit Price 20 vs 10 百萬馬克")
+
+	# Inspection explanation note guardrail (must be non-empty and concrete)
+	var exp1: Dictionary = ver_s36.build_explanation_note(eng_s36, eng_s36.current_docs[0], 0, "zh_tw")
+	_assert(str(exp1["text"]).contains("燃油需求") and str(exp1["text"]).contains("60") and str(exp1["text"]).contains("30"), "S3.6 explanation note cites exact label & integers for demo doc 1")
+	var coin_res_s36: Dictionary = ver_s36.apply_coin_fallback(eng_s36, 0, "zh_tw")
+	_assert(bool(coin_res_s36["ok"]) and str(coin_res_s36.get("explanation_note", "")).length() > 10, "S3.6 apply_coin_fallback returns non-empty plain-language explanation note")
+
+	# Difficulty curve: mid has context_note, late has forgery_warning and 6 ledger rows
+	eng_s36.current_turn = 8
+	var mid_mock: Dictionary = {"doc_id": "MID", "faction_id": "okh", "flaw_type": "static_inflated", "theater": "east_center", "ym": "1942-05", "request": {"budget": 20, "fuel": 50, "ammo": 20, "pu": 0, "tu": 10}}
+	var cmid: Dictionary = ver_s36.build_clue_display_bundle(eng_s36, mid_mock, 0, "zh_tw")
+	_assert(str(cmid["stage"]) == "mid" and (cmid["ledger_rows"] as Array).size() == 4 and str(cmid["context_note"]) != "", "S3.6 mid stage has 4 ledger rows and battlefield context note")
+	eng_s36.current_turn = 18
+	var late_mock: Dictionary = {"doc_id": "LATE", "faction_id": "okh", "flaw_type": "duplicate_claim", "theater": "east_north", "ym": "1944-05", "request": {"budget": 30, "fuel": 40, "ammo": 20, "pu": 0, "tu": 10}}
+	var clate: Dictionary = ver_s36.build_clue_display_bundle(eng_s36, late_mock, 0, "zh_tw")
+	_assert(str(clate["stage"]) == "late" and (clate["ledger_rows"] as Array).size() == 6 and str(clate["forgery_warning"]) != "", "S3.6 late stage has 6 ledger rows and forgery warning")
+
+	# Disposition previews return 3 plain-language entries with concrete numbers
+	var dpreviews: Array[Dictionary] = ver_s36.build_disposition_previews(eng_s36, eng_s36.current_docs[0], 0)
+	_assert(dpreviews.size() == 3 and str(dpreviews[0]["title"]).contains("核減撥付") and str(dpreviews[1]["title"]).contains("駁回並追回") and str(dpreviews[2]["title"]).contains("照單放行"), "S3.6 disposition previews provide 3 plain-language actions")
+	_assert(DossierVerifier.get_handbook_entries().size() == 4, "S3.6 handbook covers all 4 forgery types")
+
 
 

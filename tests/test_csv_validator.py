@@ -163,3 +163,29 @@ def test_rejects_invalid_enum_and_broken_fk(tmp_path: Path) -> None:
     assert "handwritten_orders.csv:line 2" in res.stderr
     assert "bad_faction" in res.stderr
     assert "ghost_anchor" in res.stderr
+
+
+def test_s36_same_label_alignment_100_percent() -> None:
+    """Every discrepancy_pairs[] entry across all 28 templates and 44 orders MUST connect fields with identical labels."""
+    import json
+
+    checked = 0
+    repo_root = Path(__file__).resolve().parent.parent
+    for fname, key in [("doc_templates.json", "templates"), ("handwritten_orders.json", "orders")]:
+        data = json.loads((repo_root / "data" / "json" / fname).read_text(encoding="utf-8"))
+        for doc in data[key]:
+            field_labels: dict[str, str] = {}
+            for page in doc.get("pages", []):
+                for f in page.get("fields", []):
+                    field_labels[f["field_id"]] = f["label"]
+            for pair in doc.get("discrepancy_pairs", []):
+                fa, fb = pair["a"], pair["b"]
+                assert fa in field_labels, f"{doc.get('doc_id', doc.get('template_id'))}: missing {fa}"
+                assert fb in field_labels, f"{doc.get('doc_id', doc.get('template_id'))}: missing {fb}"
+                assert field_labels[fa] == field_labels[fb], (
+                    f"Label mismatch on {doc.get('doc_id', doc.get('template_id'))}: "
+                    f"{fa}='{field_labels[fa]}' vs {fb}='{field_labels[fb]}'"
+                )
+                checked += 1
+    assert checked > 0
+

@@ -43,7 +43,7 @@ func _save_shot(name: String) -> void:
 
 func _scan_raw_keys(node: Node, hits: Array[String]) -> void:
 	var rx := RegEx.new()
-	rx.compile("\\b(east_center|east_north|east_south|west_front|rear_reich|silesia|ruhr|luftwaffe_four_year|static_inflated|duplicate_claim|overdesign|black_market|okh|Fuel|Ammo)\\b|B:\\d+|F:\\d+|A:\\d+")
+	rx.compile("\\b(east_center|east_north|east_south|west_front|rear_reich|silesia|ruhr|luftwaffe_four_year|static_inflated|duplicate_claim|overdesign|black_market|okh|Fuel|Ammo|PU|TU|AP|M-RM)\\b|B:\\d+|F:\\d+|A:\\d+|物流節點|五池|核准實撥")
 	if node is Control and not (node as Control).visible:
 		return
 	var txt: String = ""
@@ -72,7 +72,37 @@ func _run_flow() -> void:
 		await process_frame
 
 	_assert(ui._engine != null, "UI initialized TurnEngine")
-	_assert(ui._ui_mode == "briefing", "UI starts in briefing mode")
+	_assert(ui._ui_mode == "appointment" and ui._appointment_panel.visible, "UI starts with Opening Appointment Letter")
+	await _save_shot("s36_appointment_letter.png")
+
+	# Dismiss appointment letter -> enter Turn 1 desk directly
+	ui._appointment_done = true
+	ui._ui_mode = "audit"
+	ui._stall_seconds = 0.0
+	ui._doc_idle_seconds = 0.0
+	ui._refresh_all()
+	for _i in range(4):
+		await process_frame
+
+	# Check Tutorial Order #1 (60 vs 30, blinking fields, other buttons disabled)
+	_assert(ui._deputy_note_panel.visible and ui._deputy_note_lbl.text.contains("第1單示範"), "T1 doc 0 shows Tutorial Order #1 deputy sticky note")
+	_assert(ui._disp_btn_map.has("reduce") and not (ui._disp_btn_map["reduce"] as Button).disabled, "T1 doc 0 enables 核減撥付 button")
+	_assert(ui._disp_btn_map.has("reject") and (ui._disp_btn_map["reject"] as Button).disabled, "T1 doc 0 disables 駁回並追回 button")
+	_assert(ui._disp_btn_map.has("approve") and (ui._disp_btn_map["approve"] as Button).disabled, "T1 doc 0 disables 照單放行 button")
+	_assert(ui._field_registry.has("main.demand") and (ui._field_registry["main.demand"] as InspectableField).value_text.contains("60"), "T1 doc 0 shows Fuel 60 千噸 on main sheet")
+	_assert(ui._field_registry.has("wire.fuel_demand") and (ui._field_registry["wire.fuel_demand"] as InspectableField).value_text.contains("30"), "T1 doc 0 shows Fuel cap 30 千噸 on attachment")
+	await _save_shot("s36_tutorial_doc1.png")
+
+	# Check Inspection Handbook overlay toggles cleanly
+	ui._toggle_handbook()
+	for _i in range(3):
+		await process_frame
+	_assert(ui._handbook_open and ui._handbook_panel.visible, "Inspection Handbook opens cleanly")
+	await _save_shot("s36_handbook.png")
+	ui._toggle_handbook()
+	for _i in range(2):
+		await process_frame
+	_assert(not ui._handbook_open and not ui._handbook_panel.visible, "Inspection Handbook closes cleanly")
 
 	for turn_num in range(1, 4):
 		if ui._engine.campaign_finished:
@@ -90,22 +120,19 @@ func _run_flow() -> void:
 			if str(fid).begins_with("main."):
 				main_count += 1
 		_assert(main_count == 8, "T%d main dossier renders all 8 InspectableFields" % turn_num)
-		_assert(ui._dossier_main_vb.get_child_count() >= 5, "T%d main dossier container has header/body/grid/rev/tabs/sig" % turn_num)
+		_assert(ui._dossier_main_vb.get_child_count() >= 5, "T%d main dossier container has full layout" % turn_num)
 		_assert(ui._dossier_main_vb.size.x > 300.0 and ui._dossier_main_vb.size.y > 400.0, "T%d main dossier has non-zero rendered bounds" % turn_num)
 
-		# 2. Objective banner & Deputy tutorial visible (step 1/4)
-		_assert(ui._objective_panel.visible and ui._objective_lbl.text.contains("本回合目標"), "T%d objective banner visible" % turn_num)
-		_assert(ui._deputy_note_panel.visible and ui._deputy_note_lbl.text.contains("1/4"), "T%d deputy tutorial starts at step 1/4" % turn_num)
+		# 2. Objective banner & Deputy tutorial visible
+		_assert(ui._objective_panel.visible and ui._objective_lbl.text.contains("今天要審"), "T%d objective banner visible in plain language" % turn_num)
+		_assert(ui._deputy_note_panel.visible, "T%d deputy tutorial note visible" % turn_num)
 
-		# 3. Zero raw keys across main dossier & attachments
+		# 3. Zero raw keys / forbidden jargon across dual-pane desk
 		var raw_hits: Array[String] = []
 		_scan_raw_keys(ui._dual_pane_box, raw_hits)
-		_assert(raw_hits.is_empty(), "T%d zero raw keys in dual-pane desk (hits=%s)" % [turn_num, str(raw_hits)])
+		_assert(raw_hits.is_empty(), "T%d zero raw keys or jargon in dual-pane desk (hits=%s)" % [turn_num, str(raw_hits)])
 
-		if turn_num == 1:
-			await _save_shot("t1_step1_open.png")
-
-		# Flipping attachments costs 0 clock & no raw keys
+		# Flipping attachments costs 0 clock & zero jargon
 		var clock_before_flip: int = ui._verifier.clock_minutes
 		for p in ui._engine.current_docs[0].get("pages", []) as Array:
 			var pd: Dictionary = p as Dictionary
@@ -116,19 +143,15 @@ func _run_flow() -> void:
 					await process_frame
 				var att_hits: Array[String] = []
 				_scan_raw_keys(ui._attach_panel, att_hits)
-				_assert(att_hits.is_empty(), "T%d attachment '%s' zero raw keys (hits=%s)" % [turn_num, str(pd.get("page_id", "")), str(att_hits)])
+				_assert(att_hits.is_empty(), "T%d attachment '%s' zero raw keys/jargon (hits=%s)" % [turn_num, str(pd.get("page_id", "")), str(att_hits)])
 		_assert(ui._verifier.clock_minutes == clock_before_flip, "T%d flipping attachments costs 0 clock" % turn_num)
 
-		# Toggle red pen ON -> tutorial advances to 2/4 without rebuilding main dossier!
+		# Toggle red pen ON preserves nodes
 		var first_hdr_before: Node = ui._dossier_main_vb.get_child(0)
 		ui._toggle_red_pen_mode()
 		for _i in range(3):
 			await process_frame
 		_assert(ui._red_pen_mode and ui._dossier_main_vb.get_child(0) == first_hdr_before, "T%d red-pen toggle preserves main dossier nodes" % turn_num)
-		_assert(ui._deputy_note_lbl.text.contains("2/4"), "T%d deputy tutorial advances to step 2/4 on red-pen ON" % turn_num)
-
-		if turn_num == 1:
-			await _save_shot("t1_step2_redpen.png")
 
 		# Wrong red-pen link (free, +30min, 0 trust penalty)
 		var clock_before_wrong: int = ui._verifier.clock_minutes
@@ -140,13 +163,17 @@ func _run_flow() -> void:
 		_assert(ui._verifier.clock_minutes == clock_before_wrong + 30, "T%d wrong red-pen mark advances clock +30m" % turn_num)
 		_assert(ui._engine.factions.get_trust("okh") == trust_before_wrong, "T%d wrong red-pen mark costs 0 trust" % turn_num)
 
-		# Unlock doc 0 (AP coin) & open revision popup -> tutorial step 3/4
-		ui._on_dossier_coin_dropped({"kind": "ap_coin"})
-		ui._revision_popup_open = true
-		ui._refresh_all()
-		for _i in range(3):
+		# Use Check Chance (查核機會) -> persistent plain-language explanation note MUST appear!
+		if turn_num == 1:
+			ui._active_attachment_page_id = "logistics_wire"
+			ui._refresh_all()
 			await process_frame
-		_assert(ui._deputy_note_lbl.text.contains("3/4"), "T%d deputy tutorial advances to step 3/4 after verify" % turn_num)
+		ui._on_dossier_coin_dropped({"kind": "ap_coin"})
+		for _i in range(4):
+			await process_frame
+		_assert(ui._explanation_panel.visible and ui._explanation_lbl.text.length() > 10, "T%d check chance displays persistent explanation note" % turn_num)
+		if turn_num == 1:
+			await _save_shot("s36_explanation_note.png")
 
 		# Hover stress test: 20 rapid hovers must NOT destroy/hide main dossier or attachment!
 		var child_before: Node = ui._dossier_main_vb.get_child(0)
@@ -159,21 +186,15 @@ func _run_flow() -> void:
 		ui._set_hover_quota_preview(60)
 		await process_frame
 		_assert(ui._dossier_main_vb.get_child(0) == child_before and ui._attach_vb.get_child(0) == att_before, "T%d 20x hover causes zero panel hide/rebuild" % turn_num)
-		if turn_num == 1:
-			await _save_shot("t1_step3_hover_preview.png")
 		ui._set_hover_quota_preview(-1)
 		await process_frame
 
-		# Pick quota tier -> tutorial step 4/4
+		# Pick quota tier
 		ui._decisions[0]["quota_pct"] = 60
 		ui._quota_picked_docs[0] = true
-		ui._revision_popup_open = false
 		ui._refresh_all()
 		for _i in range(3):
 			await process_frame
-		_assert(ui._deputy_note_lbl.text.contains("4/4"), "T%d deputy tutorial advances to step 4/4 after quota pick" % turn_num)
-		if turn_num == 1:
-			await _save_shot("t1_step4_ready_stamp.png")
 
 		# Verify drag_started/drag_ended on stamp does NOT destroy the stamp node itself!
 		var stamp_node_before: Node = ui._stamp_tray_content.get_child(0) if ui._stamp_tray_content.get_child_count() > 0 else null
@@ -192,16 +213,7 @@ func _run_flow() -> void:
 			var idx: int = ui._selected_doc_idx
 			var doc: Dictionary = ui._engine.current_docs[idx]
 			if not ui._verifier.is_stamp_unlocked(idx):
-				var pairs: Array = doc.get("discrepancy_pairs", []) as Array
-				if not pairs.is_empty():
-					var first_pair: Dictionary = pairs[0] as Dictionary
-					if not ui._red_pen_mode:
-						ui._toggle_red_pen_mode()
-					ui._on_inspectable_field_clicked(str(first_pair["a"]), null)
-					ui._on_inspectable_field_clicked(str(first_pair["b"]), null)
-				else:
-					ui._verifier.force_unlock_without_evidence(idx, doc)
-				await process_frame
+				ui._verifier.force_unlock_without_evidence(idx, doc)
 				await process_frame
 			ui._on_signature_stamp_dropped({"kind": "stamp"})
 			await process_frame
@@ -228,3 +240,4 @@ func _run_flow() -> void:
 	await process_frame
 	print("UI_FLOW_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+

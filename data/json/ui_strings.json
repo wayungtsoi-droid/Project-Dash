@@ -73,9 +73,9 @@
       "en": "[Inspect Source Doc]"
     },
     "ui.btn.inspect": {
-      "zh_tw": "查核此單據 (-1 AP)",
-      "zh_cn": "查核此单据 (-1 AP)",
-      "en": "Inspect Document (-1 AP)"
+      "zh_tw": "查核此單據（剩餘次數 -1）",
+      "zh_cn": "查核此单据（剩余次数 -1）",
+      "en": "Inspect Document (-1 Check)"
     },
     "ui.btn.inspected": {
       "zh_tw": "已完成查核",
@@ -103,14 +103,14 @@
       "en": "Raids: None"
     },
     "ui.top.bomb_fmt": {
-      "zh_tw": "轟炸: PU-%d%% TU-%d%%",
-      "zh_cn": "轰炸: PU-%d%% TU-%d%%",
-      "en": "Raids: PU-%d%% TU-%d%%"
+      "zh_tw": "轟炸: 工廠產能-%d%% 運輸量-%d%%",
+      "zh_cn": "轰炸: 工厂产能-%d%% 运输量-%d%%",
+      "en": "Raids: Prod-%d%% Trans-%d%%"
     },
     "ui.top.ap": {
-      "zh_tw": "AP: %d / %d",
-      "zh_cn": "AP: %d / %d",
-      "en": "AP: %d / %d"
+      "zh_tw": "查核機會: 剩餘 %d / %d 次",
+      "zh_cn": "查核机会: 剩余 %d / %d 次",
+      "en": "Checks Left: %d / %d"
     },
     "ui.top.audit_due": {
       "zh_tw": "本回合審計",
@@ -123,34 +123,34 @@
       "en": "Audit in %dT"
     },
     "ui.pool.header": {
-      "zh_tw": "五池總帳（期初 / 可用 / 試算 / 結餘）",
-      "zh_cn": "五池总账（期初 / 可用 / 试算 / 结余）",
-      "en": "5-Pool Ledger (Open/Avail/Proj/Bal)"
+      "zh_tw": "你的存量（手上有多少資源）",
+      "zh_cn": "你的存量（手上有多少资源）",
+      "en": "Your Stock (Available Resources)"
     },
     "ui.pool.budget": {
-      "zh_tw": "預算 (M-RM)",
-      "zh_cn": "预算 (M-RM)",
-      "en": "Budget (M-RM)"
+      "zh_tw": "經費（百萬馬克）",
+      "zh_cn": "经费（百万马克）",
+      "en": "Funds (M-RM)"
     },
     "ui.pool.fuel": {
-      "zh_tw": "燃油 (kt)",
-      "zh_cn": "燃油 (kt)",
+      "zh_tw": "燃油（千噸）",
+      "zh_cn": "燃油（千吨）",
       "en": "Fuel (kt)"
     },
     "ui.pool.ammo": {
-      "zh_tw": "彈藥 (kt)",
-      "zh_cn": "弹药 (kt)",
+      "zh_tw": "彈藥（千噸）",
+      "zh_cn": "弹药（千吨）",
       "en": "Ammo (kt)"
     },
     "ui.pool.pu": {
-      "zh_tw": "產能 (PU)",
-      "zh_cn": "产能 (PU)",
-      "en": "Capacity (PU)"
+      "zh_tw": "工廠產能",
+      "zh_cn": "工厂产能",
+      "en": "Factory Capacity"
     },
     "ui.pool.tu": {
-      "zh_tw": "運力 (TU)",
-      "zh_cn": "运力 (TU)",
-      "en": "Transport (TU)"
+      "zh_tw": "運輸量",
+      "zh_cn": "运输量",
+      "en": "Transport"
     },
     "ui.pool.row_fmt": {
       "zh_tw": "%s\n期初 %d | 可用 %d | 核撥 %d | 結餘 %d",
@@ -188,9 +188,9 @@
       "en": "%s | Prin %d | Due T%d | Repay %d | Roll %d"
     },
     "ui.log.header": {
-      "zh_tw": "靜態動脈物流簡圖",
-      "zh_cn": "静态动脉物流简图",
-      "en": "Static Arterial Logistics"
+      "zh_tw": "前線倉庫存量（對照防區）",
+      "zh_cn": "前线仓库存量（对照防区）",
+      "en": "Frontline Depots"
     },
     "ui.log.ruhr": {
       "zh_tw": "魯爾/西線產區",
@@ -218,24 +218,24 @@
       "en": "East South"
     },
     "ui.log.hidden": {
-      "zh_tw": "情報遭 OKH 扣留（燈號隱藏）",
-      "zh_cn": "情报遭 OKH 扣留（灯号隐藏）",
-      "en": "OKH intel withheld (status hidden)"
+      "zh_tw": "前線回報被陸軍扣留（狀態隱藏）",
+      "zh_cn": "前线回报被陆军扣留（状态隐藏）",
+      "en": "Army withheld depot status"
     },
     "ui.log.balance": {
-      "zh_tw": "可用運力結餘: %d TU（積壓 %d）",
-      "zh_cn": "可用运力结余: %d TU（积压 %d）",
-      "en": "Transport bal: %d TU (backlog %d)"
+      "zh_tw": "剩餘運輸量: %d（積壓 %d）",
+      "zh_cn": "剩余运输量: %d（积压 %d）",
+      "en": "Transport left: %d (backlog %d)"
     },
     "ui.faction.header": {
-      "zh_tw": "三派系信任度 (15 / 30 / 75)",
-      "zh_cn": "三派系信任度 (15 / 30 / 75)",
-      "en": "Faction Trust (15 / 30 / 75)"
+      "zh_tw": "各方態度（信任太低會施壓）",
+      "zh_cn": "各方态度（信任太低会施压）",
+      "en": "Factions (Trust Thresholds)"
     },
     "ui.faction.okh": {
-      "zh_tw": "OKH 陸軍",
-      "zh_cn": "OKH 陆军",
-      "en": "OKH Army"
+      "zh_tw": "陸軍司令部",
+      "zh_cn": "陆军司令部",
+      "en": "Army Command"
     },
     "ui.faction.luftwaffe_four_year": {
       "zh_tw": "空軍 / 四年計劃",
@@ -323,24 +323,24 @@
       "en": "Mid Summer"
     },
     "ui.season.autumn_mud": {
-      "zh_tw": "秋泥 (-25%運力)",
-      "zh_cn": "秋泥 (-25%运力)",
-      "en": "Autumn Mud (-25% TU)"
+      "zh_tw": "秋泥（運輸量-25%%）",
+      "zh_cn": "秋泥（运输量-25%%）",
+      "en": "Autumn Mud (-25%% Trans)"
     },
     "ui.season.early_winter": {
-      "zh_tw": "初冬 (-15%運力 / +20%燃油)",
-      "zh_cn": "初冬 (-15%运力 / +20%燃油)",
-      "en": "Early Winter (-15% TU/+20% Fuel)"
+      "zh_tw": "初冬（運輸量-15%%／燃油需求+20%%）",
+      "zh_cn": "初冬（运输量-15%%／燃油需求+20%%）",
+      "en": "Early Winter (-15%% Trans/+20%% Fuel)"
     },
     "ui.season.deep_winter": {
-      "zh_tw": "隆冬 (-15%運力 / +20%燃油)",
-      "zh_cn": "隆冬 (-15%运力 / +20%燃油)",
-      "en": "Deep Winter (-15% TU/+20% Fuel)"
+      "zh_tw": "隆冬（運輸量-15%%／燃油需求+20%%）",
+      "zh_cn": "隆冬（运输量-15%%／燃油需求+20%%）",
+      "en": "Deep Winter (-15%% Trans/+20%% Fuel)"
     },
     "ui.season.spring_mud": {
-      "zh_tw": "春泥 (-25%運力)",
-      "zh_cn": "春泥 (-25%运力)",
-      "en": "Spring Mud (-25% TU)"
+      "zh_tw": "春泥（運輸量-25%%）",
+      "zh_cn": "春泥（运输量-25%%）",
+      "en": "Spring Mud (-25%% Trans)"
     },
     "ui.doctype.frontline_supply": {
       "zh_tw": "前線補給",
@@ -558,9 +558,9 @@
       "en": "Faction"
     },
     "ui.col.budget": {
-      "zh_tw": "預算",
-      "zh_cn": "预算",
-      "en": "Budget"
+      "zh_tw": "經費",
+      "zh_cn": "经费",
+      "en": "Funds"
     },
     "ui.col.fuel": {
       "zh_tw": "燃油",
@@ -573,14 +573,14 @@
       "en": "Ammo"
     },
     "ui.col.pu": {
-      "zh_tw": "產能",
-      "zh_cn": "产能",
-      "en": "PU"
+      "zh_tw": "工廠產能",
+      "zh_cn": "工厂产能",
+      "en": "Capacity"
     },
     "ui.col.tu": {
-      "zh_tw": "運力",
-      "zh_cn": "运力",
-      "en": "TU"
+      "zh_tw": "運輸量",
+      "zh_cn": "运输量",
+      "en": "Transport"
     },
     "ui.msg.turn_started": {
       "zh_tw": "新回合開始：請閱讀晨間簡報",
@@ -928,8 +928,8 @@
       "en": "Static Loss Example"
     },
     "doc.tut03.body": {
-      "zh_tw": "副手標記該部長期駐守後方卻申報高戰損。花費 1 AP 查核後可揭露靜止虛報。",
-      "zh_cn": "副手标记该部长期驻守后方却申报高战损。花费 1 AP 查核后可揭露静止虚报。",
+      "zh_tw": "副手標記該部長期駐守後方卻申報高戰損。花費 1 次查核機會即可揭露靜止虛報。",
+      "zh_cn": "副手标记该部长期驻守后方却申报高战损。花费 1 次查核机会即可揭露静止虚报。",
       "en": "Deputy flags high loss claims from a static rear unit. Spend 1 AP to uncover inflated billing."
     },
     "doc.tut04.title": {
@@ -938,8 +938,8 @@
       "en": "Overdesigned Tank BOM"
     },
     "doc.tut04.body": {
-      "zh_tw": "試製車體耗用過高精密工時。查核後可勾選強制降規，產能消耗壓回 25 PU。",
-      "zh_cn": "试制车体耗用过高精密工时。查核后可勾选强制降规，产能消耗压回 25 PU。",
+      "zh_tw": "試製車體耗用過高精密工時。查核後可勾選強制降規，工廠產能消耗壓回 25。",
+      "zh_cn": "试制车体耗用过高精密工时。查核后可勾选强制降规，工厂产能消耗压回 25。",
       "en": "Prototype hull burns excess machining hours. Inspect to enable Mandatory De-specification (25 PU)."
     },
     "doc.cnd01.title": {
@@ -1018,8 +1018,8 @@
       "en": "Complicity C: Plant Transfer"
     },
     "doc.cnd08.body": {
-      "zh_tw": "指令拆遷占領區小型機加工廠設備，可短期增加 12 PU 產能。",
-      "zh_cn": "指令拆迁占领区小型机加工厂设备，可短期增加 12 PU 产能。",
+      "zh_tw": "指令拆遷占領區小型機加工廠設備，可短期增加 12 工廠產能。",
+      "zh_cn": "指令拆迁占领区小型机加工厂设备，可短期增加 12 工厂产能。",
       "en": "Dismantle occupied-zone machine shops to add +12 PU short-term capacity to domestic plants."
     },
     "doc.cnd09.title": {
@@ -1613,8 +1613,8 @@
       "en": "Tutorial procurement processed."
     },
     "rpt.tut04.dng": {
-      "zh_tw": "強制降規生效：產能耗用壓回 25 PU。",
-      "zh_cn": "强制降规生效：产能耗用压回 25 PU。",
+      "zh_tw": "強制降規生效：工廠產能耗用壓回 25。",
+      "zh_cn": "强制降规生效：工厂产能耗用压回 25。",
       "en": "De-specification active: draw cut to 25 PU."
     },
     "rpt.cnd01.bur": {
@@ -1918,8 +1918,8 @@
       "en": "Dossier sealed: Years of overload reduced the hub to a single bombed platform."
     },
     "anc.rail_station_master.end_lost": {
-      "zh_tw": "檔案終止，下落不明。最後一張站務清單記載：待運積壓 90 TU。",
-      "zh_cn": "档案终止，下落不明。最后一张站务清单记载：待运积压 90 TU。",
+      "zh_tw": "檔案終止，下落不明。最後一張站務清單記載：待運積壓 90 運輸量。",
+      "zh_cn": "档案终止，下落不明。最后一张站务清单记载：待运积压 90 运输量。",
       "en": "File terminated, whereabouts unknown. Final sheet reads: backlog 90 TU pending."
     },
     "anc.rail_station_master.end_survived": {

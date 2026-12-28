@@ -112,41 +112,29 @@ def build_dossier_inspection_data(
     waive_audit_requested: bool = False,
     inflation_tier: str = "low",
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-    """Generate S3.5 physical dossier pages[] and legal discrepancy_pairs[].
+    """Generate S3.6 plain-language dossier pages[] and same-label discrepancy_pairs[].
 
     Pure deterministic schema enrichment (zero core numerical changes).
-    Main sheet exposes 8 InspectableField slots with NO system anomaly hints.
+    Enforces 100% identical labels & same-unit integer values between main sheet
+    and attachment fields for all 4 forgery classes:
+      - static_inflated (超額浮報): 燃油需求 (千噸)
+      - black_market    (單價灌水): 核報單價 (百萬馬克)
+      - duplicate_claim (重複請領): 撥付批號 (#YY-MM-BXX)
+      - overdesign      (幽靈編制): 受領番號 (名冊狀態 / 駐防戰區)
     """
-    pu_val = int(request.get("pu", 0))
     budget_val = int(request.get("budget", 0))
     fuel_val = int(request.get("fuel", 0))
-    ammo_val = int(request.get("ammo", 0))
-    tu_val = int(request.get("tu", 0))
+    pu_val = int(request.get("pu", 0))
 
     main_fields: list[dict[str, Any]] = [
-        {"field_id": "main.doc_no", "label": "單號", "value_ref": "doc_id", "inspectable": True},
-        {"field_id": "main.date", "label": "日期", "value_ref": "ym", "inspectable": True},
-        {"field_id": "main.unit", "label": "申領單位", "value_ref": "faction_id", "inspectable": True},
-        {"field_id": "main.station", "label": "駐地 / 廠區", "value_ref": "theater", "inspectable": True},
-        {
-            "field_id": "main.demand",
-            "label": "申請需求明細",
-            "value_ref": "request",
-            "inspectable": True,
-        },
-        {
-            "field_id": "main.unit_price",
-            "label": "折合單價",
-            "value_ref": "unit_price",
-            "inspectable": True,
-        },
+        {"field_id": "main.doc_no", "label": "撥付批號", "value_ref": "doc_id", "inspectable": True},
+        {"field_id": "main.date", "label": "申請日期", "value_ref": "ym", "inspectable": True},
+        {"field_id": "main.unit", "label": "受領番號", "value_ref": "faction_id", "inspectable": True},
+        {"field_id": "main.station", "label": "駐防戰區", "value_ref": "theater", "inspectable": True},
+        {"field_id": "main.demand", "label": "燃油需求", "value_ref": "request", "inspectable": True},
+        {"field_id": "main.unit_price", "label": "核報單價", "value_ref": "unit_price", "inspectable": True},
         {"field_id": "main.signature", "label": "簽章欄", "value_ref": "signature", "inspectable": True},
-        {
-            "field_id": "main.waive_stamp",
-            "label": "免審戳記",
-            "value_ref": "waive_audit_requested",
-            "inspectable": True,
-        },
+        {"field_id": "main.waive_stamp", "label": "免審註記", "value_ref": "waive_audit_requested", "inspectable": True},
     ]
 
     pages: list[dict[str, Any]] = [
@@ -169,193 +157,203 @@ def build_dossier_inspection_data(
         "berlin": "柏林樞紐",
     }
     faction_names = {
-        "okh": "OKH 陸軍司令部",
+        "okh": "陸軍司令部",
         "luftwaffe_four_year": "空軍與四年計劃署",
         "armaments": "軍備生產部",
     }
     infl_names = {
-        "low": "平穩期（低通膨）",
-        "mid": "壓力期（中通膨）",
-        "high": "危機期（高通膨）",
+        "low": "平穩期",
+        "mid": "吃緊期",
+        "high": "緊張期",
     }
     theater_zh = theater_names.get(theater, "未知防區")
     faction_zh = faction_names.get(faction_id, "未知單位")
-    infl_zh = infl_names.get(inflation_tier, "一般檔位")
+    infl_zh = infl_names.get(inflation_tier, "一般時期")
 
-    # Attach 0-2 evidence pages matched to doc_type & flaw_type
-    if doc_type == "frontline_supply":
-        wire_status = (
-            f"{theater_zh} 靜止整補（無進攻電文）"
-            if flaw_type == "static_inflated"
-            else f"{theater_zh} 前線接敵／運輸暢通"
-        )
+    fuel_cap = max(5, fuel_val - 20) if flaw_type == "static_inflated" else max(fuel_val, 30)
+    price_cap = max(5, budget_val - 8) if flaw_type == "black_market" else max(budget_val, 20)
+    pu_cap = max(5, pu_val - 15) if flaw_type == "overdesign" else max(pu_val, 30)
+
+    # Always attach clear, plain-language evidence sheets matched to the flaw class
+    if flaw_type == "static_inflated":
         pages.append({
             "page_id": "logistics_wire",
-            "title": "物流電報",
+            "title": "配額電報",
             "kind": "attachment",
             "fields": [
                 {
+                    "field_id": "wire.fuel_demand",
+                    "label": "燃油需求",
+                    "display_val": f"上限 {fuel_cap} 千噸",
+                    "inspectable": True,
+                },
+                {
                     "field_id": "wire.station",
-                    "label": "電報駐地",
-                    "display_val": theater_zh,
-                    "inspectable": True,
-                },
-                {
-                    "field_id": "wire.static_marker",
-                    "label": "防區態勢",
-                    "display_val": wire_status,
-                    "inspectable": True,
-                },
-                {
-                    "field_id": "wire.tu_note",
-                    "label": "運力回報",
-                    "display_val": f"登記需求 運力 {tu_val} / 彈藥 {ammo_val}",
+                    "label": "駐防戰區",
+                    "display_val": f"{theater_zh}（靜止整補）",
                     "inspectable": True,
                 },
             ],
         })
-        receipt_txt = (
-            f"上期同單位已領 燃油 {fuel_val} / 彈藥 {ammo_val}（未銷帳）"
-            if flaw_type == "duplicate_claim"
-            else f"上期已核銷完畢（基準 燃油 {max(0, fuel_val - 15)}）"
-        )
         pages.append({
             "page_id": "prev_receipt",
-            "title": "上期回執",
+            "title": "已結案底帳",
             "kind": "attachment",
             "fields": [
                 {
+                    "field_id": "receipt.last_entry",
+                    "label": "撥付批號",
+                    "display_val": "上期已核銷無重複",
+                    "inspectable": True,
+                },
+            ],
+        })
+        discrepancy_pairs = [
+            {"a": "main.demand", "b": "wire.fuel_demand", "category": "static_inflated"},
+        ]
+    elif flaw_type == "black_market":
+        pages.append({
+            "page_id": "inflation_table",
+            "title": "軍需價目表",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "infl.unit_price_cap",
+                    "label": "核報單價",
+                    "display_val": f"官價 {price_cap} 百萬馬克",
+                    "inspectable": True,
+                },
+                {
+                    "field_id": "infl.tier",
+                    "label": "價格時期",
+                    "display_val": infl_zh,
+                    "inspectable": True,
+                },
+            ],
+        })
+        pages.append({
+            "page_id": "prev_receipt",
+            "title": "已結案底帳",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "receipt.last_entry",
+                    "label": "撥付批號",
+                    "display_val": "無重複請領紀錄",
+                    "inspectable": True,
+                },
+            ],
+        })
+        discrepancy_pairs = [
+            {"a": "main.unit_price", "b": "infl.unit_price_cap", "category": "black_market"},
+        ]
+    elif flaw_type == "duplicate_claim":
+        pages.append({
+            "page_id": "prev_receipt",
+            "title": "已結案底帳",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "receipt.last_entry",
+                    "label": "撥付批號",
+                    "display_val": "與主表同批號（已領）",
+                    "inspectable": True,
+                },
+                {
                     "field_id": "receipt.unit",
-                    "label": "回執單位",
+                    "label": "受領番號",
                     "display_val": faction_zh,
                     "inspectable": True,
                 },
+            ],
+        })
+        pages.append({
+            "page_id": "logistics_wire",
+            "title": "配額電報",
+            "kind": "attachment",
+            "fields": [
                 {
-                    "field_id": "receipt.last_entry",
-                    "label": "上期請領紀錄",
-                    "display_val": receipt_txt,
+                    "field_id": "wire.fuel_demand",
+                    "label": "燃油需求",
+                    "display_val": f"上限 {max(fuel_val, 30)} 千噸",
                     "inspectable": True,
                 },
             ],
         })
-    elif doc_type == "industry_procurement":
-        pu_cap = max(5, pu_val - 15) if flaw_type == "overdesign" else max(pu_val, 30)
+        discrepancy_pairs = [
+            {"a": "main.doc_no", "b": "receipt.last_entry", "category": "duplicate_claim"},
+        ]
+    elif flaw_type == "overdesign":
         pages.append({
             "page_id": "bom_list",
-            "title": "物料清單",
+            "title": "編制名冊",
             "kind": "attachment",
             "fields": [
                 {
-                    "field_id": "bom.item",
-                    "label": "規範料號",
-                    "display_val": f"{theater_zh} 標準工項",
+                    "field_id": "bom.unit_code",
+                    "label": "受領番號",
+                    "display_val": f"{faction_zh}（已撤編）",
                     "inspectable": True,
                 },
                 {
                     "field_id": "bom.pu_cap",
-                    "label": "手冊產能上限",
-                    "display_val": f"產能上限 {pu_cap}" + ("（超額設計疑慮）" if flaw_type == "overdesign" else "（符合標準）"),
+                    "label": "工廠產能",
+                    "display_val": f"上限 {pu_cap}",
                     "inspectable": True,
                 },
             ],
         })
-        cap_price = max(10, budget_val - 8) if flaw_type == "black_market" else max(budget_val, 20)
         pages.append({
             "page_id": "inflation_table",
-            "title": "通膨基準表",
+            "title": "軍需價目表",
             "kind": "attachment",
             "fields": [
                 {
-                    "field_id": "infl.tier",
-                    "label": "當前檔位",
-                    "display_val": infl_zh,
-                    "inspectable": True,
-                },
-                {
                     "field_id": "infl.unit_price_cap",
-                    "label": "參考單價上限",
-                    "display_val": f"每批 {cap_price} 百萬馬克（禁免審高價）",
+                    "label": "核報單價",
+                    "display_val": f"官價 {max(budget_val, 20)} 百萬馬克",
                     "inspectable": True,
                 },
             ],
         })
+        discrepancy_pairs = [
+            {"a": "main.unit", "b": "bom.unit_code", "category": "overdesign"},
+        ]
     else:
-        receipt_txt = (
-            f"上期同項已撥付（疑重複申報）"
-            if flaw_type == "duplicate_claim"
-            else "上期紀錄正常無重複"
-        )
+        # Clean dossier: still provide side-by-side attachments with identical labels
+        pages.append({
+            "page_id": "logistics_wire",
+            "title": "配額電報",
+            "kind": "attachment",
+            "fields": [
+                {
+                    "field_id": "wire.fuel_demand",
+                    "label": "燃油需求",
+                    "display_val": f"上限 {max(fuel_val, 30)} 千噸",
+                    "inspectable": True,
+                },
+                {
+                    "field_id": "wire.station",
+                    "label": "駐防戰區",
+                    "display_val": theater_zh,
+                    "inspectable": True,
+                },
+            ],
+        })
         pages.append({
             "page_id": "prev_receipt",
-            "title": "上期回執",
+            "title": "已結案底帳",
             "kind": "attachment",
             "fields": [
                 {
                     "field_id": "receipt.last_entry",
-                    "label": "上期紀錄",
-                    "display_val": receipt_txt,
+                    "label": "撥付批號",
+                    "display_val": "底帳無重複紀錄",
                     "inspectable": True,
                 },
             ],
         })
-        cap_price = max(10, budget_val - 8) if flaw_type == "black_market" else max(budget_val, 20)
-        if flaw_type == "overdesign":
-            pu_cap = max(5, pu_val - 12)
-            pages.append({
-                "page_id": "bom_list",
-                "title": "BOM 清單",
-                "kind": "attachment",
-                "fields": [
-                    {
-                        "field_id": "bom.pu_cap",
-                        "label": "手冊產能上限",
-                        "display_val": f"產能上限 {pu_cap}",
-                        "inspectable": True,
-                    },
-                ],
-            })
-        elif flaw_type == "static_inflated":
-            pages.append({
-                "page_id": "logistics_wire",
-                "title": "物流電報",
-                "kind": "attachment",
-                "fields": [
-                    {
-                        "field_id": "wire.static_marker",
-                        "label": "防區態勢",
-                        "display_val": f"{theater_zh} 靜止標記",
-                        "inspectable": True,
-                    },
-                ],
-            })
-        else:
-            pages.append({
-                "page_id": "inflation_table",
-                "title": "通膨基準表",
-                "kind": "attachment",
-                "fields": [
-                    {
-                        "field_id": "infl.unit_price_cap",
-                        "label": "參考單價上限",
-                        "display_val": f"每批 {cap_price} 百萬馬克" + ("（免審核對）" if waive_audit_requested else ""),
-                        "inspectable": True,
-                    },
-                ],
-            })
-
-    # Legal discrepancy_pairs[] for the 4 flaw classes
-    discrepancy_pairs: list[dict[str, str]] = []
-    if flaw_type == "static_inflated":
-        discrepancy_pairs.append({"a": "main.station", "b": "wire.static_marker", "category": "static_inflated"})
-        discrepancy_pairs.append({"a": "main.station", "b": f"map.{theater}", "category": "static_inflated"})
-    elif flaw_type == "duplicate_claim":
-        discrepancy_pairs.append({"a": "main.unit", "b": "receipt.last_entry", "category": "duplicate_claim"})
-        discrepancy_pairs.append({"a": "main.demand", "b": "receipt.last_entry", "category": "duplicate_claim"})
-    elif flaw_type == "overdesign":
-        discrepancy_pairs.append({"a": "main.demand", "b": "bom.pu_cap", "category": "overdesign"})
-    elif flaw_type == "black_market":
-        discrepancy_pairs.append({"a": "main.waive_stamp", "b": "infl.unit_price_cap", "category": "black_market"})
-        discrepancy_pairs.append({"a": "main.unit_price", "b": "infl.unit_price_cap", "category": "black_market"})
+        discrepancy_pairs = []
 
     return pages, discrepancy_pairs
 

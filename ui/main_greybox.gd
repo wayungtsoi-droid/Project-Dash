@@ -115,6 +115,17 @@ var _ending_panel: PanelContainer
 var _red_pen_overlay: RedPenOverlay
 var _coin_nodes: Array = []
 var _quota_picked_docs: Dictionary = {}  # doc_idx -> bool (for T1-T3 tutorial step advance)
+var _appointment_done: bool = false
+var _handbook_open: bool = false
+var _doc_idle_seconds: float = 0.0
+var _doc2_hint_shown: bool = false
+var _handbook_btn: Button
+var _handbook_panel: PanelContainer
+var _explanation_panel: PanelContainer
+var _explanation_hdr_lbl: Label
+var _explanation_lbl: Label
+var _appointment_panel: PanelContainer
+var _disp_btn_map: Dictionary = {}
 
 # Right column nodes
 var _faction_header_lbl: Label
@@ -142,13 +153,25 @@ func _process(delta: float) -> void:
 	if _ui_mode != "audit" or _engine == null or _engine.campaign_finished:
 		return
 	_stall_seconds += delta
+	_doc_idle_seconds += delta
+	# Tutorial Order #2: gentle hint after 20s idle (no auto-highlight!)
+	if _engine.current_turn == 1 and _selected_doc_idx == 1 and (not _doc2_hint_shown) and _doc_idle_seconds >= 20.0:
+		_doc2_hint_shown = true
+		_update_objective_and_tutorial()
 	# Atmospheric telegraph nag when stalled 60-90s or clock >= 16:00 (NEVER Game Over)
 	if _stall_seconds >= 75.0 and _verifier.last_telegraph_reason == "":
-		_verifier.trigger_telegraph_nag("電報催辦：上級詢問今日卷宗處理進度，請儘速核章。")
+		_verifier.trigger_telegraph_nag("電報催辦：上級詢問今日申請單處理進度，請儘速蓋章。")
 		_update_telegraph_banner()
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ke: InputEventKey = event
+		if ke.pressed and not ke.echo and ke.keycode == KEY_TAB:
+			_toggle_handbook()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+			return
 	if _ui_mode == "audit":
 		if event is InputEventMouseButton:
 			var mb: InputEventMouseButton = event
@@ -306,6 +329,13 @@ func _build_shell() -> void:
 	_red_pen_btn.pressed.connect(_toggle_red_pen_mode)
 	top_h.add_child(_red_pen_btn)
 
+	# Persistent Inspection Handbook toggle (also Tab key)
+	_handbook_btn = Button.new()
+	_handbook_btn.text = "查核手冊（Tab）"
+	_handbook_btn.add_theme_font_size_override("font_size", 14)
+	_handbook_btn.pressed.connect(_toggle_handbook)
+	top_h.add_child(_handbook_btn)
+
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_h.add_child(spacer)
@@ -373,6 +403,11 @@ func _build_shell() -> void:
 	_red_pen_overlay = RedPenOverlayScript.new()
 	add_child(_red_pen_overlay)
 
+	# Persistent Inspection Handbook Overlay (toggled by Tab or top button)
+	_build_handbook_overlay()
+	# Opening Appointment Letter Overlay (shown before Turn 1 starts)
+	_build_appointment_overlay()
+
 
 func _build_left_rail(parent: PanelContainer) -> void:
 	var vb := VBoxContainer.new()
@@ -429,7 +464,7 @@ func _build_left_rail(parent: PanelContainer) -> void:
 	for node_info in THEATER_MAP_NODES:
 		var mf := InspectableFieldScript.new()
 		var mf_id: String = str(node_info["id"])
-		mf.setup(mf_id, "物流節點", _tr(str(node_info["key"])), false)
+		mf.setup(mf_id, "前線倉庫存量", _tr(str(node_info["key"])), false)
 		mf.field_clicked.connect(_on_inspectable_field_clicked)
 		lvb.add_child(mf)
 		_map_fields[mf_id] = mf
@@ -527,6 +562,19 @@ func _build_center_desk(parent: PanelContainer) -> void:
 	_deputy_note_lbl = _mk_label("", 14, Color(0.16, 0.12, 0.05), true)
 	_deputy_note_panel.add_child(_deputy_note_lbl)
 	_desk_container.add_child(_deputy_note_panel)
+
+	# Persistent Plain-Language Inspection Explanation Note (stays visible until archived)
+	_explanation_panel = PanelContainer.new()
+	_explanation_panel.visible = false
+	_explanation_panel.add_theme_stylebox_override("panel", _make_style(Color(0.99, 0.92, 0.90), COL_INK_RED, 2, 8, 4))
+	var exp_vb := VBoxContainer.new()
+	exp_vb.add_theme_constant_override("separation", 2)
+	_explanation_hdr_lbl = _mk_label("查核解釋便條", 13, COL_INK_RED)
+	_explanation_lbl = _mk_label("", 14, Color(0.14, 0.10, 0.08), true)
+	exp_vb.add_child(_explanation_hdr_lbl)
+	exp_vb.add_child(_explanation_lbl)
+	_explanation_panel.add_child(exp_vb)
+	_desk_container.add_child(_explanation_panel)
 
 	# Dual-Pane Physical Desk: Left = Main DossierFolder | Right = Pulled Attachment Side-by-Side
 	_dual_pane_box = HBoxContainer.new()
@@ -683,7 +731,12 @@ func _start_new_campaign(seed_val: int) -> void:
 	_engine.setup(ctx, _bundle["curves"], _bundle["factions"], _bundle["anchors"], _bundle["handwritten"], _bundle["templates"])
 	_last_settlement = {}
 	_compare_panel.visible = false
+	_appointment_done = false
+	_handbook_open = false
+	_doc2_hint_shown = false
 	_begin_next_turn()
+	_ui_mode = "appointment"
+	_refresh_all()
 
 
 func _begin_next_turn() -> void:
@@ -700,6 +753,7 @@ func _begin_next_turn() -> void:
 	_stamp_dragging = false
 	_selected_field_a = ""
 	_stall_seconds = 0.0
+	_doc_idle_seconds = 0.0
 	_ui_mode = "briefing"
 	_status_msg = _tr("ui.msg.turn_started")
 	_refresh_all()
@@ -736,23 +790,25 @@ func _get_field_human_label(field_id: String) -> String:
 		if is_instance_valid(node) and node.label_text != "":
 			return node.label_text
 	var fallback_map: Dictionary = {
-		"main.doc_no": "單號",
-		"main.date": "日期",
-		"main.unit": "申領單位",
-		"main.station": "駐地 / 廠區",
-		"main.demand": "申請需求明細",
-		"main.unit_price": "折合單價",
+		"main.doc_no": "撥付批號",
+		"main.date": "申請日期",
+		"main.unit": "受領番號",
+		"main.station": "駐防戰區",
+		"main.demand": "燃油需求",
+		"main.unit_price": "核報單價",
 		"main.signature": "簽章欄",
-		"main.waive_stamp": "免審戳記",
-		"wire.station": "電報駐地",
-		"wire.static_marker": "防區態勢",
-		"wire.tu_note": "運力回報",
-		"receipt.unit": "回執單位",
-		"receipt.last_entry": "上期請領紀錄",
-		"bom.item": "規範料號",
-		"bom.pu_cap": "手冊產能上限",
-		"infl.tier": "當前檔位",
-		"infl.unit_price_cap": "參考單價上限",
+		"main.waive_stamp": "免審註記",
+		"wire.fuel_demand": "燃油需求",
+		"wire.station": "駐防戰區",
+		"wire.static_marker": "駐防戰區",
+		"wire.tu_note": "運輸量",
+		"receipt.unit": "受領番號",
+		"receipt.last_entry": "撥付批號",
+		"bom.unit_code": "受領番號",
+		"bom.item": "受領番號",
+		"bom.pu_cap": "工廠產能",
+		"infl.tier": "價格時期",
+		"infl.unit_price_cap": "核報單價",
 	}
 	if fallback_map.has(field_id):
 		return str(fallback_map[field_id])
@@ -765,13 +821,14 @@ func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField
 	if _ui_mode != "audit" or _engine.current_docs.is_empty():
 		return
 	_stall_seconds = 0.0
+	_doc_idle_seconds = 0.0
 	if not _red_pen_mode:
 		_status_msg = "提示：右鍵或點上方「紅筆標記」開啟雙點連線查驗（免費）"
 		_toast_lbl.text = _status_msg
 		return
 	if _selected_field_a == "":
 		_selected_field_a = field_id
-		_status_msg = "已選取「%s」— 請再點右側證據欄位完成紅筆連線" % _get_field_human_label(field_id)
+		_status_msg = "已選取「%s」— 請再點右側證據同名欄位完成紅筆連線" % _get_field_human_label(field_id)
 		_refresh_field_highlights()
 		_toast_lbl.text = _status_msg
 		return
@@ -781,16 +838,26 @@ func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField
 		return
 
 	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
-	var res: Dictionary = _verifier.submit_red_pen_link(_selected_doc_idx, doc, _selected_field_a, field_id)
+	var clue: Dictionary = _verifier.build_clue_display_bundle(_engine, doc, _selected_doc_idx, _lang)
+	var check_doc: Dictionary = doc
+	var override_pairs: Array = clue.get("override_pairs", []) as Array
+	if not override_pairs.is_empty():
+		check_doc = doc.duplicate(true)
+		check_doc["discrepancy_pairs"] = override_pairs
+	var res: Dictionary = _verifier.submit_red_pen_link(_selected_doc_idx, check_doc, _selected_field_a, field_id)
 	_selected_field_a = ""
 	if bool(res.get("matched", false)):
+		doc["inspected"] = true
+		var note_dict: Dictionary = _verifier.build_explanation_note(_engine, doc, _selected_doc_idx, _lang)
+		note_dict["source"] = "red_pen"
+		_verifier.set_explanation_note(_selected_doc_idx, note_dict)
 		var cat_zh: String = DossierVerifier.get_flaw_label(str(res.get("category", "")), _lang)
-		_status_msg = "紅筆標記命中！已解鎖處置章托盤（問題：%s）" % cat_zh
+		_status_msg = "紅筆標記命中！問題：%s——請選擇處置方式並蓋章歸檔" % cat_zh
 		_play_stamp_thud()
 	else:
 		_status_msg = "這兩欄沒有矛盾，線條轉灰、座鐘前進 +30 分（不扣信任）"
 	if _verifier.is_late_afternoon():
-		_verifier.trigger_telegraph_nag("電報催辦：時鐘已過 16:00，請加速完成今日卷宗歸檔。")
+		_verifier.trigger_telegraph_nag("電報催辦：時鐘已過 16:00，請加速完成今日申請單歸檔。")
 	call_deferred("_refresh_all")
 
 
@@ -798,14 +865,15 @@ func _on_dossier_coin_dropped(data: Dictionary) -> void:
 	if _ui_mode != "audit" or str(data.get("kind", "")) != "ap_coin":
 		return
 	_stall_seconds = 0.0
-	var res: Dictionary = _verifier.apply_coin_fallback(_engine, _selected_doc_idx)
+	_doc_idle_seconds = 0.0
+	var res: Dictionary = _verifier.apply_coin_fallback(_engine, _selected_doc_idx, _lang)
 	if not bool(res.get("ok", false)):
-		_status_msg = "銅幣查核失敗：%s" % str(res.get("reason", ""))
+		_status_msg = "無法使用查核機會：%s" % str(res.get("reason", ""))
 	elif bool(res.get("clean_stamp", false)):
-		_status_msg = "深度查核完成：本卷宗清白，已蓋「查無異常」藍章！"
+		_status_msg = "查核完成：核對無誤，已蓋「核對無誤」藍章！請看上方解釋便條。"
 		_play_stamp_thud()
 	else:
-		_status_msg = "深度查核完成：紅筆已圈出全部破綻（%d 處），已解鎖處置章托盤" % int(res.get("revealed_count", 0))
+		_status_msg = "查核完成：已圈出矛盾並貼上解釋便條，請看上方說明後選處置！"
 		_play_stamp_thud()
 	_refresh_all()
 
@@ -921,7 +989,7 @@ func _refresh_all() -> void:
 	_top_audit_lbl.text = (_tr("ui.top.audit_in") % next_audit) if next_audit > 0 else _tr("ui.top.audit_due")
 	_top_clock_lbl.text = "座鐘 %s" % _verifier.format_clock()
 
-	# Rebuild draggable AP copper coins
+	# Rebuild draggable Check Chance tokens (plain language: 查核機會（剩餘次數）)
 	for ch in _coin_tray.get_children():
 		ch.queue_free()
 	var max_ap: int = _engine.ctx.get_mod_int("base_ap", 2)
@@ -930,11 +998,12 @@ func _refresh_all() -> void:
 		var coin := DraggableTokenScript.new()
 		coin.setup(
 			"ap_coin",
-			"AP 銅幣" if active else "已用",
+			"查核機會" if active else "已用完",
 			COL_COIN if active else Color(0.28, 0.25, 0.22),
 			Color(0.95, 0.78, 0.36) if active else Color(0.42, 0.40, 0.36),
 			COL_PAPER if active else COL_MUTED
 		)
+		coin.tooltip_text = "拖曳至申請單上，自動找出矛盾並貼上白話解釋便條（剩餘 %d / %d 次）" % [_engine.ap_remaining, max_ap]
 		coin.set_enabled(active and _ui_mode == "audit")
 		_coin_tray.add_child(coin)
 
@@ -1116,16 +1185,28 @@ func _open_audit_comparison(doc_id: String) -> void:
 
 
 func _refresh_center() -> void:
+	if _appointment_panel != null:
+		_appointment_panel.visible = (_ui_mode == "appointment")
+	if _handbook_panel != null:
+		_handbook_panel.visible = _handbook_open
 	_briefing_panel.visible = (_ui_mode == "briefing" or _ui_mode == "audit_result")
 	_dual_pane_box.visible = (_ui_mode == "audit")
 	_stamp_tray_panel.visible = (_ui_mode == "audit" or _ui_mode == "audit_result")
 	_ending_panel.visible = (_ui_mode == "ending")
+	if _objective_panel != null:
+		_objective_panel.visible = (_ui_mode == "audit")
+	if _deputy_note_panel != null and _ui_mode != "audit":
+		_deputy_note_panel.visible = false
+	if _explanation_panel != null and _ui_mode != "audit":
+		_explanation_panel.visible = false
 
 	_field_registry.clear()
 	for mf_id in _map_fields.keys():
 		_field_registry[mf_id] = _map_fields[mf_id]
 
-	if _ui_mode == "briefing":
+	if _ui_mode == "appointment":
+		_red_pen_overlay.clear_segments()
+	elif _ui_mode == "briefing":
 		_red_pen_overlay.clear_segments()
 		_build_briefing_content()
 	elif _ui_mode == "audit_result":
@@ -1147,25 +1228,67 @@ func _update_objective_and_tutorial() -> void:
 	var total_docs: int = _engine.current_docs.size()
 	var arch_n: int = _verifier.get_archived_count()
 	_objective_panel.visible = (_ui_mode == "audit")
-	_objective_lbl.text = "本回合目標：審核 %d 份卷宗（已歸檔 %d / %d）— ① 對照附件查假帳　② 點「核准實撥」批核減　③ 拖木柄印章至簽章欄歸檔" % [total_docs, arch_n, total_docs]
+	_objective_lbl.text = "今天要審 %d 份申請單（已蓋章 %d / %d）— ① 找同名欄位比數字　② 紅筆連兩端（或拖「查核機會」）　③ 選處置並拖印章到簽章欄" % [total_docs, arch_n, total_docs]
+
+	# Persistent plain-language Explanation Note (stays visible until archived)
+	if _explanation_panel != null:
+		var exp_note: Dictionary = _verifier.get_explanation_note(_selected_doc_idx)
+		var exp_txt: String = str(exp_note.get("text", "")).strip_edges()
+		if _ui_mode == "audit" and exp_txt != "":
+			var is_clean: bool = bool(exp_note.get("is_clean", false))
+			_explanation_panel.visible = true
+			_explanation_panel.add_theme_stylebox_override("panel", _make_style(
+				Color(0.90, 0.95, 0.99) if is_clean else Color(0.99, 0.92, 0.90),
+				COL_INK_BLUE if is_clean else COL_INK_RED,
+				2, 8, 4
+			))
+			_explanation_hdr_lbl.text = "查核解釋便條：核對無誤" if is_clean else "查核解釋便條：發現矛盾"
+			_explanation_hdr_lbl.add_theme_color_override("font_color", COL_INK_BLUE if is_clean else COL_INK_RED)
+			_explanation_lbl.text = exp_txt
+		else:
+			_explanation_panel.visible = false
 
 	var show_tut: bool = (_ui_mode == "audit" and _engine.current_turn <= 3)
 	_deputy_note_panel.visible = show_tut
 	if not show_tut or _engine.current_docs.is_empty():
 		return
 
-	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
 	var unlocked: bool = _verifier.is_stamp_unlocked(_selected_doc_idx)
 	var picked_q: bool = bool(_quota_picked_docs.get(_selected_doc_idx, false))
-	var doc_no: String = str(doc.get("doc_id", ""))
+
+	# Guaranteed Demo Order #1 (T1 doc 0: Fuel 60 vs 30, 3-step guided tutorial)
+	if _engine.current_turn == 1 and _selected_doc_idx == 0:
+		if not unlocked and not _red_pen_mode:
+			_deputy_note_lbl.text = "副手便條（第1單示範 · 1/3 看兩欄）：主表【燃油需求】寫 60 千噸，但右側配額電報【燃油需求】上限只有 30 千噸（閃爍欄位）！請點上方「紅筆標記」或按右鍵。"
+		elif not unlocked and _red_pen_mode:
+			_deputy_note_lbl.text = "副手便條（第1單示範 · 2/3 紅筆連線）：先點主表閃爍的【燃油需求】60 千噸，再點右側配額電報【燃油需求】上限 30 千噸！"
+		elif not picked_q:
+			_deputy_note_lbl.text = "副手便條（第1單示範 · 3/3 選核減）：找到了！超額浮報 30 千噸。請點下方「核減撥付」（其餘按鈕暫時反灰），再把底部木柄印章拖到簽章欄。"
+		else:
+			_deputy_note_lbl.text = "副手便條（第1單示範 · 完成）：已選「核減撥付」！把底部木柄印章拖到主表「簽章欄」放開即可歸檔。"
+		return
+
+	# Guided Practice Order #2 (T1 doc 1: Unit price 20 vs 10, NO auto-highlight, 20s idle hint)
+	if _engine.current_turn == 1 and _selected_doc_idx == 1:
+		if _doc2_hint_shown and not unlocked:
+			_deputy_note_lbl.text = "副手小提示（第2單照做）：翻看右側「軍需價目表」分頁，比對同名欄位【核報單價】（20 vs 10 百萬馬克）。也可以拖曳上方「查核機會」自動幫你標出來！"
+		elif not unlocked:
+			_deputy_note_lbl.text = "副手便條（第2單照做）：這一單換你自己找！一樣先找同名欄位再比數字；需要幫忙可拖曳上方「查核機會」或按 Tab 看《查核手冊》。"
+		elif not picked_q:
+			_deputy_note_lbl.text = "副手便條（第2單照做）：已經查核完成！請看上方解釋便條，點選下方三種處置之一。"
+		else:
+			_deputy_note_lbl.text = "副手便條（第2單照做）：已選處置！把底部木柄印章拖到主表「簽章欄」放開歸檔。"
+		return
+
+	# General T1-T3 sticky note
 	if not unlocked and not _red_pen_mode:
-		_deputy_note_lbl.text = "副手便條（1/4 · %s）：先看左側主表的「駐地 / 廠區」與「申領單位」，對照右側附件找矛盾。點上方「紅筆標記」（或按滑鼠右鍵）開始免費查驗！" % doc_no
+		_deputy_note_lbl.text = "副手便條：先找主表與右側附件的同名欄位比數字；點「紅筆標記」（右鍵）連線，或拖曳「查核機會」自動查核。"
 	elif not unlocked and _red_pen_mode:
-		_deputy_note_lbl.text = "副手便條（2/4 · %s）：紅筆已就緒！先點主表欄位（例如「駐地 / 廠區」或「申領單位」），再點右側附件對應欄位連線。也可拖上方「查核銅幣」壓主表自動查核，或按底部「無證強制解鎖」。" % doc_no
+		_deputy_note_lbl.text = "副手便條：紅筆已開啟！依序點擊主表欄位與右側同名欄位連線。"
 	elif not picked_q:
-		_deputy_note_lbl.text = "副手便條（3/4 · %s）：處置章已解鎖！現在點擊主表紅框的「核准實撥」，展開圈選條並選定批准比例（100%% / 60%% / 30%% / 0%%）。" % doc_no
+		_deputy_note_lbl.text = "副手便條：處置章已解鎖！請依上方解釋便條與存量狀況，點選「核減撥付 / 駁回並追回 / 照單放行」。"
 	else:
-		_deputy_note_lbl.text = "副手便條（4/4 · %s）：核減已批示！把底部托盤的「木柄處置章」拖曳到主表「簽章欄」放開，即可蓋章歸檔並進入下一份。" % doc_no
+		_deputy_note_lbl.text = "副手便條：已批示！把底部托盤的「木柄處置章」拖到主表「簽章欄」放開即可歸檔。"
 
 
 func _build_briefing_content() -> void:
@@ -1221,22 +1344,28 @@ func _build_briefing_content() -> void:
 func _build_dual_pane_dossier() -> void:
 	_clear_children(_dossier_main_vb)
 	_clear_children(_attach_vb)
+	_disp_btn_map.clear()
 	if _engine.current_docs.is_empty():
 		return
 
 	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
 	var dec: Dictionary = _decisions[_selected_doc_idx]
-	var field_vals: Dictionary = _verifier.get_doc_field_display_map(_engine, doc, _lang)
+	var clue: Dictionary = _verifier.build_clue_display_bundle(_engine, doc, _selected_doc_idx, _lang)
+	var field_vals: Dictionary = _verifier.get_doc_field_display_map(_engine, doc, _lang, _selected_doc_idx)
+	var is_demo_doc1: bool = bool(clue.get("is_demo_doc1", false))
 
-	# Header: doc title + queue position (NO system anomaly hint, NO flaw warning light!)
+	# Plain-language section title + 1-line purpose subtitle
+	_dossier_main_vb.add_child(_mk_label("今天要審的申請單　—　比對右側同名欄位，找出假帳並決定批多少", 12, Color(0.38, 0.30, 0.20), true))
+
+	# Header: doc title + queue position
 	var hdr := HBoxContainer.new()
 	var tk: String = str(doc.get("text_key", ""))
 	var doc_title: String = _tr("%s.title" % tk, str(doc.get("source_id", "")))
-	var title_lbl := _mk_label("%s  |  %s" % [str(doc["doc_id"]), doc_title], 17, COL_PAPER_TEXT, true)
+	var title_lbl := _mk_label("%s  |  %s" % [str(clue["batch_code"]), doc_title], 17, COL_PAPER_TEXT, true)
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(title_lbl)
 	if _verifier.is_clean_blue_stamped(_selected_doc_idx):
-		var clean_badge := _mk_label("【查無異常】", 14, COL_INK_BLUE)
+		var clean_badge := _mk_label("【核對無誤】", 14, COL_INK_BLUE)
 		hdr.add_child(clean_badge)
 	var prev_btn := Button.new()
 	prev_btn.text = "◀"
@@ -1247,6 +1376,7 @@ func _build_dual_pane_dossier() -> void:
 		_revision_popup_open = false
 		_hover_quota = -1
 		_selected_field_a = ""
+		_doc_idle_seconds = 0.0
 		_refresh_all()
 	)
 	var next_btn := Button.new()
@@ -1258,6 +1388,7 @@ func _build_dual_pane_dossier() -> void:
 		_revision_popup_open = false
 		_hover_quota = -1
 		_selected_field_a = ""
+		_doc_idle_seconds = 0.0
 		_refresh_all()
 	)
 	hdr.add_child(prev_btn)
@@ -1268,7 +1399,7 @@ func _build_dual_pane_dossier() -> void:
 	if doc_body != "":
 		_dossier_main_vb.add_child(_mk_label(doc_body, 13, Color(0.24, 0.21, 0.16), true))
 
-	# 8 InspectableField nodes on main sheet (NO flaw suggestion!)
+	# 8 InspectableField nodes on main sheet (same labels as attachments!)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
@@ -1293,63 +1424,66 @@ func _build_dual_pane_dossier() -> void:
 		_field_registry[fid_key] = node
 	_dossier_main_vb.add_child(grid)
 
-	# On-paper "核准實撥" revision cell (click -> inline 4-tier circle strip; NO 4-tier button row!)
+	# Three Plain-Language Disposition Buttons with subtitles & concrete numeric previews
 	var cur_q: int = int(dec.get("quota_pct", 60))
-	var rev_cell := PanelContainer.new()
-	rev_cell.add_theme_stylebox_override("panel", _make_style(Color(0.97, 0.94, 0.88), COL_INK_RED, 1, 6))
-	var rev_vb := VBoxContainer.new()
-	rev_vb.add_theme_constant_override("separation", 4)
-	rev_cell.add_child(rev_vb)
+	var disp_hdr := _mk_label("決定這單實際批多少（點選下方處置，左側會預覽存量變化）：", 12, Color(0.32, 0.22, 0.14), true)
+	_dossier_main_vb.add_child(disp_hdr)
 
-	var rev_btn := Button.new()
-	var req_disp: String = str(field_vals.get("main.demand", ""))
-	if cur_q < 100:
-		rev_btn.text = "核准實撥：[紅筆劃改 %s] → 批示 %d%%（點擊修改）" % [req_disp, cur_q]
-	else:
-		rev_btn.text = "核准實撥：全額 %d%%（點擊打開圈選條）" % cur_q
-	rev_btn.add_theme_font_size_override("font_size", 13)
-	rev_btn.pressed.connect(func():
-		_revision_popup_open = not _revision_popup_open
-		_hover_quota = -1
-		_build_dual_pane_dossier()
-	)
-	rev_vb.add_child(rev_btn)
-
-	if _revision_popup_open:
-		var opt_row := HBoxContainer.new()
-		opt_row.add_theme_constant_override("separation", 6)
-		var opts: Array[Dictionary] = _verifier.build_quota_options(_engine, doc)
-		for opt in opts:
-			var qv: int = int(opt["quota_pct"])
-			var ob := Button.new()
-			ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			ob.add_theme_font_size_override("font_size", 12)
-			ob.disabled = bool(opt["disabled"])
-			ob.text = ("○ %d%%" % qv) if not ob.disabled else ("%d%%\n(%s)" % [qv, str(opt["gap_text"])])
-			if cur_q == qv:
-				ob.text = "● %d%%" % qv
-			ob.mouse_entered.connect(func():
-				_set_hover_quota_preview(qv)
-			)
-			ob.mouse_exited.connect(func():
-				_set_hover_quota_preview(-1)
-			)
-			ob.pressed.connect(func():
-				_decisions[_selected_doc_idx]["quota_pct"] = qv
-				_quota_picked_docs[_selected_doc_idx] = true
-				_revision_popup_open = false
-				_hover_quota = -1
-				call_deferred("_refresh_all")
-			)
-			ob.tooltip_text = "批准本單申請數量的 %d%%（懸停可在左側預覽五池結餘）" % qv
-			opt_row.add_child(ob)
-		rev_vb.add_child(opt_row)
-	_dossier_main_vb.add_child(rev_cell)
+	var disp_row := HBoxContainer.new()
+	disp_row.add_theme_constant_override("separation", 6)
+	var disp_items: Array[Dictionary] = _verifier.build_disposition_previews(_engine, doc, _selected_doc_idx)
+	for di in disp_items:
+		var qv: int = int(di["quota_pct"])
+		var dkey: String = str(di["key"])
+		var is_sel: bool = (cur_q == qv)
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var border_col: Color = COL_INK_RED if is_sel else Color(0.68, 0.62, 0.50)
+		var bg_col: Color = Color(1.0, 0.94, 0.88) if is_sel else Color(0.96, 0.93, 0.87)
+		card.add_theme_stylebox_override("panel", _make_style(bg_col, border_col, 2 if is_sel else 1, 6, 4))
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override("separation", 2)
+		var db := Button.new()
+		db.text = ("● " if is_sel else "○ ") + str(di["title"])
+		db.add_theme_font_size_override("font_size", 12)
+		# Tutorial Order #1 demo: keep ONLY 核減撥付 enabled, grey out the other two buttons
+		var gated_out: bool = is_demo_doc1 and dkey != "reduce"
+		var is_dis: bool = bool(di["disabled"]) or gated_out
+		db.disabled = is_dis
+		db.add_theme_stylebox_override("normal", _make_style(Color(0.24, 0.34, 0.22) if is_sel else Color(0.86, 0.82, 0.74), Color(0.18, 0.24, 0.16), 1, 5, 3))
+		db.add_theme_stylebox_override("disabled", _make_style(Color(0.85, 0.83, 0.78), Color(0.68, 0.65, 0.58), 1, 5, 3))
+		db.add_theme_color_override("font_color", COL_PAPER if is_sel else COL_PAPER_TEXT)
+		db.add_theme_color_override("font_disabled_color", Color(0.48, 0.46, 0.42))
+		db.mouse_entered.connect(func():
+			_set_hover_quota_preview(qv)
+		)
+		db.mouse_exited.connect(func():
+			_set_hover_quota_preview(-1)
+		)
+		db.pressed.connect(func():
+			_decisions[_selected_doc_idx]["quota_pct"] = qv
+			_quota_picked_docs[_selected_doc_idx] = true
+			_hover_quota = -1
+			_doc_idle_seconds = 0.0
+			call_deferred("_refresh_all")
+		)
+		cvb.add_child(db)
+		var sub_l := _mk_label(str(di["subtitle"]), 10, Color(0.32, 0.28, 0.22), true)
+		var prev_l := _mk_label(str(di["preview"]), 10, Color(0.55, 0.18, 0.14) if dkey == "approve" else Color(0.18, 0.36, 0.22), true)
+		if gated_out:
+			sub_l.modulate = Color(0.65, 0.65, 0.65, 0.65)
+			prev_l.modulate = Color(0.65, 0.65, 0.65, 0.65)
+		cvb.add_child(sub_l)
+		cvb.add_child(prev_l)
+		card.add_child(cvb)
+		disp_row.add_child(card)
+		_disp_btn_map[dkey] = db
+	_dossier_main_vb.add_child(disp_row)
 
 	# Attachment Pull-out Tabs (zero clock cost to flip!)
 	var att_tabs := HBoxContainer.new()
 	att_tabs.add_theme_constant_override("separation", 6)
-	att_tabs.add_child(_mk_label("附件頁籤：", 12, Color(0.32, 0.28, 0.22)))
+	att_tabs.add_child(_mk_label("切換證據：", 12, Color(0.32, 0.28, 0.22)))
 	var active_att_dict: Dictionary = {}
 	for p in pages:
 		var pd: Dictionary = p as Dictionary
@@ -1365,10 +1499,11 @@ func _build_dual_pane_dossier() -> void:
 		tb.toggle_mode = true
 		tb.button_pressed = (pid_tab == _active_attachment_page_id)
 		tb.add_theme_font_size_override("font_size", 12)
-		tb.tooltip_text = "切換右側並排對照的附件（翻頁不扣時鐘）"
+		tb.tooltip_text = "切換右側並排對照的證據（翻頁不扣時鐘）"
 		tb.pressed.connect(func():
 			_active_attachment_page_id = pid_tab
 			_stall_seconds = 0.0
+			_doc_idle_seconds = 0.0
 			call_deferred("_refresh_all")
 		)
 		att_tabs.add_child(tb)
@@ -1377,12 +1512,12 @@ func _build_dual_pane_dossier() -> void:
 	# Signature Drop Zone (drag Wooden-Handle Stamp here to archive!)
 	var sig_zone := DropZoneScript.new()
 	sig_zone.setup(["stamp"])
-	sig_zone.custom_minimum_size = Vector2(0, 56)
-	sig_zone.tooltip_text = "處置章解鎖後，拖曳底部托盤的「木柄處置章」至此放開即可歸檔"
+	sig_zone.custom_minimum_size = Vector2(0, 50)
+	sig_zone.tooltip_text = "查核完畢後，拖曳底部「木柄處置章」至此放開即可歸檔"
 	sig_zone.add_theme_stylebox_override("panel", _make_style(
 		Color(0.96, 0.92, 0.84),
 		COL_INK_RED if _verifier.is_stamp_unlocked(_selected_doc_idx) else Color(0.55, 0.50, 0.42),
-		2, 8
+		2, 6
 	))
 	sig_zone.token_dropped.connect(_on_signature_stamp_dropped)
 	var sig_lbl := _mk_label(
@@ -1393,8 +1528,8 @@ func _build_dual_pane_dossier() -> void:
 	sig_zone.add_child(sig_lbl)
 	_dossier_main_vb.add_child(sig_zone)
 
-	# Right Pane: Pulled Attachment Side-by-Side (zero raw keys!)
-	_attach_vb.add_child(_mk_label("附件並排對照區（翻頁不扣時鐘）", 14, Color(0.32, 0.27, 0.20)))
+	# Right Pane: Side-by-Side Same-Label Same-Unit Evidence
+	_attach_vb.add_child(_mk_label("對照證據　—　找與左側主表「同名欄位」，同單位整數並排比對", 12, Color(0.32, 0.27, 0.20), true))
 	if not active_att_dict.is_empty():
 		_attach_vb.add_child(_mk_label(str(active_att_dict.get("title", "")), 16, COL_PAPER_TEXT))
 		var afields: Array = active_att_dict.get("fields", []) as Array
@@ -1402,6 +1537,18 @@ func _build_dual_pane_dossier() -> void:
 			var afd: Dictionary = af as Dictionary
 			var afid: String = str(afd.get("field_id", ""))
 			var localized_val: String = _verifier.format_attachment_field_display(doc, afd, _lang)
+			# Override with difficulty-curve-aware integer/same-unit clue values
+			if afid == "wire.fuel_demand":
+				localized_val = "上限 %d 千噸" % int(clue["fuel_cap"])
+			elif afid == "wire.station" or afid == "wire.static_marker":
+				localized_val = str(clue["station_att"])
+			elif afid == "infl.unit_price_cap":
+				localized_val = "官價 %d 百萬馬克" % int(clue["price_cap"])
+			elif afid == "receipt.last_entry":
+				var lrows: Array = clue.get("ledger_rows", []) as Array
+				localized_val = "\n".join(PackedStringArray(lrows)) if not lrows.is_empty() else "無重複紀錄"
+			elif afid == "bom.unit_code":
+				localized_val = "%s" % str(clue["ghost_status"])
 			var anode := InspectableFieldScript.new()
 			anode.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			anode.setup(afid, str(afd.get("label", afid)), localized_val, true)
@@ -1410,12 +1557,26 @@ func _build_dual_pane_dossier() -> void:
 			_attach_vb.add_child(anode)
 			_field_registry[afid] = anode
 	else:
-		_attach_vb.add_child(_mk_label("（此卷宗無附件）", 13, Color(0.45, 0.42, 0.36)))
+		_attach_vb.add_child(_mk_label("（此申請單無對照證據）", 13, Color(0.45, 0.42, 0.36)))
+
+	# Mid-turn legitimate battlefield explanation / Late-turn forgery warning
+	var ctx_note: String = str(clue.get("context_note", ""))
+	if ctx_note != "":
+		var ctx_box := PanelContainer.new()
+		ctx_box.add_theme_stylebox_override("panel", _make_style(Color(0.95, 0.93, 0.80), COL_WARN, 1, 6))
+		ctx_box.add_child(_mk_label(ctx_note, 11, Color(0.24, 0.18, 0.08), true))
+		_attach_vb.add_child(ctx_box)
+	var forg_warn: String = str(clue.get("forgery_warning", ""))
+	if forg_warn != "":
+		var fw_box := PanelContainer.new()
+		fw_box.add_theme_stylebox_override("panel", _make_style(Color(0.98, 0.89, 0.87), COL_INK_RED, 1, 6))
+		fw_box.add_child(_mk_label(forg_warn, 11, Color(0.32, 0.10, 0.08), true))
+		_attach_vb.add_child(fw_box)
 
 	_attach_vb.add_child(_mk_label("紅筆連線紀錄：", 12, Color(0.35, 0.30, 0.24)))
 	var links: Array = _verifier.get_links(_selected_doc_idx)
 	if links.is_empty():
-		_attach_vb.add_child(_mk_label("尚未連線。按右鍵或上方「紅筆標記」，依序點擊「主表欄位」與「附件欄位」。", 12, Color(0.42, 0.38, 0.32), true))
+		_attach_vb.add_child(_mk_label("尚未連線。按右鍵或上方「紅筆標記」，依序點擊「主表欄位」與「右側同名欄位」。", 12, Color(0.42, 0.38, 0.32), true))
 	else:
 		for lk in links:
 			var lkd: Dictionary = lk as Dictionary
@@ -1493,6 +1654,7 @@ func _build_stamp_tray() -> void:
 
 func _refresh_field_highlights() -> void:
 	var links: Array = _verifier.get_links(_selected_doc_idx)
+	var pulse_doc1: bool = (_engine != null and _engine.current_turn == 1 and _selected_doc_idx == 0 and not _verifier.is_stamp_unlocked(0))
 	for fid_key in _field_registry.keys():
 		var node: InspectableField = _field_registry[fid_key] as InspectableField
 		if not is_instance_valid(node):
@@ -1507,8 +1669,141 @@ func _refresh_field_highlights() -> void:
 				if str(lkd.get("a", "")) == fid_key or str(lkd.get("b", "")) == fid_key:
 					state = "ok" if bool(lkd.get("valid", false)) else "wrong"
 					break
+		var should_pulse: bool = pulse_doc1 and (fid_key == "main.demand" or fid_key == "wire.fuel_demand")
+		node.set_pulse_active(should_pulse)
 		node.set_highlight_state(state)
 	call_deferred("_redraw_red_pen_links")
+
+
+func _toggle_handbook() -> void:
+	_handbook_open = not _handbook_open
+	if _handbook_panel != null:
+		_handbook_panel.visible = _handbook_open
+	if _handbook_btn != null:
+		_handbook_btn.text = "關閉手冊（Tab）" if _handbook_open else "查核手冊（Tab）"
+
+
+func _build_appointment_overlay() -> void:
+	_appointment_panel = PanelContainer.new()
+	_appointment_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_appointment_panel.add_theme_stylebox_override("panel", _make_style(Color(0.08, 0.07, 0.06, 0.92), Color(0, 0, 0, 0), 0, 60, 0))
+	add_child(_appointment_panel)
+
+	var center_box := CenterContainer.new()
+	center_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_appointment_panel.add_child(center_box)
+
+	var paper := PanelContainer.new()
+	paper.custom_minimum_size = Vector2(960, 620)
+	paper.add_theme_stylebox_override("panel", _make_style(COL_PAPER, COL_INK_RED, 3, 40, 6))
+	center_box.add_child(paper)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 18)
+	paper.add_child(vb)
+
+	vb.add_child(_mk_label("任 命 通 知 書", 34, COL_INK_RED))
+	vb.add_child(_mk_label("柏林後勤審計署　·　1941 年 5 月", 16, Color(0.36, 0.30, 0.22)))
+
+	var sep := ColorRect.new()
+	sep.color = Color(0.65, 0.56, 0.42)
+	sep.custom_minimum_size = Vector2(0, 2)
+	vb.add_child(sep)
+
+	vb.add_child(_mk_label("一、你的身分：\n你已被任命為「後勤審計主管」，每天坐在審計桌前，審閱各部隊與軍備部門送上來的補給申請單。", 18, COL_PAPER_TEXT, true))
+	vb.add_child(_mk_label("二、你的工作：\n把「主申請表」和右側「對照證據」並排比對同名欄位，找出假帳（超額浮報、單價灌水、重複請領、幽靈編制），決定這筆物資要核減撥付、駁回追回，還是照單放行。", 18, COL_PAPER_TEXT, true))
+	vb.add_child(_mk_label("三、必須先知道的事：\n戰爭的大勢不可逆。你無法靠省下幾噸燃油打贏這場戰爭；你只能在有限的經費、油彈、工廠產能與運輸量之間，撐住帳目、前線與各方臉色。", 18, Color(0.38, 0.14, 0.12), true))
+	vb.add_child(_mk_label("小提醒：隨時可按鍵盤 Tab 鍵或上方按鈕打開《查核手冊》。不確定哪裡有假帳時，可拖曳「查核機會」自動找出矛盾並貼上白話解釋便條。", 15, Color(0.32, 0.28, 0.22), true))
+
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(sp)
+
+	var start_btn := Button.new()
+	start_btn.text = "開始工作"
+	start_btn.custom_minimum_size = Vector2(280, 58)
+	start_btn.add_theme_font_size_override("font_size", 22)
+	start_btn.pressed.connect(func():
+		_appointment_done = true
+		_ui_mode = "audit"
+		_stall_seconds = 0.0
+		_doc_idle_seconds = 0.0
+		_refresh_all()
+	)
+	var btn_align := CenterContainer.new()
+	btn_align.add_child(start_btn)
+	vb.add_child(btn_align)
+
+
+func _build_handbook_overlay() -> void:
+	_handbook_panel = PanelContainer.new()
+	_handbook_panel.visible = false
+	_handbook_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_handbook_panel.add_theme_stylebox_override("panel", _make_style(Color(0.06, 0.06, 0.08, 0.88), Color(0, 0, 0, 0), 0, 40, 0))
+	add_child(_handbook_panel)
+
+	var center_box := CenterContainer.new()
+	center_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_handbook_panel.add_child(center_box)
+
+	var paper := PanelContainer.new()
+	paper.custom_minimum_size = Vector2(1180, 720)
+	paper.add_theme_stylebox_override("panel", _make_style(COL_PAPER, COL_WOOD_BORDER, 3, 28, 6))
+	center_box.add_child(paper)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	paper.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	var title_l := _mk_label("查 核 手 冊（四類假帳速查表）", 26, COL_INK_RED)
+	title_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(title_l)
+	var close_b := Button.new()
+	close_b.text = "關閉（Tab）"
+	close_b.add_theme_font_size_override("font_size", 15)
+	close_b.pressed.connect(_toggle_handbook)
+	hdr.add_child(close_b)
+	vb.add_child(hdr)
+
+	var mantra := PanelContainer.new()
+	mantra.add_theme_stylebox_override("panel", _make_style(Color(0.99, 0.94, 0.72), Color(0.76, 0.56, 0.16), 2, 12, 4))
+	mantra.add_child(_mk_label("四步口訣：找同名欄位  →  比數字（同單位整數）  →  紅筆連兩端  →  選處置並蓋章", 18, Color(0.18, 0.12, 0.04)))
+	vb.add_child(mantra)
+
+	# Quick reference table (4 forgery types)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	for h_txt in ["假帳類型", "看哪兩張", "核對標籤", "怎麼判定", "白話範例"]:
+		var hc := PanelContainer.new()
+		hc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hc.add_theme_stylebox_override("panel", _make_style(Color(0.84, 0.78, 0.66), Color(0.45, 0.38, 0.28), 1, 8))
+		hc.add_child(_mk_label(h_txt, 14, COL_PAPER_TEXT))
+		grid.add_child(hc)
+
+	for row in DossierVerifier.get_handbook_entries():
+		for col_key in ["type", "sheets", "label", "rule", "example"]:
+			var cell := PanelContainer.new()
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cell.add_theme_stylebox_override("panel", _make_style(Color(0.97, 0.95, 0.90), Color(0.66, 0.60, 0.48), 1, 8))
+			var col_c: Color = COL_INK_RED if col_key == "type" else COL_PAPER_TEXT
+			cell.add_child(_mk_label(str(row[col_key]), 13, col_c, true))
+			grid.add_child(cell)
+	vb.add_child(grid)
+
+	var curve_box := PanelContainer.new()
+	curve_box.add_theme_stylebox_override("panel", _make_style(Color(0.93, 0.89, 0.80), Color(0.50, 0.42, 0.32), 1, 12))
+	var cvb := VBoxContainer.new()
+	cvb.add_theme_constant_override("separation", 6)
+	cvb.add_child(_mk_label("難度與判斷提示（抓到假帳，不等於一定該駁回）：", 16, COL_PAPER_TEXT))
+	cvb.add_child(_mk_label("• 教學期（第1單與第2單）：差距誇張（60 vs 30 千噸、20 vs 10 百萬馬克），先熟練流程。", 13, COL_PAPER_TEXT, true))
+	cvb.add_child(_mk_label("• 前期：差距收窄至 +30~50%，開始出現清白單與干擾欄位，請仔細核對同名欄位。", 13, COL_PAPER_TEXT, true))
+	cvb.add_child(_mk_label("• 中期：差距 +15~25%，可能出現跨三份文件推理與合法解釋（如戰況電報背書的超額申請），由你做判斷。", 13, COL_PAPER_TEXT, true))
+	cvb.add_child(_mk_label("• 後期：差距 5~12%、近似批號/番號、附件本身可能遭偽造，查核機會有限；有時為了撐住前線或派系，必須權衡放行或核減。", 13, COL_PAPER_TEXT, true))
+	curve_box.add_child(cvb)
+	vb.add_child(curve_box)
 
 
 func _redraw_red_pen_links() -> void:

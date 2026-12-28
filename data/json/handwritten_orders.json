@@ -57,37 +57,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -99,34 +99,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -188,37 +194,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -230,45 +236,46 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "inflation_table",
+          "title": "軍需價目表",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "infl.unit_price_cap",
+              "label": "核報單價",
+              "display_val": "官價 12 百萬馬克",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.tier",
+              "label": "價格時期",
+              "display_val": "平穩期",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 12 百萬馬克（免審核對）",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "無重複請領紀錄",
               "inspectable": true
             }
           ]
         }
       ],
       "discrepancy_pairs": [
-        {
-          "a": "main.waive_stamp",
-          "b": "infl.unit_price_cap",
-          "category": "black_market"
-        },
         {
           "a": "main.unit_price",
           "b": "infl.unit_price_cap",
@@ -330,37 +337,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -372,7 +379,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -380,44 +387,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 40 / 彈藥 45",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 0）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -476,37 +471,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -518,34 +513,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 35 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 55 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -605,37 +606,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -647,34 +648,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -736,37 +743,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -778,7 +785,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -786,38 +793,32 @@
         },
         {
           "page_id": "bom_list",
-          "title": "物料清單",
+          "title": "編制名冊",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "bom.item",
-              "label": "規範料號",
-              "display_val": "魯爾工業區 標準工項",
+              "field_id": "bom.unit_code",
+              "label": "受領番號",
+              "display_val": "軍備生產部（已撤編）",
               "inspectable": true
             },
             {
               "field_id": "bom.pu_cap",
-              "label": "手冊產能上限",
-              "display_val": "產能上限 60（超額設計疑慮）",
+              "label": "工廠產能",
+              "display_val": "上限 60",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "title": "軍需價目表",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.tier",
-              "label": "當前檔位",
-              "display_val": "平穩期（低通膨）",
-              "inspectable": true
-            },
-            {
               "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 35 百萬馬克（禁免審高價）",
+              "label": "核報單價",
+              "display_val": "官價 35 百萬馬克",
               "inspectable": true
             }
           ]
@@ -825,8 +826,8 @@
       ],
       "discrepancy_pairs": [
         {
-          "a": "main.demand",
-          "b": "bom.pu_cap",
+          "a": "main.unit",
+          "b": "bom.unit_code",
           "category": "overdesign"
         }
       ]
@@ -879,37 +880,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -921,7 +922,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -929,44 +930,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 45 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 35 / 彈藥 50",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 30）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -1026,37 +1015,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -1068,45 +1057,46 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "inflation_table",
+          "title": "軍需價目表",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "infl.unit_price_cap",
+              "label": "核報單價",
+              "display_val": "官價 17 百萬馬克",
+              "inspectable": true
+            },
+            {
+              "field_id": "infl.tier",
+              "label": "價格時期",
+              "display_val": "平穩期",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 17 百萬馬克（免審核對）",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "無重複請領紀錄",
               "inspectable": true
             }
           ]
         }
       ],
       "discrepancy_pairs": [
-        {
-          "a": "main.waive_stamp",
-          "b": "infl.unit_price_cap",
-          "category": "black_market"
-        },
         {
           "a": "main.unit_price",
           "b": "infl.unit_price_cap",
@@ -1159,37 +1149,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -1201,7 +1191,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -1209,44 +1199,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 30 / 彈藥 55",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 10）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -1307,37 +1285,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -1349,34 +1327,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 20 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區（靜止整補）",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "logistics_wire",
-          "title": "物流電報",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "魯爾工業區 靜止標記",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "上期已核銷無重複",
               "inspectable": true
             }
           ]
@@ -1384,13 +1368,8 @@
       ],
       "discrepancy_pairs": [
         {
-          "a": "main.station",
-          "b": "wire.static_marker",
-          "category": "static_inflated"
-        },
-        {
-          "a": "main.station",
-          "b": "map.ruhr",
+          "a": "main.demand",
+          "b": "wire.fuel_demand",
           "category": "static_inflated"
         }
       ]
@@ -1446,37 +1425,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -1488,34 +1467,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -1566,37 +1551,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -1608,34 +1593,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -1697,37 +1688,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -1739,7 +1730,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -1747,44 +1738,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 50 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 35 / 彈藥 65",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 35）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -1843,37 +1822,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -1885,57 +1864,46 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "bom_list",
-          "title": "物料清單",
+          "page_id": "inflation_table",
+          "title": "軍需價目表",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "bom.item",
-              "label": "規範料號",
-              "display_val": "魯爾工業區 標準工項",
+              "field_id": "infl.unit_price_cap",
+              "label": "核報單價",
+              "display_val": "官價 32 百萬馬克",
               "inspectable": true
             },
             {
-              "field_id": "bom.pu_cap",
-              "label": "手冊產能上限",
-              "display_val": "產能上限 30（符合標準）",
+              "field_id": "infl.tier",
+              "label": "價格時期",
+              "display_val": "吃緊期",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.tier",
-              "label": "當前檔位",
-              "display_val": "壓力期（中通膨）",
-              "inspectable": true
-            },
-            {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 32 百萬馬克（禁免審高價）",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "無重複請領紀錄",
               "inspectable": true
             }
           ]
         }
       ],
       "discrepancy_pairs": [
-        {
-          "a": "main.waive_stamp",
-          "b": "infl.unit_price_cap",
-          "category": "black_market"
-        },
         {
           "a": "main.unit_price",
           "b": "infl.unit_price_cap",
@@ -1988,37 +1956,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2030,7 +1998,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -2038,44 +2006,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 40 / 彈藥 50",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 15）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -2134,37 +2090,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2176,34 +2132,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 25 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -2256,37 +2218,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2298,7 +2260,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -2306,44 +2268,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 30 / 彈藥 45",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 10）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -2399,37 +2349,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2441,34 +2391,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -2524,37 +2480,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2566,7 +2522,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -2574,44 +2530,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 35 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 25 / 彈藥 40",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 20）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -2664,37 +2608,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2706,46 +2650,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "bom_list",
-          "title": "物料清單",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "bom.item",
-              "label": "規範料號",
-              "display_val": "魯爾工業區 標準工項",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
               "inspectable": true
             },
             {
-              "field_id": "bom.pu_cap",
-              "label": "手冊產能上限",
-              "display_val": "產能上限 30（符合標準）",
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.tier",
-              "label": "當前檔位",
-              "display_val": "危機期（高通膨）",
-              "inspectable": true
-            },
-            {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克（禁免審高價）",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -2803,37 +2741,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2845,34 +2783,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -2928,37 +2872,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -2970,7 +2914,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -2978,44 +2922,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 20 / 彈藥 35",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 0）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -3073,37 +3005,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -3115,34 +3047,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -3193,37 +3131,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -3235,34 +3173,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -3313,37 +3257,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -3355,7 +3299,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -3363,44 +3307,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 40 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 45 / 彈藥 55",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 25）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -3451,37 +3383,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -3493,7 +3425,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -3501,44 +3433,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 45 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
+              "label": "駐防戰區",
               "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 前線接敵／運輸暢通",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 40 / 彈藥 40",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 30）",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -3594,37 +3514,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -3636,7 +3556,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -3644,44 +3564,32 @@
         },
         {
           "page_id": "logistics_wire",
-          "title": "物流電報",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 25 千噸",
+              "inspectable": true
+            },
+            {
               "field_id": "wire.station",
-              "label": "電報駐地",
-              "display_val": "東線中央戰區",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.static_marker",
-              "label": "防區態勢",
-              "display_val": "東線中央戰區 靜止整補（無進攻電文）",
-              "inspectable": true
-            },
-            {
-              "field_id": "wire.tu_note",
-              "label": "運力回報",
-              "display_val": "登記需求 運力 35 / 彈藥 50",
+              "label": "駐防戰區",
+              "display_val": "東線中央戰區（靜止整補）",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "prev_receipt",
-          "title": "上期回執",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.unit",
-              "label": "回執單位",
-              "display_val": "OKH 陸軍司令部",
-              "inspectable": true
-            },
-            {
               "field_id": "receipt.last_entry",
-              "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 燃油 30）",
+              "label": "撥付批號",
+              "display_val": "上期已核銷無重複",
               "inspectable": true
             }
           ]
@@ -3689,13 +3597,8 @@
       ],
       "discrepancy_pairs": [
         {
-          "a": "main.station",
-          "b": "wire.static_marker",
-          "category": "static_inflated"
-        },
-        {
-          "a": "main.station",
-          "b": "map.east_center",
+          "a": "main.demand",
+          "b": "wire.fuel_demand",
           "category": "static_inflated"
         }
       ]
@@ -3749,37 +3652,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -3791,7 +3694,7 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
@@ -3799,38 +3702,32 @@
         },
         {
           "page_id": "bom_list",
-          "title": "物料清單",
+          "title": "編制名冊",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "bom.item",
-              "label": "規範料號",
-              "display_val": "魯爾工業區 標準工項",
+              "field_id": "bom.unit_code",
+              "label": "受領番號",
+              "display_val": "軍備生產部（已撤編）",
               "inspectable": true
             },
             {
               "field_id": "bom.pu_cap",
-              "label": "手冊產能上限",
-              "display_val": "產能上限 50（超額設計疑慮）",
+              "label": "工廠產能",
+              "display_val": "上限 50",
               "inspectable": true
             }
           ]
         },
         {
           "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "title": "軍需價目表",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.tier",
-              "label": "當前檔位",
-              "display_val": "平穩期（低通膨）",
-              "inspectable": true
-            },
-            {
               "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 30 百萬馬克（禁免審高價）",
+              "label": "核報單價",
+              "display_val": "官價 30 百萬馬克",
               "inspectable": true
             }
           ]
@@ -3838,8 +3735,8 @@
       ],
       "discrepancy_pairs": [
         {
-          "a": "main.demand",
-          "b": "bom.pu_cap",
+          "a": "main.unit",
+          "b": "bom.unit_code",
           "category": "overdesign"
         }
       ]
@@ -3895,37 +3792,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -3937,34 +3834,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4023,37 +3926,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4065,34 +3968,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4143,37 +4052,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4185,34 +4094,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4269,37 +4184,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4311,34 +4226,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4395,37 +4316,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4437,34 +4358,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4521,37 +4448,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4563,34 +4490,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4647,37 +4580,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4689,34 +4622,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4768,37 +4707,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4810,34 +4749,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -4895,37 +4840,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -4937,34 +4882,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -5022,37 +4973,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -5064,34 +5015,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -5150,37 +5107,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -5192,34 +5149,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -5270,37 +5233,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -5312,34 +5275,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -5391,37 +5360,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -5433,34 +5402,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 30 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -5513,37 +5488,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -5555,34 +5530,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -5635,37 +5616,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -5677,34 +5658,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]
@@ -5761,37 +5748,37 @@
           "fields": [
             {
               "field_id": "main.doc_no",
-              "label": "單號",
+              "label": "撥付批號",
               "value_ref": "doc_id",
               "inspectable": true
             },
             {
               "field_id": "main.date",
-              "label": "日期",
+              "label": "申請日期",
               "value_ref": "ym",
               "inspectable": true
             },
             {
               "field_id": "main.unit",
-              "label": "申領單位",
+              "label": "受領番號",
               "value_ref": "faction_id",
               "inspectable": true
             },
             {
               "field_id": "main.station",
-              "label": "駐地 / 廠區",
+              "label": "駐防戰區",
               "value_ref": "theater",
               "inspectable": true
             },
             {
               "field_id": "main.demand",
-              "label": "申請需求明細",
+              "label": "燃油需求",
               "value_ref": "request",
               "inspectable": true
             },
             {
               "field_id": "main.unit_price",
-              "label": "折合單價",
+              "label": "核報單價",
               "value_ref": "unit_price",
               "inspectable": true
             },
@@ -5803,34 +5790,40 @@
             },
             {
               "field_id": "main.waive_stamp",
-              "label": "免審戳記",
+              "label": "免審註記",
               "value_ref": "waive_audit_requested",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "prev_receipt",
-          "title": "上期回執",
+          "page_id": "logistics_wire",
+          "title": "配額電報",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "receipt.last_entry",
-              "label": "上期紀錄",
-              "display_val": "上期紀錄正常無重複",
+              "field_id": "wire.fuel_demand",
+              "label": "燃油需求",
+              "display_val": "上限 30 千噸",
+              "inspectable": true
+            },
+            {
+              "field_id": "wire.station",
+              "label": "駐防戰區",
+              "display_val": "魯爾工業區",
               "inspectable": true
             }
           ]
         },
         {
-          "page_id": "inflation_table",
-          "title": "通膨基準表",
+          "page_id": "prev_receipt",
+          "title": "已結案底帳",
           "kind": "attachment",
           "fields": [
             {
-              "field_id": "infl.unit_price_cap",
-              "label": "參考單價上限",
-              "display_val": "每批 20 百萬馬克",
+              "field_id": "receipt.last_entry",
+              "label": "撥付批號",
+              "display_val": "底帳無重複紀錄",
               "inspectable": true
             }
           ]

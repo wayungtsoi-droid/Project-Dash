@@ -9,8 +9,10 @@ signal field_clicked(field_id: String, node_ref: InspectableField)
 var field_id: String = ""
 var label_text: String = ""
 var value_text: String = ""
-var highlight_state: String = "normal"  # normal | selected | ok | wrong | coin
+var highlight_state: String = "normal"  # normal | selected | ok | wrong | coin | guide
 var red_pen_active: bool = false
+var _pulse_active: bool = false
+var _pulse_phase: float = 0.0
 
 var _title_lbl: Label
 var _val_lbl: Label
@@ -25,7 +27,24 @@ func setup(p_field_id: String, p_label: String, p_value: String, paper_mode: boo
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	custom_minimum_size = Vector2(0, 42)
+	set_process(false)
 	_build_content()
+	_apply_style()
+
+
+func _process(delta: float) -> void:
+	if not _pulse_active:
+		return
+	_pulse_phase += delta * 4.5
+	var t: float = 0.5 + 0.5 * sin(_pulse_phase)
+	self_modulate = Color(1.0, 0.90 + 0.10 * t, 0.72 + 0.28 * t, 1.0)
+
+
+func set_pulse_active(active: bool) -> void:
+	_pulse_active = active
+	set_process(active)
+	if not active:
+		self_modulate = Color.WHITE
 	_apply_style()
 
 
@@ -86,6 +105,10 @@ func _apply_style() -> void:
 			sb.bg_color = Color(0.99, 0.88, 0.84) if _paper_mode else Color(0.38, 0.20, 0.20)
 			sb.border_color = Color(0.82, 0.14, 0.14)
 			bw = 3
+		"guide":
+			sb.bg_color = Color(1.0, 0.93, 0.72) if _paper_mode else Color(0.38, 0.30, 0.14)
+			sb.border_color = Color(0.88, 0.48, 0.08)
+			bw = 3
 		"ok", "coin":
 			sb.bg_color = Color(0.99, 0.90, 0.89) if _paper_mode else Color(0.34, 0.18, 0.18)
 			sb.border_color = Color(0.74, 0.12, 0.12)
@@ -98,7 +121,10 @@ func _apply_style() -> void:
 			sb.bg_color = base_bg
 			sb.border_color = Color(0.78, 0.35, 0.28) if red_pen_active else base_border
 			bw = 1
-	sb.border_color = sb.border_color
+	if _pulse_active and highlight_state == "normal":
+		sb.bg_color = Color(1.0, 0.93, 0.72) if _paper_mode else Color(0.38, 0.30, 0.14)
+		sb.border_color = Color(0.88, 0.48, 0.08)
+		bw = 3
 	sb.set_border_width_all(bw)
 	sb.set_corner_radius_all(3)
 	sb.content_margin_left = 8

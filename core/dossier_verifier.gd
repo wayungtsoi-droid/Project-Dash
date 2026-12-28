@@ -20,6 +20,7 @@ var linked_pairs: Dictionary = {}           # doc_index -> Array[Dictionary]
 var clean_blue_stamped: Dictionary = {}     # doc_index -> bool
 var unverified_forced_flags: Dictionary = {} # doc_index -> bool
 var wrongful_penalties_applied: Dictionary = {} # doc_index -> bool
+var explanation_notes: Dictionary = {}         # doc_index -> Dictionary {text, is_clean, category, source}
 var semi_audit_signed: bool = false
 var last_telegraph_reason: String = ""
 
@@ -32,6 +33,7 @@ func reset_turn(doc_count: int) -> void:
 	clean_blue_stamped.clear()
 	unverified_forced_flags.clear()
 	wrongful_penalties_applied.clear()
+	explanation_notes.clear()
 	semi_audit_signed = false
 	last_telegraph_reason = ""
 	for i in range(doc_count):
@@ -163,18 +165,27 @@ func apply_wrongful_dispatch_penalty(factions: FactionAuditSystem, doc_index: in
 	return WRONGFUL_DISPATCH_TRUST_PENALTY
 
 
-func apply_coin_fallback(engine: TurnEngine, doc_index: int) -> Dictionary:
+func apply_coin_fallback(engine: TurnEngine, doc_index: int, lang: String = "zh_tw") -> Dictionary:
 	if doc_index < 0 or doc_index >= engine.current_docs.size():
 		return {"ok": false, "reason": "invalid_doc"}
 	var doc: Dictionary = engine.current_docs[doc_index]
+	var note_dict: Dictionary = build_explanation_note(engine, doc, doc_index, lang)
+	var note_text: String = str(note_dict.get("text", "")).strip_edges()
+	# Hard acceptance red line: NEVER consume an inspection chance without an explanation note!
+	if note_text == "":
+		return {"ok": false, "reason": "missing_explanation_note"}
+
 	if bool(doc.get("inspected", false)):
 		stamps_unlocked[doc_index] = true
+		explanation_notes[doc_index] = note_dict
 		return {
 			"ok": true,
 			"already_inspected": true,
 			"clean_stamp": str(doc.get("flaw_type", "none")) == "none",
 			"revealed_count": 0,
 			"ap_remaining": engine.ap_remaining,
+			"explanation_note": note_text,
+			"explanation_is_clean": bool(note_dict.get("is_clean", false)),
 		}
 	var core_res: Dictionary = engine.inspect_doc(doc_index)
 	if not bool(core_res.get("ok", false)):
@@ -207,11 +218,15 @@ func apply_coin_fallback(engine: TurnEngine, doc_index: int) -> Dictionary:
 			revealed += 1
 	linked_pairs[doc_index] = arr
 
-	var is_clean: bool = pairs.is_empty() and str(doc.get("flaw_type", "none")) == "none"
+	var is_clean: bool = bool(note_dict.get("is_clean", pairs.is_empty() and str(doc.get("flaw_type", "none")) == "none"))
 	if is_clean:
 		clean_blue_stamped[doc_index] = true
+	else:
+		clean_blue_stamped[doc_index] = false
 	stamps_unlocked[doc_index] = true
 	unverified_forced_flags[doc_index] = false
+	note_dict["source"] = "check_chance"
+	explanation_notes[doc_index] = note_dict
 
 	return {
 		"ok": true,
@@ -220,6 +235,8 @@ func apply_coin_fallback(engine: TurnEngine, doc_index: int) -> Dictionary:
 		"revealed_count": revealed,
 		"flaw_type": str(core_res.get("flaw_type", "none")),
 		"ap_remaining": int(core_res.get("ap_remaining", engine.ap_remaining)),
+		"explanation_note": note_text,
+		"explanation_is_clean": is_clean,
 	}
 
 
@@ -299,31 +316,31 @@ const THEATER_LABELS: Dictionary = {
 }
 
 const FACTION_LABELS: Dictionary = {
-	"okh": {"zh_tw": "OKH 陸軍司令部", "zh_cn": "OKH 陆军司令部", "en": "OKH Army Command"},
+	"okh": {"zh_tw": "陸軍司令部", "zh_cn": "陆军司令部", "en": "Army Command"},
 	"luftwaffe_four_year": {"zh_tw": "空軍與四年計劃署", "zh_cn": "空军与四年计划署", "en": "Luftwaffe / Four-Year Plan"},
 	"armaments": {"zh_tw": "軍備生產部", "zh_cn": "军备生产部", "en": "Ministry of Armaments"},
 }
 
 const INFLATION_TIER_LABELS: Dictionary = {
-	"low": {"zh_tw": "平穩期（低通膨）", "zh_cn": "平稳期（低通胀）", "en": "Stable (Low Inflation)"},
-	"mid": {"zh_tw": "壓力期（中通膨）", "zh_cn": "压力期（中通胀）", "en": "Strained (Mid Inflation)"},
-	"high": {"zh_tw": "危機期（高通膨）", "zh_cn": "危机期（高通胀）", "en": "Crisis (High Inflation)"},
+	"low": {"zh_tw": "平穩期", "zh_cn": "平稳期", "en": "Stable"},
+	"mid": {"zh_tw": "吃緊期", "zh_cn": "吃紧期", "en": "Strained"},
+	"high": {"zh_tw": "緊張期", "zh_cn": "紧张期", "en": "Critical"},
 }
 
 const FLAW_LABELS: Dictionary = {
-	"none": {"zh_tw": "查無異常", "zh_cn": "查无异常", "en": "Clean"},
-	"static_inflated": {"zh_tw": "靜止防區虛報", "zh_cn": "静止防区虚报", "en": "Static Front Overclaim"},
-	"duplicate_claim": {"zh_tw": "重複請領", "zh_cn": "重复请领", "en": "Duplicate Claim"},
-	"overdesign": {"zh_tw": "超額設計", "zh_cn": "超额设计", "en": "Overdesign"},
-	"black_market": {"zh_tw": "黑市免審套利", "zh_cn": "黑市免审套利", "en": "Black-Market Waiver"},
+	"none": {"zh_tw": "核對無誤", "zh_cn": "核对无误", "en": "Clean"},
+	"static_inflated": {"zh_tw": "超額浮報", "zh_cn": "超额浮报", "en": "Fuel Overclaim"},
+	"duplicate_claim": {"zh_tw": "重複請領", "zh_cn": "重复请领", "en": "Duplicate Batch"},
+	"overdesign": {"zh_tw": "幽靈編制", "zh_cn": "幽灵编制", "en": "Ghost Unit"},
+	"black_market": {"zh_tw": "單價灌水", "zh_cn": "单价灌水", "en": "Price Inflation"},
 }
 
 const POOL_SHORT_LABELS: Dictionary = {
-	"budget": {"zh_tw": "預算", "zh_cn": "预算", "en": "Budget"},
+	"budget": {"zh_tw": "經費", "zh_cn": "经费", "en": "Funds"},
 	"fuel": {"zh_tw": "燃油", "zh_cn": "燃油", "en": "Fuel"},
 	"ammo": {"zh_tw": "彈藥", "zh_cn": "弹药", "en": "Ammo"},
-	"pu": {"zh_tw": "產能", "zh_cn": "产能", "en": "Prod."},
-	"tu": {"zh_tw": "運力", "zh_cn": "运力", "en": "Trans."},
+	"pu": {"zh_tw": "工廠產能", "zh_cn": "工厂产能", "en": "Capacity"},
+	"tu": {"zh_tw": "運輸量", "zh_cn": "运输量", "en": "Transport"},
 }
 
 
@@ -350,7 +367,7 @@ static func get_flaw_label(flaw_id: String, lang: String = "zh_tw") -> String:
 
 
 static func get_inflation_tier_label(tier_id: String, lang: String = "zh_tw") -> String:
-	return _pick_lang(INFLATION_TIER_LABELS, tier_id, lang, "一般檔位" if lang != "en" else "Standard")
+	return _pick_lang(INFLATION_TIER_LABELS, tier_id, lang, "一般時期" if lang != "en" else "Standard")
 
 
 static func format_demand_human(req: Dictionary, lang: String = "zh_tw") -> String:
@@ -375,6 +392,8 @@ static func localize_raw_tokens(raw_text: String, lang: String = "zh_tw") -> Str
 	out = out.replace("Ammo ", _pick_lang(POOL_SHORT_LABELS, "ammo", lang) + " ")
 	out = out.replace("PU ", _pick_lang(POOL_SHORT_LABELS, "pu", lang) + " ")
 	out = out.replace("TU ", _pick_lang(POOL_SHORT_LABELS, "tu", lang) + " ")
+	out = out.replace("M-RM", "百萬馬克" if lang != "en" else "M-RM")
+	out = out.replace("kt", "千噸" if lang != "en" else "kt")
 	return out
 
 
@@ -384,25 +403,251 @@ func get_inflated_doc_request(engine: TurnEngine, doc: Dictionary) -> Dictionary
 	return base_req
 
 
-func get_doc_field_display_map(engine: TurnEngine, doc: Dictionary, lang: String = "zh_tw") -> Dictionary:
+## --- S3.6 Difficulty Curve & Same-Label Clue Presentation Layer ---
+## Pure presentation layer: NEVER modifies core resource balances or settlement math.
+
+func get_difficulty_stage(turn_num: int, doc_index: int) -> String:
+	if turn_num == 1 and doc_index <= 1:
+		return "tutorial"
+	if turn_num <= 4:
+		return "early"
+	if turn_num <= 14:
+		return "mid"
+	return "late"
+
+
+func build_clue_display_bundle(engine: TurnEngine, doc: Dictionary, doc_index: int, lang: String = "zh_tw") -> Dictionary:
+	var turn_num: int = engine.current_turn
+	var stage: String = get_difficulty_stage(turn_num, doc_index)
+	var flaw_type: String = str(doc.get("flaw_type", "none"))
 	var req: Dictionary = get_inflated_doc_request(engine, doc)
-	var b: int = int(req.get("budget", 0))
-	var demand_str: String = format_demand_human(req, lang)
+	var real_fuel: int = int(req.get("fuel", 0))
+	var real_budget: int = int(req.get("budget", 0))
+	var theater_id: String = str(doc.get("theater", "east_center"))
+	var theater_zh: String = get_theater_label(theater_id, lang)
+	var faction_zh: String = get_faction_label(str(doc.get("faction_id", "okh")), lang)
+	var ym: String = str(doc.get("ym", "1941-05"))
+	var ym_short: String = ym.substr(2) if ym.length() >= 7 else "41-05"
+	var batch_num: int = 12 + (doc_index * 3) + (turn_num % 7)
+	var batch_code: String = "#%s-B%02d" % [ym_short, batch_num]
+
+	# Tutorial guaranteed demos (exaggerated single contradiction, 100% unmistakable)
+	if stage == "tutorial" and doc_index == 0:
+		return {
+			"stage": "tutorial",
+			"is_demo_doc1": true,
+			"is_demo_doc2": false,
+			"effective_flaw": "static_inflated",
+			"batch_code": "#41-05-B12",
+			"unit_code": "第104補給營",
+			"station_main": theater_zh,
+			"station_att": theater_zh,
+			"fuel_main": 60,
+			"fuel_cap": 30,
+			"fuel_diff": 30,
+			"price_main": maxi(real_budget, 12),
+			"price_cap": maxi(real_budget, 12),
+			"price_diff": 0,
+			"ledger_rows": ["#41-04-B03  已領（無重複）", "#41-04-B08  已領（無重複）"],
+			"ghost_status": "現役（在冊）",
+			"context_note": "",
+			"forgery_warning": "",
+			"target_main_field": "main.demand",
+			"target_att_field": "wire.fuel_demand",
+			"target_page_id": "logistics_wire",
+			"override_pairs": [{"a": "main.demand", "b": "wire.fuel_demand", "category": "static_inflated"}],
+		}
+	if stage == "tutorial" and doc_index == 1:
+		return {
+			"stage": "tutorial",
+			"is_demo_doc1": false,
+			"is_demo_doc2": true,
+			"effective_flaw": "black_market",
+			"batch_code": "#41-05-B15",
+			"unit_code": "第208運輸連",
+			"station_main": theater_zh,
+			"station_att": theater_zh,
+			"fuel_main": maxi(real_fuel, 25),
+			"fuel_cap": maxi(real_fuel, 25),
+			"fuel_diff": 0,
+			"price_main": 20,
+			"price_cap": 10,
+			"price_diff": 10,
+			"ledger_rows": ["#41-04-B05  已領（無重複）", "#41-04-B09  已領（無重複）"],
+			"ghost_status": "現役（在冊）",
+			"context_note": "",
+			"forgery_warning": "",
+			"target_main_field": "main.unit_price",
+			"target_att_field": "infl.unit_price_cap",
+			"target_page_id": "inflation_table",
+			"override_pairs": [{"a": "main.unit_price", "b": "infl.unit_price_cap", "category": "black_market"}],
+		}
+
+	# Gap gradient per difficulty curve:
+	# early: +30~50% | mid: +15~25% | late: +5~12%
+	var gap_pct: int = 40
+	var ledger_count: int = 2
+	if stage == "mid":
+		gap_pct = 20
+		ledger_count = 4
+	elif stage == "late":
+		gap_pct = 9
+		ledger_count = 6
+
+	var fuel_main: int = maxi(real_fuel, 20)
+	var fuel_cap: int = fuel_main
+	if flaw_type == "static_inflated":
+		fuel_cap = maxi(10, int(round(float(fuel_main) * 100.0 / float(100 + gap_pct))))
+		if fuel_cap >= fuel_main:
+			fuel_cap = fuel_main - 2
+
+	var price_main: int = maxi(real_budget, 12)
+	var price_cap: int = price_main
+	if flaw_type == "black_market":
+		price_cap = maxi(6, int(round(float(price_main) * 100.0 / float(100 + gap_pct))))
+		if price_cap >= price_main:
+			price_cap = price_main - 1
+
+	# Ledger rows scale 2 -> 4 -> 6 with near-identical distractor codes in late turns
+	var ledger_rows: Array[String] = []
+	for r_idx in range(ledger_count):
+		var d_code: String = ""
+		if flaw_type == "duplicate_claim" and r_idx == ledger_count - 1:
+			d_code = "%s  已領（與本單相同）" % batch_code
+		elif stage == "late":
+			d_code = "#%s-B%02d  已領" % [ym_short, batch_num + (r_idx - 2 if r_idx != 2 else 1)]
+		else:
+			d_code = "#%s-B%02d  已領" % [ym_short, 40 + r_idx * 7]
+		ledger_rows.append(d_code)
+
+	var unit_num: int = 300 + turn_num * 7 + doc_index * 3
+	var unit_code: String = "第%d補充營" % unit_num
+	var ghost_status: String = "現役（在冊）"
+	var station_att: String = theater_zh
+	if flaw_type == "overdesign":
+		if stage == "early":
+			ghost_status = "已撤編（紅字註銷）"
+		else:
+			ghost_status = "近似番號 第%d補充營：已撤編／駐防戰區不符" % (unit_num - 1)
+			station_att = "後方補給區" if theater_id != "rear_reich" else "西線戰區"
+
+	var context_note: String = ""
+	var forgery_warning: String = ""
+	if stage == "mid" and flaw_type != "none":
+		context_note = "戰況電報補充（三方對照）：該戰區近日確有增兵或緊急調度，超額部分有部分合法解釋——抓到異常後請自行權衡「核減撥付」或「照單放行」，不必一律駁回。"
+	elif stage == "late":
+		forgery_warning = "後期警示：附件戳記可能遭篡改，請核對《查核手冊》基準；查核機會有限，抓到假帳也不等於一定該駁回（零補給可能拖垮前線）。"
+
+	var target_main: String = ""
+	var target_att: String = ""
+	var target_page: String = "logistics_wire"
+	if flaw_type == "static_inflated":
+		target_main = "main.demand"
+		target_att = "wire.fuel_demand"
+		target_page = "logistics_wire"
+	elif flaw_type == "black_market":
+		target_main = "main.unit_price"
+		target_att = "infl.unit_price_cap"
+		target_page = "inflation_table"
+	elif flaw_type == "duplicate_claim":
+		target_main = "main.doc_no"
+		target_att = "receipt.last_entry"
+		target_page = "prev_receipt"
+	elif flaw_type == "overdesign":
+		target_main = "main.unit"
+		target_att = "bom.unit_code"
+		target_page = "bom_list"
+
+	return {
+		"stage": stage,
+		"is_demo_doc1": false,
+		"is_demo_doc2": false,
+		"effective_flaw": flaw_type,
+		"batch_code": batch_code,
+		"unit_code": "%s（%s）" % [faction_zh, unit_code],
+		"station_main": theater_zh,
+		"station_att": station_att,
+		"fuel_main": fuel_main,
+		"fuel_cap": fuel_cap,
+		"fuel_diff": maxi(0, fuel_main - fuel_cap),
+		"price_main": price_main,
+		"price_cap": price_cap,
+		"price_diff": maxi(0, price_main - price_cap),
+		"ledger_rows": ledger_rows,
+		"ghost_status": ghost_status,
+		"context_note": context_note,
+		"forgery_warning": forgery_warning,
+		"target_main_field": target_main,
+		"target_att_field": target_att,
+		"target_page_id": target_page,
+		"override_pairs": [],
+	}
+
+
+func build_explanation_note(engine: TurnEngine, doc: Dictionary, doc_index: int, lang: String = "zh_tw") -> Dictionary:
+	var clue: Dictionary = build_clue_display_bundle(engine, doc, doc_index, lang)
+	var eff: String = str(clue.get("effective_flaw", "none"))
+	var note: String = ""
+	var is_clean: bool = (eff == "none")
+
+	match eff:
+		"static_inflated":
+			note = "主表【燃油需求】申請 %d 千噸，但配額電報【燃油需求】上限只有 %d 千噸，超出 %d 千噸——這是超額浮報。" % [
+				int(clue["fuel_main"]), int(clue["fuel_cap"]), int(clue["fuel_diff"])
+			]
+		"black_market":
+			note = "主表【核報單價】申請 %d 百萬馬克，但軍需價目表【核報單價】官價只有 %d 百萬馬克，每批多報 %d 百萬馬克——這是單價灌水。" % [
+				int(clue["price_main"]), int(clue["price_cap"]), int(clue["price_diff"])
+			]
+		"duplicate_claim":
+			note = "主表【撥付批號】%s 已在已結案底帳出現並標記「已領」——這是重複請領。" % str(clue["batch_code"])
+		"overdesign":
+			note = "主表【受領番號】%s 在編制名冊標記為「%s」（駐防戰區：%s vs %s）——這是幽靈編制。" % [
+				str(clue["unit_code"]), str(clue["ghost_status"]), str(clue["station_main"]), str(clue["station_att"])
+			]
+		_:
+			note = "核對無誤：主表【燃油需求】【核報單價】【撥付批號】【受領番號】與配額電報、價目表、底帳、名冊一致，未發現異常。"
+
+	var extra_ctx: String = str(clue.get("context_note", ""))
+	if extra_ctx != "":
+		note += "\n" + extra_ctx
+	var extra_warn: String = str(clue.get("forgery_warning", ""))
+	if extra_warn != "":
+		note += "\n" + extra_warn
+
+	return {
+		"text": note,
+		"is_clean": is_clean,
+		"category": eff,
+		"source": "check",
+	}
+
+
+func get_explanation_note(doc_index: int) -> Dictionary:
+	return explanation_notes.get(doc_index, {}) as Dictionary
+
+
+func set_explanation_note(doc_index: int, note_dict: Dictionary) -> void:
+	if not note_dict.is_empty():
+		explanation_notes[doc_index] = note_dict
+
+
+func get_doc_field_display_map(engine: TurnEngine, doc: Dictionary, lang: String = "zh_tw", doc_index: int = 0) -> Dictionary:
+	var clue: Dictionary = build_clue_display_bundle(engine, doc, doc_index, lang)
 	var waive_req: bool = bool(doc.get("waive_audit_requested", false))
 	var cash_only: bool = bool(doc.get("cash_only", false))
-	var waive_str: String = ("申請免審（需特別核對）" if waive_req else "無免審戳記") if lang != "en" else ("Waiver Requested" if waive_req else "No Waiver Stamp")
+	var waive_str: String = ("要求跳過檢查" if waive_req else "正常審查") if lang != "en" else ("Skip-Check Req." if waive_req else "Standard Check")
 	if lang == "zh_cn":
-		waive_str = "申请免审（需特别核对）" if waive_req else "无免审戳记"
-	var cash_tag: String = ("（僅限正規現金）" if lang == "zh_tw" else ("（仅限正规现金）" if lang == "zh_cn" else " (Cash Only)")) if cash_only else ""
-	var unit_price_str: String = ("每批 %d 百萬馬克%s" % [b, cash_tag]) if lang != "en" else ("%d M-RM / batch%s" % [b, cash_tag])
+		waive_str = "要求跳过检查" if waive_req else "正常审查"
+	var cash_tag: String = ("（僅收現金）" if lang == "zh_tw" else ("（仅收现金）" if lang == "zh_cn" else " (Cash)")) if cash_only else ""
 	var sig_pending: String = "待蓋章歸檔" if lang == "zh_tw" else ("待盖章归档" if lang == "zh_cn" else "Pending Stamp")
 	return {
-		"main.doc_no": str(doc.get("doc_id", "")),
+		"main.doc_no": str(clue["batch_code"]),
 		"main.date": str(doc.get("ym", "")),
-		"main.unit": get_faction_label(str(doc.get("faction_id", "")), lang),
-		"main.station": get_theater_label(str(doc.get("theater", "east_center")), lang),
-		"main.demand": demand_str,
-		"main.unit_price": unit_price_str,
+		"main.unit": str(clue["unit_code"]),
+		"main.station": str(clue["station_main"]),
+		"main.demand": "%d 千噸" % int(clue["fuel_main"]) if lang != "en" else "%d kt" % int(clue["fuel_main"]),
+		"main.unit_price": ("%d 百萬馬克%s" % [int(clue["price_main"]), cash_tag]) if lang != "en" else ("%d M-RM%s" % [int(clue["price_main"]), cash_tag]),
 		"main.signature": sig_pending,
 		"main.waive_stamp": waive_str,
 	}
@@ -411,6 +656,79 @@ func get_doc_field_display_map(engine: TurnEngine, doc: Dictionary, lang: String
 func format_attachment_field_display(_doc: Dictionary, field_spec: Dictionary, lang: String = "zh_tw") -> String:
 	var raw_val: String = str(field_spec.get("display_val", ""))
 	return localize_raw_tokens(raw_val, lang)
+
+
+func build_disposition_previews(engine: TurnEngine, doc: Dictionary, _doc_index: int = 0) -> Array[Dictionary]:
+	var req: Dictionary = get_inflated_doc_request(engine, doc)
+	var b_full: int = int(req.get("budget", 0))
+	var f_full: int = int(req.get("fuel", 0))
+	var a_full: int = int(req.get("ammo", 0))
+	var req_60: Dictionary = DashTypes.scale_flow_pct(req, 60)
+	var b_save_60: int = b_full - int(req_60.get("budget", 0))
+	var f_save_60: int = f_full - int(req_60.get("fuel", 0))
+	var is_cash_only: bool = bool(doc.get("cash_only", false))
+	var b_avail: int = engine.ledger.regular_cash_available if is_cash_only else engine.ledger.get_balance("budget")
+	var can_100: bool = (b_full <= b_avail) and (f_full <= engine.ledger.get_balance("fuel")) and (a_full <= engine.ledger.get_balance("ammo"))
+	var can_60: bool = (int(req_60["budget"]) <= b_avail) and (int(req_60["fuel"]) <= engine.ledger.get_balance("fuel")) and (int(req_60["ammo"]) <= engine.ledger.get_balance("ammo"))
+	return [
+		{
+			"quota_pct": 60,
+			"key": "reduce",
+			"title": "核減撥付（批 60%）",
+			"subtitle": "只給合理額度，省下差額，派系小幅不滿，前線有基本補給。",
+			"preview": "省下經費 %d 百萬馬克、燃油 %d 千噸；實給燃油 %d 千噸。" % [b_save_60, f_save_60, int(req_60["fuel"])],
+			"disabled": not can_60 and not bool(doc.get("is_event_only", false)),
+		},
+		{
+			"quota_pct": 0,
+			"key": "reject",
+			"title": "駁回並追回（批 0%）",
+			"subtitle": "整單作廢全額保住，嚴重激怒派系，該部隊零補給可能拖垮前線。",
+			"preview": "保住經費 %d 百萬馬克、燃油 %d 千噸、彈藥 %d 千噸；該部實得 0。" % [b_full, f_full, a_full],
+			"disabled": false,
+		},
+		{
+			"quota_pct": 100,
+			"key": "approve",
+			"title": "照單放行（批 100%）",
+			"subtitle": "裝沒看見全額撥付，派系滿意，國庫虧空，抽查風險上升。",
+			"preview": "支出經費 %d 百萬馬克、燃油 %d 千噸；差額不扣，抽查風險上升。" % [b_full, f_full],
+			"disabled": not can_100 and not bool(doc.get("is_event_only", false)),
+		},
+	]
+
+
+static func get_handbook_entries() -> Array[Dictionary]:
+	return [
+		{
+			"type": "超額浮報",
+			"sheets": "主申請表 ＋ 配額電報",
+			"label": "燃油需求",
+			"rule": "主表整數 ＞ 電報上限（單位：千噸）",
+			"example": "主表 60 千噸 vs 電報上限 30 千噸（多報 30 千噸）",
+		},
+		{
+			"type": "單價灌水",
+			"sheets": "主申請表 ＋ 軍需價目表",
+			"label": "核報單價",
+			"rule": "主表整數 ＞ 價目表官價（單位：百萬馬克）",
+			"example": "主表 20 百萬馬克 vs 官價 10 百萬馬克（每批多報 10）",
+		},
+		{
+			"type": "重複請領",
+			"sheets": "主申請表 ＋ 已結案底帳",
+			"label": "撥付批號",
+			"rule": "主表批號已出現在底帳且標「已領」",
+			"example": "#41-05-B12 在底帳顯示「已領」",
+		},
+		{
+			"type": "幽靈編制",
+			"sheets": "主申請表 ＋ 編制名冊",
+			"label": "受領番號",
+			"rule": "名冊標記「已撤編」或駐防戰區不符",
+			"example": "第307補充營在名冊紅字標「已撤編」",
+		},
+	]
 
 
 func build_projected_pool_preview(
@@ -465,7 +783,7 @@ func build_quota_options(engine: TurnEngine, doc: Dictionary) -> Array[Dictionar
 				var have: int = engine.ledger.regular_cash_available if (is_cash_only and pk == "budget") else engine.ledger.get_balance(pk)
 				if need > have:
 					gaps.append("%s-%d" % [pk, need - have])
-		var summary_str: String = "B:%d F:%d A:%d PU:%d TU:%d" % [
+		var summary_str: String = "經費:%d 燃油:%d 彈藥:%d 工廠產能:%d 運輸量:%d" % [
 			int(cand["budget"]), int(cand["fuel"]), int(cand["ammo"]), int(cand["pu"]), int(cand["tu"])
 		]
 		out.append({

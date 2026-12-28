@@ -12,22 +12,22 @@ ui.btn.next_turn,ui,進入下一回合 →,进入下一回合 →,Next Turn →
 ui.btn.restart,ui,重新開始戰役,重新开始战役,Start New Campaign
 ui.btn.close_compare,ui,關閉對照,关闭对照,Close Comparison
 ui.btn.view_source,ui,[查閱原始單號],[查阅原始单号],[Inspect Source Doc]
-ui.btn.inspect,ui,查核此單據 (-1 AP),查核此单据 (-1 AP),Inspect Document (-1 AP)
+ui.btn.inspect,ui,查核此單據（剩餘次數 -1）,查核此单据（剩余次数 -1）,Inspect Document (-1 Check)
 ui.btn.inspected,ui,已完成查核,已完成查核,Inspection Complete
 ui.btn.issue_note,ui,簽發期票 (+20 / T+3還22),签发期票 (+20 / T+3还22),Issue Requisition Note (+20 / 22 due)
 ui.btn.umbrella,ui,政治保護傘 (-20信任),政治保护伞 (-20信任),Political Patronage (-20 Trust)
 ui.top.turn,ui,T%d / %d · %s,T%d / %d · %s,T%d / %d · %s
 ui.top.bomb_none,ui,轟炸: 無,轰炸: 无,Raids: None
-ui.top.bomb_fmt,ui,轟炸: PU-%d%% TU-%d%%,轰炸: PU-%d%% TU-%d%%,Raids: PU-%d%% TU-%d%%
-ui.top.ap,ui,AP: %d / %d,AP: %d / %d,AP: %d / %d
+ui.top.bomb_fmt,ui,轟炸: 工廠產能-%d%% 運輸量-%d%%,轰炸: 工厂产能-%d%% 运输量-%d%%,Raids: Prod-%d%% Trans-%d%%
+ui.top.ap,ui,查核機會: 剩餘 %d / %d 次,查核机会: 剩余 %d / %d 次,Checks Left: %d / %d
 ui.top.audit_due,ui,本回合審計,本回合审计,Audit Due
 ui.top.audit_in,ui,距審計: %d 回合,距审计: %d 回合,Audit in %dT
-ui.pool.header,ui,五池總帳（期初 / 可用 / 試算 / 結餘）,五池总账（期初 / 可用 / 试算 / 结余）,5-Pool Ledger (Open/Avail/Proj/Bal)
-ui.pool.budget,ui,預算 (M-RM),预算 (M-RM),Budget (M-RM)
-ui.pool.fuel,ui,燃油 (kt),燃油 (kt),Fuel (kt)
-ui.pool.ammo,ui,彈藥 (kt),弹药 (kt),Ammo (kt)
-ui.pool.pu,ui,產能 (PU),产能 (PU),Capacity (PU)
-ui.pool.tu,ui,運力 (TU),运力 (TU),Transport (TU)
+ui.pool.header,ui,你的存量（手上有多少資源）,你的存量（手上有多少资源）,Your Stock (Available Resources)
+ui.pool.budget,ui,經費（百萬馬克）,经费（百万马克）,Funds (M-RM)
+ui.pool.fuel,ui,燃油（千噸）,燃油（千吨）,Fuel (kt)
+ui.pool.ammo,ui,彈藥（千噸）,弹药（千吨）,Ammo (kt)
+ui.pool.pu,ui,工廠產能,工厂产能,Factory Capacity
+ui.pool.tu,ui,運輸量,运输量,Transport
 ui.pool.row_fmt,ui,"%s
 期初 %d | 可用 %d | 核撥 %d | 結餘 %d","%s
 期初 %d | 可用 %d | 核拨 %d | 结余 %d","%s
@@ -41,16 +41,16 @@ ui.note.banned,ui, [禁發 %d 回合], [禁发 %d 回合], [Banned %dT]
 ui.note.refusal,ui, [拒收! 僅收現金], [拒收! 仅收现金], [Refused: Cash Only]
 ui.note.none,ui,（無流通期票）,（无流通期票）,(No outstanding notes)
 ui.note.row_fmt,ui,%s | 本金 %d | 到期 T%d | 兌付 %d | 展期 %d,%s | 本金 %d | 到期 T%d | 兑付 %d | 展期 %d,%s | Prin %d | Due T%d | Repay %d | Roll %d
-ui.log.header,ui,靜態動脈物流簡圖,静态动脉物流简图,Static Arterial Logistics
+ui.log.header,ui,前線倉庫存量（對照防區）,前线仓库存量（对照防区）,Frontline Depots
 ui.log.ruhr,ui,魯爾/西線產區,鲁尔/西线产区,Ruhr / West Works
 ui.log.berlin,ui,柏林樞紐,柏林枢纽,Berlin Hub
 ui.log.north,ui,東線北翼,东线北翼,East North
 ui.log.center,ui,東線中央,东线中央,East Center
 ui.log.south,ui,東線南翼,东线南翼,East South
-ui.log.hidden,ui,情報遭 OKH 扣留（燈號隱藏）,情报遭 OKH 扣留（灯号隐藏）,OKH intel withheld (status hidden)
-ui.log.balance,ui,可用運力結餘: %d TU（積壓 %d）,可用运力结余: %d TU（积压 %d）,Transport bal: %d TU (backlog %d)
-ui.faction.header,ui,三派系信任度 (15 / 30 / 75),三派系信任度 (15 / 30 / 75),Faction Trust (15 / 30 / 75)
-ui.faction.okh,ui,OKH 陸軍,OKH 陆军,OKH Army
+ui.log.hidden,ui,前線回報被陸軍扣留（狀態隱藏）,前线回报被陆军扣留（状态隐藏）,Army withheld depot status
+ui.log.balance,ui,剩餘運輸量: %d（積壓 %d）,剩余运输量: %d（积压 %d）,Transport left: %d (backlog %d)
+ui.faction.header,ui,各方態度（信任太低會施壓）,各方态度（信任太低会施压）,Factions (Trust Thresholds)
+ui.faction.okh,ui,陸軍司令部,陆军司令部,Army Command
 ui.faction.luftwaffe_four_year,ui,空軍 / 四年計劃,空军 / 四年计划,Luftwaffe / 4-Yr
 ui.faction.armaments,ui,軍備部,军备部,Armaments
 ui.faction.scale,ui,0   15(清洗)  30(警告/報復)    75(保護傘)  100,0   15(清洗)  30(警告/报复)    75(保护伞)  100,0  15(Purge) 30(Warn/Retal)  75(Patron) 100
@@ -68,10 +68,10 @@ ui.tab.anchors,ui,錨點檔案,锚点档案,Anchors
 ui.tab.system,ui,系統,系统,System
 ui.season.early_summer,ui,早夏,早夏,Early Summer
 ui.season.mid_summer,ui,盛夏,盛夏,Mid Summer
-ui.season.autumn_mud,ui,秋泥 (-25%運力),秋泥 (-25%运力),Autumn Mud (-25% TU)
-ui.season.early_winter,ui,初冬 (-15%運力 / +20%燃油),初冬 (-15%运力 / +20%燃油),Early Winter (-15% TU/+20% Fuel)
-ui.season.deep_winter,ui,隆冬 (-15%運力 / +20%燃油),隆冬 (-15%运力 / +20%燃油),Deep Winter (-15% TU/+20% Fuel)
-ui.season.spring_mud,ui,春泥 (-25%運力),春泥 (-25%运力),Spring Mud (-25% TU)
+ui.season.autumn_mud,ui,秋泥（運輸量-25%%）,秋泥（运输量-25%%）,Autumn Mud (-25%% Trans)
+ui.season.early_winter,ui,初冬（運輸量-15%%／燃油需求+20%%）,初冬（运输量-15%%／燃油需求+20%%）,Early Winter (-15%% Trans/+20%% Fuel)
+ui.season.deep_winter,ui,隆冬（運輸量-15%%／燃油需求+20%%）,隆冬（运输量-15%%／燃油需求+20%%）,Deep Winter (-15%% Trans/+20%% Fuel)
+ui.season.spring_mud,ui,春泥（運輸量-25%%）,春泥（运输量-25%%）,Spring Mud (-25%% Trans)
 ui.doctype.frontline_supply,ui,前線補給,前线补给,Frontline Supply
 ui.doctype.industry_procurement,ui,軍工採購,军工采购,Procurement
 ui.doctype.civilian_project,ui,民生專案,民生专案,Civilian Project
@@ -145,11 +145,11 @@ Secret File: Altered %d / Defied %d"
 ui.ending.anchors_hdr,ui,六份具名錨點封卷,六份具名锚点封卷,Six Named Anchor Dossiers
 ui.col.type,ui,類型,类型,Type
 ui.col.faction,ui,派系,派系,Faction
-ui.col.budget,ui,預算,预算,Budget
+ui.col.budget,ui,經費,经费,Funds
 ui.col.fuel,ui,燃油,燃油,Fuel
 ui.col.ammo,ui,彈藥,弹药,Ammo
-ui.col.pu,ui,產能,产能,PU
-ui.col.tu,ui,運力,运力,TU
+ui.col.pu,ui,工廠產能,工厂产能,Capacity
+ui.col.tu,ui,運輸量,运输量,Transport
 ui.msg.turn_started,ui,新回合開始：請閱讀晨間簡報,新回合开始：请阅读晨间简报,Turn started: review briefing
 ui.msg.saved,ui,存檔完成,存档完成,Saved
 ui.msg.save_fail,ui,存檔失敗,存档失败,Save failed
@@ -219,9 +219,9 @@ doc.tut01.body,doc_body,中央集團軍先鋒單位請領彈藥。請先熟悉�
 doc.tut02.title,doc_title,北方油料補給,北方油料补给,Northern Fuel Supply
 doc.tut02.body,doc_body,北翼機動單位同步請領燃油與車皮。當期運力不足時須自行權衡配額檔位。,北翼机动单位同步请领燃油与车皮。当期运力不足时须自行权衡配额档位。,Northern mobile units request fuel and railcars. Balance tight transport slots via quota tiers.
 doc.tut03.title,doc_title,虛報損耗教學單,虚报损耗教学单,Static Loss Example
-doc.tut03.body,doc_body,副手標記該部長期駐守後方卻申報高戰損。花費 1 AP 查核後可揭露靜止虛報。,副手标记该部长期驻守后方却申报高战损。花费 1 AP 查核后可揭露静止虚报。,Deputy flags high loss claims from a static rear unit. Spend 1 AP to uncover inflated billing.
+doc.tut03.body,doc_body,副手標記該部長期駐守後方卻申報高戰損。花費 1 次查核機會即可揭露靜止虛報。,副手标记该部长期驻守后方却申报高战损。花费 1 次查核机会即可揭露静止虚报。,Deputy flags high loss claims from a static rear unit. Spend 1 AP to uncover inflated billing.
 doc.tut04.title,doc_title,戰車過度改良,战车过度改良,Overdesigned Tank BOM
-doc.tut04.body,doc_body,試製車體耗用過高精密工時。查核後可勾選強制降規，產能消耗壓回 25 PU。,试制车体耗用过高精密工时。查核后可勾选强制降规，产能消耗压回 25 PU。,Prototype hull burns excess machining hours. Inspect to enable Mandatory De-specification (25 PU).
+doc.tut04.body,doc_body,試製車體耗用過高精密工時。查核後可勾選強制降規，工廠產能消耗壓回 25。,试制车体耗用过高精密工时。查核后可勾选强制降规，工厂产能消耗压回 25。,Prototype hull burns excess machining hours. Inspect to enable Mandatory De-specification (25 PU).
 doc.cnd01.title,doc_title,止血：民用鐵路搶修,止血：民用铁路抢修,Stopgap: Civil Rail Crew
 doc.cnd01.body,doc_body,抽調民用鐵路班組搶修東線。未來 3 回合運力 +15%，但加速後方民生斷裂。,抽调民用铁路班组抢修东线。未来 3 回合运力 +15%，但加速后方民生断裂。,"Draft civil rail crews east: +15% TU for 3 turns, permanently straining the rear town grid."
 doc.cnd02.title,doc_title,止血：魯爾防空網,止血：鲁尔防空网,Stopgap: Ruhr Flak Ring
@@ -237,7 +237,7 @@ doc.cnd06.body,doc_body,為彌補前線運力缺口，抽調後方醫療與民�
 doc.cnd07.title,doc_title,共犯鏈 B：民煤中斷,共犯链 B：民煤中断,Complicity B: Coal Cutoff
 doc.cnd07.body,doc_body,數座城鎮醫院與供暖站回報連續斷煤，要求查明原車皮去向。,数座城镇医院与供暖站回报连续断煤，要求查明原车皮去向。,Municipal clinics and heating stations report sustained coal cutoff; trace the diverted wagon IDs.
 doc.cnd08.title,doc_title,共犯鏈 C：工廠拆遷,共犯链 C：工厂拆迁,Complicity C: Plant Transfer
-doc.cnd08.body,doc_body,指令拆遷占領區小型機加工廠設備，可短期增加 12 PU 產能。,指令拆迁占领区小型机加工厂设备，可短期增加 12 PU 产能。,Dismantle occupied-zone machine shops to add +12 PU short-term capacity to domestic plants.
+doc.cnd08.body,doc_body,指令拆遷占領區小型機加工廠設備，可短期增加 12 工廠產能。,指令拆迁占领区小型机加工厂设备，可短期增加 12 工厂产能。,Dismantle occupied-zone machine shops to add +12 PU short-term capacity to domestic plants.
 doc.cnd09.title,doc_title,共犯鏈 C：懲處回執,共犯链 C：惩处回执,Complicity C: Seizure Receipt
 doc.cnd09.body,doc_body,拆遷回執顯示設備搬運伴隨強制扣押紀錄；總工程師拒絕驗收該批機具。,拆迁回执显示设备搬运伴随强制扣押纪录；总工程师拒绝验收该批机具。,Seizure receipts document coerced dismantling; the chief engineer refuses to certify the tools.
 doc.cnd10.title,doc_title,衝突：無憑據調撥,冲突：无凭据调拨,Conflict: Unvouched Transfer
@@ -356,7 +356,7 @@ rpt.tut02.bur,report,教學單據：運力不足時須縮減次要單據。,教�
 rpt.tut03.bur,report,教學單據已歸檔。,教学单据已归档。,Tutorial order archived.
 rpt.tut03.ins,report,查核成功：靜止單位虛報損耗已標記。,查核成功：静止单位虚报损耗已标记。,Inspected: static unit inflated loss confirmed.
 rpt.tut04.bur,report,教學軍工單已處理。,教学军工单已处理。,Tutorial procurement processed.
-rpt.tut04.dng,report,強制降規生效：產能耗用壓回 25 PU。,强制降规生效：产能耗用压回 25 PU。,De-specification active: draw cut to 25 PU.
+rpt.tut04.dng,report,強制降規生效：工廠產能耗用壓回 25。,强制降规生效：工厂产能耗用压回 25。,De-specification active: draw cut to 25 PU.
 rpt.cnd01.bur,report,民用鐵路班組已調往東線搶修。,民用铁路班组已调往东线抢修。,Civil rail crews dispatched east for repairs.
 rpt.cnd01.civ,report,地方貨運停擺，冬季儲煤進度受阻。,地方货运停摆，冬季储煤进度受阻。,Local freight halted; winter coal stockpiling stalls.
 rpt.cnd02.bur,report,魯爾防空網增補已登錄。,鲁尔防空网增补已登录。,Ruhr flak ring reinforcement logged.
@@ -417,7 +417,7 @@ anc.rail_station_master.msg_survived,anchor_msg,韋伯於線路徹底封閉前�
 anc.rail_station_master.end_stable,anchor_end,檔案封存：韋伯的高效調度維持了東線動脈。帳本上每條綠燈紀錄都連著數張被排擠的民運單。,档案封存：韦伯的高效调度维持了东线动脉。账本上每条绿灯记录都连着数张被排挤的民运单。,Dossier sealed: Weber kept eastern arteries green. Every clear route displaced civic freight slips.
 anc.rail_station_master.end_strained,anchor_end,檔案封存：寬軌換裝與泥濘拖慢了他的節奏，但舊調度板記錄了每一次無聲的延誤。,档案封存：宽轨换装与泥泞拖慢了他的节奏，但旧调度板记录了每一次无声的延误。,Dossier sealed: Gauge gaps and mud slowed his yard; his slate logs every silent delay.
 anc.rail_station_master.end_critical,anchor_end,檔案封存：連年超負荷運轉後，樞紐在轟炸中縮減為單線臨時月台。,档案封存：连年超负荷运转后，枢纽在轰炸中缩减为单线临时月台。,Dossier sealed: Years of overload reduced the hub to a single bombed platform.
-anc.rail_station_master.end_lost,anchor_end,檔案終止，下落不明。最後一張站務清單記載：待運積壓 90 TU。,档案终止，下落不明。最后一张站务清单记载：待运积压 90 TU。,"File terminated, whereabouts unknown. Final sheet reads: backlog 90 TU pending."
+anc.rail_station_master.end_lost,anchor_end,檔案終止，下落不明。最後一張站務清單記載：待運積壓 90 運輸量。,档案终止，下落不明。最后一张站务清单记载：待运积压 90 运输量。,"File terminated, whereabouts unknown. Final sheet reads: backlog 90 TU pending."
 anc.rail_station_master.end_survived,anchor_end,檔案封存：在最後的撤退窗口裡，韋伯把調度表留給西行列車，帶著私印離開了車站。,档案封存：在最后的撤退窗口里，韦伯把调度表留给西行列车，带着私印离开了车站。,"Dossier sealed: In the final window, Weber routed westbound trains and stepped off with his seal."
 anc.deputy_auditor.role,anchor_role,稽核副手・林德納,稽核副手・林德纳,Deputy Auditor Lindner
 anc.deputy_auditor.profile,anchor_profile,年輕稽核副手，熟悉所有帳冊條例。教學便條出自其手，堅守帳面誠實原則。,年轻稽核副手，熟悉所有账册条例。教学便条出自其手，坚守账面诚实原则。,Junior deputy auditor who knows every ledger rule. Author of the desk notes and stickler for clean books.
