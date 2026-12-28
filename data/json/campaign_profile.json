@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "profile_id": "mvp_default",
+  "calendar_config": {
+    "months_per_turn": 2,
+    "total_turns": 24,
+    "audit_interval_turns": 3,
+    "note_maturity_turns": 3,
+    "start_ym": "1941-05"
+  },
+  "modifiers": {
+    "base_ap": 2,
+    "fixed_slots_per_turn": 4,
+    "floating_slot_chance_pct": 50,
+    "trust_init": 55,
+    "trust_min": 0,
+    "trust_max": 100,
+    "dark_edit_pct": 7,
+    "extreme_disobey_pct": 15,
+    "blackmail_cap": 3,
+    "blackmail_trust_cost": 8,
+    "umbrella_trust_threshold": 75,
+    "umbrella_trust_cost": 20,
+    "scapegoat_dev_reduction": 10,
+    "commendation_dev_reduction": 3,
+    "false_accusation_trust_penalty": 10,
+    "note_face_value": 20,
+    "note_cap_per_turn": 40,
+    "note_repayment": 22,
+    "note_rollover_dev_pct": 5,
+    "note_refusal_dev_pct": 4,
+    "note_refusal_threshold": 100,
+    "audit_pass_max_pct": 5,
+    "audit_reprimand_max_pct": 12,
+    "audit_investigation_max_pct": 20,
+    "audit_ban_notes_turns": 3,
+    "template_repeat_cooldown_turns": 4,
+    "despair_trust_penalty_divisor": 2,
+    "inflation_ladder": [
+      {"max_outstanding": 40, "pct": 0, "refusal": false},
+      {"max_outstanding": 60, "pct": 15, "refusal": false},
+      {"max_outstanding": 80, "pct": 35, "refusal": false},
+      {"max_outstanding": 999999, "pct": 60, "refusal": true}
+    ],
+    "quota_tiers": [100, 60, 30, 0]
+  }
+}

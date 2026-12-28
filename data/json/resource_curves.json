@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "pools": {
+    "budget": {
+      "pool_id": "budget",
+      "unit": "M-RM",
+      "carry_over": true,
+      "initial_stock": 60,
+      "inflow_by_phase": {
+        "phase_1": 100,
+        "phase_2": 85,
+        "phase_3": 60
+      },
+      "notes": "Plan 4.2 fiscal budget with war notes"
+    },
+    "fuel": {
+      "pool_id": "fuel",
+      "unit": "kt",
+      "carry_over": true,
+      "initial_stock": 80,
+      "inflow_by_phase": {
+        "phase_1": 90,
+        "phase_2": 70,
+        "phase_3": 35
+      },
+      "notes": "Plan 4.2 fuel stock"
+    },
+    "ammo": {
+      "pool_id": "ammo",
+      "unit": "kt",
+      "carry_over": true,
+      "initial_stock": 100,
+      "inflow_by_phase": {
+        "phase_1": 110,
+        "phase_2": 95,
+        "phase_3": 55
+      },
+      "notes": "Plan 4.2 ammo stock"
+    },
+    "pu": {
+      "pool_id": "pu",
+      "unit": "PU",
+      "carry_over": false,
+      "initial_stock": 0,
+      "inflow_by_phase": {
+        "phase_1": 90,
+        "phase_2": 105,
+        "phase_3": 55
+      },
+      "notes": "Plan 4.2 industrial capacity flow"
+    },
+    "tu": {
+      "pool_id": "tu",
+      "unit": "TU",
+      "carry_over": false,
+      "initial_stock": 0,
+      "inflow_by_phase": {
+        "phase_1": 95,
+        "phase_2": 80,
+        "phase_3": 45
+      },
+      "notes": "Plan 4.2 transport capacity flow"
+    }
+  }
+}

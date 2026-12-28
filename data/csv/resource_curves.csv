@@ -1,0 +1,6 @@
+pool_id,unit,carry_over,initial_stock,phase_1_inflow,phase_2_inflow,phase_3_inflow,notes
+budget,M-RM,1,60,100,85,60,Plan 4.2 fiscal budget with war notes
+fuel,kt,1,80,90,70,35,Plan 4.2 fuel stock
+ammo,kt,1,100,110,95,55,Plan 4.2 ammo stock
+pu,PU,0,0,90,105,55,Plan 4.2 industrial capacity flow
+tu,TU,0,0,95,80,45,Plan 4.2 transport capacity flow

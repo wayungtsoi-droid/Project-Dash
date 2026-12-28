@@ -1,0 +1,631 @@
+#!/usr/bin/env python3
+"""CSV -> JSON compiler and strict schema validator for Project-Dash (S1).
+
+Validates all 6 master CSV tables:
+  - campaign_calendar.csv
+  - resource_curves.csv
+  - doc_templates.csv
+  - handwritten_orders.csv
+  - faction_rules.csv
+  - anchors.csv
+
+On any validation error, prints file name and 1-indexed CSV line number and exits non-zero.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+INT_RE = re.compile(r"^-?\d+$")
+YM_RE = re.compile(r"^(\d{4})-(\d{2})$")
+INT64_MIN = -(1 << 63)
+INT64_MAX = (1 << 63) - 1
+
+VALID_POOLS = {"budget", "fuel", "ammo", "pu", "tu"}
+VALID_SEASONS = {
+    "early_summer",
+    "mid_summer",
+    "autumn_mud",
+    "early_winter",
+    "deep_winter",
+    "spring_mud",
+}
+VALID_ACTS = {"act_1", "act_2", "act_3", "act_4"}
+VALID_PHASES = {"phase_1", "phase_2", "phase_3"}
+VALID_DOC_TYPES = {
+    "frontline_supply",
+    "industry_procurement",
+    "civilian_project",
+    "faction_directive",
+}
+VALID_FLAW_TYPES = {
+    "none",
+    "static_inflated",
+    "duplicate_claim",
+    "overdesign",
+    "black_market",
+}
+VALID_INFLATION_TIERS = {"low", "mid", "high"}
+VALID_THEATERS = {
+    "east_center",
+    "east_north",
+    "east_south",
+    "west_front",
+    "ruhr",
+    "silesia",
+    "rear_reich",
+}
+VALID_ORDER_KINDS = {"fixed_history", "tutorial", "conditional"}
+VALID_SLOT_KINDS = {"fixed", "floating"}
+VALID_AGGREGATION_MODES = {"weighted_quota", "action_based"}
+VALID_RETALIATION_POOLS = {"intel", "fuel", "pu", "ammo", "budget", "tu"}
+VALID_ANCHOR_STATES = {"stable", "strained", "critical", "lost", "survived"}
+VALID_STATUS = {"placeholder", "draft", "locked"}
+
+
+class ValidationErrorCollector:
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+
+    def add(self, filename: str, line_no: int | None, message: str) -> None:
+        if line_no is None:
+            self.errors.append(f"[ERROR] {filename}: {message}")
+        else:
+            self.errors.append(f"[ERROR] {filename}:line {line_no}: {message}")
+
+    def has_errors(self) -> bool:
+        return len(self.errors) > 0
+
+
+def parse_int(
+    raw: str,
+    filename: str,
+    line_no: int,
+    field: str,
+    errs: ValidationErrorCollector,
+    min_val: int | None = None,
+    max_val: int | None = None,
+) -> int:
+    val_str = raw.strip()
+    if not INT_RE.match(val_str):
+        errs.add(filename, line_no, f"field '{field}' must be an integer, got {raw!r}")
+        return 0
+    val = int(val_str)
+    if val < INT64_MIN or val > INT64_MAX:
+        errs.add(filename, line_no, f"field '{field}' overflows 64-bit integer: {val}")
+        return 0
+    if min_val is not None and val < min_val:
+        errs.add(filename, line_no, f"field '{field}' must be >= {min_val}, got {val}")
+    if max_val is not None and val > max_val:
+        errs.add(filename, line_no, f"field '{field}' must be <= {max_val}, got {val}")
+    return val
+
+
+def parse_bool_int(
+    raw: str,
+    filename: str,
+    line_no: int,
+    field: str,
+    errs: ValidationErrorCollector,
+) -> bool:
+    v = parse_int(raw, filename, line_no, field, errs, 0, 1)
+    return v == 1
+
+
+def parse_enum(
+    raw: str,
+    allowed: set[str],
+    filename: str,
+    line_no: int,
+    field: str,
+    errs: ValidationErrorCollector,
+) -> str:
+    val = raw.strip()
+    if val not in allowed:
+        errs.add(
+            filename,
+            line_no,
+            f"field '{field}' invalid enum value {val!r}; allowed={sorted(allowed)}",
+        )
+    return val
+
+
+def read_csv_rows(
+    path: Path,
+    required_cols: list[str],
+    errs: ValidationErrorCollector,
+) -> list[tuple[int, dict[str, str]]]:
+    filename = path.name
+    if not path.is_file():
+        errs.add(filename, None, f"missing required CSV file: {path}")
+        return []
+    rows: list[tuple[int, dict[str, str]]] = []
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            errs.add(filename, 1, "CSV file is empty or missing header row")
+            return []
+        missing_cols = [c for c in required_cols if c not in reader.fieldnames]
+        if missing_cols:
+            errs.add(filename, 1, f"missing required columns: {missing_cols}")
+            return []
+        for idx, row in enumerate(reader, start=2):
+            if None in row or any(row.get(c) is None for c in required_cols):
+                errs.add(filename, idx, "row has wrong number of columns")
+                continue
+            rows.append((idx, row))
+    return rows
+
+
+def check_unique_pk(
+    rows: list[tuple[int, dict[str, str]]],
+    pk_col: str,
+    filename: str,
+    errs: ValidationErrorCollector,
+) -> None:
+    seen: dict[str, int] = {}
+    for line_no, row in rows:
+        pk = row[pk_col].strip()
+        if not pk:
+            errs.add(filename, line_no, f"primary key '{pk_col}' cannot be empty")
+            continue
+        if pk in seen:
+            errs.add(
+                filename,
+                line_no,
+                f"duplicate primary key '{pk_col}'={pk!r} (first seen at line {seen[pk]})",
+            )
+        else:
+            seen[pk] = line_no
+
+
+def add_months(year: int, month: int, delta: int) -> tuple[int, int]:
+    total = year * 12 + (month - 1) + delta
+    return total // 12, (total % 12) + 1
+
+
+def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]:
+    errs = ValidationErrorCollector()
+
+    # 1. campaign_calendar.csv
+    cal_file = "campaign_calendar.csv"
+    cal_cols = [
+        "turn_index",
+        "ym",
+        "end_ym",
+        "year",
+        "start_month",
+        "end_month",
+        "months_per_turn",
+        "season",
+        "act_id",
+        "phase_id",
+        "is_audit_turn",
+        "east_tu_penalty_pct",
+        "winter_tu_penalty_pct",
+        "winter_demand_bonus_pct",
+        "bombing_active",
+        "despair_mode",
+    ]
+    cal_raw = read_csv_rows(csv_dir / cal_file, cal_cols, errs)
+    check_unique_pk(cal_raw, "turn_index", cal_file, errs)
+    check_unique_pk(cal_raw, "ym", cal_file, errs)
+    cal_turns: list[dict[str, Any]] = []
+    valid_yms: set[str] = set()
+    phase_counts = {"phase_1": 0, "phase_2": 0, "phase_3": 0}
+    season_cycle = [
+        "early_summer",
+        "mid_summer",
+        "autumn_mud",
+        "early_winter",
+        "deep_winter",
+        "spring_mud",
+    ]
+
+    if len(cal_raw) != 24:
+        errs.add(cal_file, None, f"expected 24 turns, got {len(cal_raw)}")
+
+    expected_y, expected_m = 1941, 5
+    for idx, (line_no, r) in enumerate(cal_raw):
+        turn_index = parse_int(r["turn_index"], cal_file, line_no, "turn_index", errs, 1, 24)
+        year = parse_int(r["year"], cal_file, line_no, "year", errs, 1941, 1945)
+        start_month = parse_int(r["start_month"], cal_file, line_no, "start_month", errs, 1, 12)
+        end_month = parse_int(r["end_month"], cal_file, line_no, "end_month", errs, 1, 12)
+        months_per_turn = parse_int(r["months_per_turn"], cal_file, line_no, "months_per_turn", errs, 1, 12)
+        ym = r["ym"].strip()
+        end_ym = r["end_ym"].strip()
+        season = parse_enum(r["season"], VALID_SEASONS, cal_file, line_no, "season", errs)
+        act_id = parse_enum(r["act_id"], VALID_ACTS, cal_file, line_no, "act_id", errs)
+        phase_id = parse_enum(r["phase_id"], VALID_PHASES, cal_file, line_no, "phase_id", errs)
+        is_audit_turn = parse_bool_int(r["is_audit_turn"], cal_file, line_no, "is_audit_turn", errs)
+        east_tu_penalty_pct = parse_int(r["east_tu_penalty_pct"], cal_file, line_no, "east_tu_penalty_pct", errs, 0, 100)
+        winter_tu_penalty_pct = parse_int(r["winter_tu_penalty_pct"], cal_file, line_no, "winter_tu_penalty_pct", errs, 0, 100)
+        winter_demand_bonus_pct = parse_int(r["winter_demand_bonus_pct"], cal_file, line_no, "winter_demand_bonus_pct", errs, 0, 100)
+        bombing_active = parse_bool_int(r["bombing_active"], cal_file, line_no, "bombing_active", errs)
+        despair_mode = parse_bool_int(r["despair_mode"], cal_file, line_no, "despair_mode", errs)
+
+        if turn_index != idx + 1:
+            errs.add(cal_file, line_no, f"expected sequential turn_index {idx + 1}, got {turn_index}")
+        if months_per_turn != 2:
+            errs.add(cal_file, line_no, f"expected months_per_turn=2 for bi-monthly calendar, got {months_per_turn}")
+
+        exp_ym = f"{expected_y:04d}-{expected_m:02d}"
+        end_y, end_m = add_months(expected_y, expected_m, 1)
+        exp_end_ym = f"{end_y:04d}-{end_m:02d}"
+        if ym != exp_ym or year != expected_y or start_month != expected_m:
+            errs.add(cal_file, line_no, f"expected bi-monthly start {exp_ym}, got ym={ym!r} ({year}-{start_month:02d})")
+        if end_ym != exp_end_ym or end_month != end_m:
+            errs.add(cal_file, line_no, f"expected bi-monthly end {exp_end_ym}, got end_ym={end_ym!r} (end_month={end_month})")
+        if season != season_cycle[idx % 6]:
+            errs.add(cal_file, line_no, f"expected season {season_cycle[idx % 6]!r}, got {season!r}")
+        if is_audit_turn != (turn_index % 3 == 0):
+            errs.add(cal_file, line_no, f"is_audit_turn mismatch at turn {turn_index}: expected {turn_index % 3 == 0}")
+
+        if phase_id in phase_counts:
+            phase_counts[phase_id] += 1
+        valid_yms.add(ym)
+        expected_y, expected_m = add_months(expected_y, expected_m, 2)
+
+        cal_turns.append({
+            "turn_index": turn_index,
+            "ym": ym,
+            "end_ym": end_ym,
+            "year": year,
+            "start_month": start_month,
+            "end_month": end_month,
+            "months_per_turn": months_per_turn,
+            "season": season,
+            "act_id": act_id,
+            "phase_id": phase_id,
+            "is_audit_turn": is_audit_turn,
+            "east_tu_penalty_pct": east_tu_penalty_pct,
+            "winter_tu_penalty_pct": winter_tu_penalty_pct,
+            "winter_demand_bonus_pct": winter_demand_bonus_pct,
+            "bombing_active": bombing_active,
+            "despair_mode": despair_mode,
+        })
+
+    if phase_counts != {"phase_1": 10, "phase_2": 6, "phase_3": 8}:
+        errs.add(cal_file, None, f"phase coverage must be 10+6+8, got {phase_counts}")
+
+    # 2. resource_curves.csv
+    rc_file = "resource_curves.csv"
+    rc_cols = [
+        "pool_id",
+        "unit",
+        "carry_over",
+        "initial_stock",
+        "phase_1_inflow",
+        "phase_2_inflow",
+        "phase_3_inflow",
+        "notes",
+    ]
+    rc_raw = read_csv_rows(csv_dir / rc_file, rc_cols, errs)
+    check_unique_pk(rc_raw, "pool_id", rc_file, errs)
+    if len(rc_raw) != 5:
+        errs.add(rc_file, None, f"expected 5 resource pools, got {len(rc_raw)}")
+    resource_pools: dict[str, dict[str, Any]] = {}
+    for line_no, r in rc_raw:
+        pool_id = parse_enum(r["pool_id"], VALID_POOLS, rc_file, line_no, "pool_id", errs)
+        carry_over = parse_bool_int(r["carry_over"], rc_file, line_no, "carry_over", errs)
+        initial_stock = parse_int(r["initial_stock"], rc_file, line_no, "initial_stock", errs, 0)
+        p1 = parse_int(r["phase_1_inflow"], rc_file, line_no, "phase_1_inflow", errs, 0)
+        p2 = parse_int(r["phase_2_inflow"], rc_file, line_no, "phase_2_inflow", errs, 0)
+        p3 = parse_int(r["phase_3_inflow"], rc_file, line_no, "phase_3_inflow", errs, 0)
+        resource_pools[pool_id] = {
+            "pool_id": pool_id,
+            "unit": r["unit"].strip(),
+            "carry_over": carry_over,
+            "initial_stock": initial_stock,
+            "inflow_by_phase": {
+                "phase_1": p1,
+                "phase_2": p2,
+                "phase_3": p3,
+            },
+            "notes": r["notes"].strip(),
+        }
+    if set(resource_pools.keys()) != VALID_POOLS:
+        errs.add(rc_file, None, f"resource pools must be exactly {sorted(VALID_POOLS)}, got {sorted(resource_pools.keys())}")
+
+    # 3. faction_rules.csv
+    fr_file = "faction_rules.csv"
+    fr_cols = [
+        "faction_id",
+        "aggregation_mode",
+        "trust_init",
+        "trust_min",
+        "trust_max",
+        "warn_min",
+        "warn_max",
+        "retaliate_min",
+        "retaliate_max",
+        "purge_below",
+        "purge_consecutive_turns",
+        "quota_100_delta",
+        "quota_60_delta",
+        "quota_30_delta",
+        "quota_0_delta",
+        "expose_fraud_delta",
+        "approve_uninspected_delta",
+        "audit_by_rule_delta",
+        "expose_black_market_delta",
+        "force_downgrade_delta",
+        "approve_overdesign_delta",
+        "retaliation_pool",
+        "retaliation_cut_pct",
+    ]
+    fr_raw = read_csv_rows(csv_dir / fr_file, fr_cols, errs)
+    check_unique_pk(fr_raw, "faction_id", fr_file, errs)
+    if len(fr_raw) != 3:
+        errs.add(fr_file, None, f"expected 3 factions, got {len(fr_raw)}")
+    factions: dict[str, dict[str, Any]] = {}
+    for line_no, r in fr_raw:
+        fid = r["faction_id"].strip()
+        agg = parse_enum(r["aggregation_mode"], VALID_AGGREGATION_MODES, fr_file, line_no, "aggregation_mode", errs)
+        ret_pool = parse_enum(r["retaliation_pool"], VALID_RETALIATION_POOLS, fr_file, line_no, "retaliation_pool", errs)
+        factions[fid] = {
+            "faction_id": fid,
+            "aggregation_mode": agg,
+            "trust_init": parse_int(r["trust_init"], fr_file, line_no, "trust_init", errs, 0, 100),
+            "trust_min": parse_int(r["trust_min"], fr_file, line_no, "trust_min", errs, 0, 100),
+            "trust_max": parse_int(r["trust_max"], fr_file, line_no, "trust_max", errs, 0, 100),
+            "warn_min": parse_int(r["warn_min"], fr_file, line_no, "warn_min", errs, 0, 100),
+            "warn_max": parse_int(r["warn_max"], fr_file, line_no, "warn_max", errs, 0, 100),
+            "retaliate_min": parse_int(r["retaliate_min"], fr_file, line_no, "retaliate_min", errs, 0, 100),
+            "retaliate_max": parse_int(r["retaliate_max"], fr_file, line_no, "retaliate_max", errs, 0, 100),
+            "purge_below": parse_int(r["purge_below"], fr_file, line_no, "purge_below", errs, 0, 100),
+            "purge_consecutive_turns": parse_int(r["purge_consecutive_turns"], fr_file, line_no, "purge_consecutive_turns", errs, 1, 10),
+            "quota_deltas": {
+                "100": parse_int(r["quota_100_delta"], fr_file, line_no, "quota_100_delta", errs, -100, 100),
+                "60": parse_int(r["quota_60_delta"], fr_file, line_no, "quota_60_delta", errs, -100, 100),
+                "30": parse_int(r["quota_30_delta"], fr_file, line_no, "quota_30_delta", errs, -100, 100),
+                "0": parse_int(r["quota_0_delta"], fr_file, line_no, "quota_0_delta", errs, -100, 100),
+            },
+            "action_deltas": {
+                "expose_fraud": parse_int(r["expose_fraud_delta"], fr_file, line_no, "expose_fraud_delta", errs, -100, 100),
+                "approve_uninspected": parse_int(r["approve_uninspected_delta"], fr_file, line_no, "approve_uninspected_delta", errs, -100, 100),
+                "audit_by_rule": parse_int(r["audit_by_rule_delta"], fr_file, line_no, "audit_by_rule_delta", errs, -100, 100),
+                "expose_black_market": parse_int(r["expose_black_market_delta"], fr_file, line_no, "expose_black_market_delta", errs, -100, 100),
+                "force_downgrade": parse_int(r["force_downgrade_delta"], fr_file, line_no, "force_downgrade_delta", errs, -100, 100),
+                "approve_overdesign": parse_int(r["approve_overdesign_delta"], fr_file, line_no, "approve_overdesign_delta", errs, -100, 100),
+            },
+            "retaliation_pool": ret_pool,
+            "retaliation_cut_pct": parse_int(r["retaliation_cut_pct"], fr_file, line_no, "retaliation_cut_pct", errs, 0, 100),
+        }
+    valid_factions = set(factions.keys())
+
+    # 4. anchors.csv
+    anc_file = "anchors.csv"
+    anc_cols = [
+        "anchor_id",
+        "role_key",
+        "primary_doc_scope",
+        "initial_state",
+        "max_turning_points",
+        "ending_count_min",
+        "conflict_partner_id",
+        "text_key_prefix",
+        "status",
+    ]
+    anc_raw = read_csv_rows(csv_dir / anc_file, anc_cols, errs)
+    check_unique_pk(anc_raw, "anchor_id", anc_file, errs)
+    if len(anc_raw) != 6:
+        errs.add(anc_file, None, f"expected 6 anchors, got {len(anc_raw)}")
+    anchors: list[dict[str, Any]] = []
+    valid_anchors: set[str] = {r["anchor_id"].strip() for _, r in anc_raw if r["anchor_id"].strip()}
+    for line_no, r in anc_raw:
+        aid = r["anchor_id"].strip()
+        partner = r["conflict_partner_id"].strip()
+        if partner != "none" and partner not in valid_anchors:
+            errs.add(anc_file, line_no, f"conflict_partner_id {partner!r} not found in anchors")
+        anchors.append({
+            "anchor_id": aid,
+            "role_key": r["role_key"].strip(),
+            "primary_doc_scope": r["primary_doc_scope"].strip(),
+            "initial_state": parse_enum(r["initial_state"], VALID_ANCHOR_STATES, anc_file, line_no, "initial_state", errs),
+            "max_turning_points": parse_int(r["max_turning_points"], anc_file, line_no, "max_turning_points", errs, 1, 10),
+            "ending_count_min": parse_int(r["ending_count_min"], anc_file, line_no, "ending_count_min", errs, 1, 10),
+            "conflict_partner_id": partner,
+            "text_key_prefix": r["text_key_prefix"].strip(),
+            "status": parse_enum(r["status"], VALID_STATUS, anc_file, line_no, "status", errs),
+        })
+
+    # 5. doc_templates.csv
+    tpl_file = "doc_templates.csv"
+    tpl_cols = [
+        "template_id",
+        "doc_type",
+        "faction_id",
+        "theater",
+        "season_scope",
+        "flaw_type",
+        "inflation_tier",
+        "req_budget",
+        "req_fuel",
+        "req_ammo",
+        "req_pu",
+        "req_tu",
+        "is_floating_slot",
+        "anchor_id",
+        "text_key",
+        "status",
+    ]
+    tpl_raw = read_csv_rows(csv_dir / tpl_file, tpl_cols, errs)
+    check_unique_pk(tpl_raw, "template_id", tpl_file, errs)
+    if len(tpl_raw) != 28:
+        errs.add(tpl_file, None, f"expected 28 doc templates, got {len(tpl_raw)}")
+    templates: list[dict[str, Any]] = []
+    valid_season_scope = VALID_SEASONS | {"any"}
+    for line_no, r in tpl_raw:
+        fid = r["faction_id"].strip()
+        if fid not in valid_factions:
+            errs.add(tpl_file, line_no, f"faction_id {fid!r} not found in faction_rules.csv")
+        aid = r["anchor_id"].strip()
+        if aid != "none" and aid not in valid_anchors:
+            errs.add(tpl_file, line_no, f"anchor_id {aid!r} not found in anchors.csv")
+        templates.append({
+            "template_id": r["template_id"].strip(),
+            "doc_type": parse_enum(r["doc_type"], VALID_DOC_TYPES, tpl_file, line_no, "doc_type", errs),
+            "faction_id": fid,
+            "theater": parse_enum(r["theater"], VALID_THEATERS, tpl_file, line_no, "theater", errs),
+            "season_scope": parse_enum(r["season_scope"], valid_season_scope, tpl_file, line_no, "season_scope", errs),
+            "flaw_type": parse_enum(r["flaw_type"], VALID_FLAW_TYPES, tpl_file, line_no, "flaw_type", errs),
+            "inflation_tier": parse_enum(r["inflation_tier"], VALID_INFLATION_TIERS, tpl_file, line_no, "inflation_tier", errs),
+            "request": {
+                "budget": parse_int(r["req_budget"], tpl_file, line_no, "req_budget", errs, 0),
+                "fuel": parse_int(r["req_fuel"], tpl_file, line_no, "req_fuel", errs, 0),
+                "ammo": parse_int(r["req_ammo"], tpl_file, line_no, "req_ammo", errs, 0),
+                "pu": parse_int(r["req_pu"], tpl_file, line_no, "req_pu", errs, 0),
+                "tu": parse_int(r["req_tu"], tpl_file, line_no, "req_tu", errs, 0),
+            },
+            "is_floating_slot": parse_bool_int(r["is_floating_slot"], tpl_file, line_no, "is_floating_slot", errs),
+            "anchor_id": aid,
+            "text_key": r["text_key"].strip(),
+            "status": parse_enum(r["status"], VALID_STATUS, tpl_file, line_no, "status", errs),
+        })
+
+    # 6. handwritten_orders.csv
+    hw_file = "handwritten_orders.csv"
+    hw_cols = [
+        "order_id",
+        "order_kind",
+        "trigger_ym",
+        "phase_id",
+        "act_id",
+        "slot_kind",
+        "doc_type",
+        "faction_id",
+        "anchor_id",
+        "is_flagship",
+        "is_event_only",
+        "is_extreme_order",
+        "req_budget",
+        "req_fuel",
+        "req_ammo",
+        "req_pu",
+        "req_tu",
+        "linked_order_id",
+        "text_key",
+        "status",
+    ]
+    hw_raw = read_csv_rows(csv_dir / hw_file, hw_cols, errs)
+    check_unique_pk(hw_raw, "order_id", hw_file, errs)
+    if len(hw_raw) != 44:
+        errs.add(hw_file, None, f"expected 44 handwritten orders, got {len(hw_raw)}")
+    valid_order_ids = {r["order_id"].strip() for _, r in hw_raw if r["order_id"].strip()}
+    orders: list[dict[str, Any]] = []
+    kind_counts = {"fixed_history": 0, "tutorial": 0, "conditional": 0}
+    flagship_count = 0
+    for line_no, r in hw_raw:
+        kind = parse_enum(r["order_kind"], VALID_ORDER_KINDS, hw_file, line_no, "order_kind", errs)
+        if kind in kind_counts:
+            kind_counts[kind] += 1
+        trigger_ym = r["trigger_ym"].strip()
+        if trigger_ym not in valid_yms:
+            errs.add(hw_file, line_no, f"trigger_ym {trigger_ym!r} not found in campaign_calendar.csv")
+        fid = r["faction_id"].strip()
+        if fid not in valid_factions:
+            errs.add(hw_file, line_no, f"faction_id {fid!r} not found in faction_rules.csv")
+        aid = r["anchor_id"].strip()
+        if aid != "none" and aid not in valid_anchors:
+            errs.add(hw_file, line_no, f"anchor_id {aid!r} not found in anchors.csv")
+        linked = r["linked_order_id"].strip()
+        if linked != "none" and linked not in valid_order_ids:
+            errs.add(hw_file, line_no, f"linked_order_id {linked!r} not found in handwritten_orders.csv")
+        is_flagship = parse_bool_int(r["is_flagship"], hw_file, line_no, "is_flagship", errs)
+        if is_flagship:
+            flagship_count += 1
+        orders.append({
+            "order_id": r["order_id"].strip(),
+            "order_kind": kind,
+            "trigger_ym": trigger_ym,
+            "phase_id": parse_enum(r["phase_id"], VALID_PHASES, hw_file, line_no, "phase_id", errs),
+            "act_id": parse_enum(r["act_id"], VALID_ACTS, hw_file, line_no, "act_id", errs),
+            "slot_kind": parse_enum(r["slot_kind"], VALID_SLOT_KINDS, hw_file, line_no, "slot_kind", errs),
+            "doc_type": parse_enum(r["doc_type"], VALID_DOC_TYPES, hw_file, line_no, "doc_type", errs),
+            "faction_id": fid,
+            "anchor_id": aid,
+            "is_flagship": is_flagship,
+            "is_event_only": parse_bool_int(r["is_event_only"], hw_file, line_no, "is_event_only", errs),
+            "is_extreme_order": parse_bool_int(r["is_extreme_order"], hw_file, line_no, "is_extreme_order", errs),
+            "request": {
+                "budget": parse_int(r["req_budget"], hw_file, line_no, "req_budget", errs, 0),
+                "fuel": parse_int(r["req_fuel"], hw_file, line_no, "req_fuel", errs, 0),
+                "ammo": parse_int(r["req_ammo"], hw_file, line_no, "req_ammo", errs, 0),
+                "pu": parse_int(r["req_pu"], hw_file, line_no, "req_pu", errs, 0),
+                "tu": parse_int(r["req_tu"], hw_file, line_no, "req_tu", errs, 0),
+            },
+            "linked_order_id": linked,
+            "text_key": r["text_key"].strip(),
+            "status": parse_enum(r["status"], VALID_STATUS, hw_file, line_no, "status", errs),
+        })
+
+    if kind_counts != {"fixed_history": 24, "tutorial": 4, "conditional": 16}:
+        errs.add(hw_file, None, f"order_kind breakdown must be 24/4/16, got {kind_counts}")
+    if flagship_count != 12:
+        errs.add(hw_file, None, f"expected 12 flagship orders, got {flagship_count}")
+
+    if errs.has_errors():
+        return False, errs.errors
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    outputs: dict[str, Any] = {
+        "campaign_calendar.json": {
+            "schema_version": 1,
+            "months_per_turn": 2,
+            "total_turns": len(cal_turns),
+            "audit_interval_turns": 3,
+            "note_maturity_turns": 3,
+            "start_ym": cal_turns[0]["ym"],
+            "end_ym": cal_turns[-1]["end_ym"],
+            "turns": cal_turns,
+        },
+        "resource_curves.json": {
+            "schema_version": 1,
+            "pools": resource_pools,
+        },
+        "faction_rules.json": {
+            "schema_version": 1,
+            "factions": factions,
+        },
+        "anchors.json": {
+            "schema_version": 1,
+            "anchors": anchors,
+        },
+        "doc_templates.json": {
+            "schema_version": 1,
+            "templates": templates,
+        },
+        "handwritten_orders.json": {
+            "schema_version": 1,
+            "orders": orders,
+        },
+    }
+    for name, payload in outputs.items():
+        (out_dir / name).write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    return True, [f"[OK] Compiled {len(outputs)} JSON files to {out_dir}"]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Compile and validate Project-Dash CSV tables to JSON.")
+    parser.add_argument("--csv-dir", type=Path, default=Path("data/csv"))
+    parser.add_argument("--out-dir", type=Path, default=Path("data/json"))
+    args = parser.parse_args()
+
+    ok, messages = compile_and_validate(args.csv_dir, args.out_dir)
+    for msg in messages:
+        print(msg, file=sys.stdout if ok else sys.stderr)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

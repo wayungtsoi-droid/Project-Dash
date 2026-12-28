@@ -1,0 +1,21 @@
+; Engine configuration file.
+; Project-Dash: 《二戰德軍後勤部門主管》 (Godot 4.3, Compatibility renderer)
+
+config_version=5
+
+[application]
+
+config/name="Project-Dash"
+config/description="WWII German Logistics Chief - Headless Core & Data Pipeline (S1)"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

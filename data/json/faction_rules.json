@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "factions": {
+    "okh": {
+      "faction_id": "okh",
+      "aggregation_mode": "weighted_quota",
+      "trust_init": 55,
+      "trust_min": 0,
+      "trust_max": 100,
+      "warn_min": 30,
+      "warn_max": 40,
+      "retaliate_min": 15,
+      "retaliate_max": 29,
+      "purge_below": 15,
+      "purge_consecutive_turns": 2,
+      "quota_deltas": {
+        "100": 8,
+        "60": -2,
+        "30": -6,
+        "0": -12
+      },
+      "action_deltas": {
+        "expose_fraud": -12,
+        "approve_uninspected": 0,
+        "audit_by_rule": 0,
+        "expose_black_market": 0,
+        "force_downgrade": 0,
+        "approve_overdesign": 0
+      },
+      "retaliation_pool": "intel",
+      "retaliation_cut_pct": 0
+    },
+    "luftwaffe_four_year": {
+      "faction_id": "luftwaffe_four_year",
+      "aggregation_mode": "action_based",
+      "trust_init": 55,
+      "trust_min": 0,
+      "trust_max": 100,
+      "warn_min": 30,
+      "warn_max": 40,
+      "retaliate_min": 15,
+      "retaliate_max": 29,
+      "purge_below": 15,
+      "purge_consecutive_turns": 2,
+      "quota_deltas": {
+        "100": 0,
+        "60": 0,
+        "30": 0,
+        "0": 0
+      },
+      "action_deltas": {
+        "expose_fraud": 0,
+        "approve_uninspected": 10,
+        "audit_by_rule": -5,
+        "expose_black_market": -15,
+        "force_downgrade": 0,
+        "approve_overdesign": 0
+      },
+      "retaliation_pool": "fuel",
+      "retaliation_cut_pct": 15
+    },
+    "armaments": {
+      "faction_id": "armaments",
+      "aggregation_mode": "action_based",
+      "trust_init": 55,
+      "trust_min": 0,
+      "trust_max": 100,
+      "warn_min": 30,
+      "warn_max": 40,
+      "retaliate_min": 15,
+      "retaliate_max": 29,
+      "purge_below": 15,
+      "purge_consecutive_turns": 2,
+      "quota_deltas": {
+        "100": 0,
+        "60": 0,
+        "30": 0,
+        "0": 0
+      },
+      "action_deltas": {
+        "expose_fraud": 4,
+        "approve_uninspected": 0,
+        "audit_by_rule": 0,
+        "expose_black_market": 0,
+        "force_downgrade": 8,
+        "approve_overdesign": -8
+      },
+      "retaliation_pool": "pu",
+      "retaliation_cut_pct": 15
+    }
+  }
+}

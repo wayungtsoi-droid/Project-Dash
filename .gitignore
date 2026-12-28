@@ -1,0 +1,19 @@
+# Godot 4
+.godot/
+*.translation
+export.cfg
+export_presets.cfg
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime / saves
+*.tmp
+saves/
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
