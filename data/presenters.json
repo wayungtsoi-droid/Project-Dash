@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "archetypes": {
+    "quartermaster": {
+      "id": "quartermaster",
+      "label": {"zh_tw": "基層軍需官", "zh_cn": "基层军需官", "en": "Junior Quartermaster"},
+      "pitch": 1.02,
+      "uniform_color": [0.30, 0.36, 0.28],
+      "accent_color": [0.76, 0.68, 0.42],
+      "skin_color": [0.84, 0.72, 0.60],
+      "lines": {
+        "enter": {
+          "zh_tw": "長官早，前線催得緊，煩請快批。",
+          "zh_cn": "长官早，前线催得紧，烦请快批。",
+          "en": "Morning sir, the front needs this fast."
+        },
+        "caught": {
+          "zh_tw": "這……可能是書記抄錯位數了！",
+          "zh_cn": "这……可能是书记抄错位数了！",
+          "en": "That... the clerk must have misread a digit!"
+        },
+        "clean": {
+          "zh_tw": "帳目我對了三遍，絕沒問題。",
+          "zh_cn": "账目我对了三遍，绝没问题。",
+          "en": "Checked it thrice, sir. Clean as brass."
+        },
+        "pressure": {
+          "zh_tw": "您卡這張單，卡車今晚就要停擺！",
+          "zh_cn": "您卡这张单，卡车今晚就要停摆！",
+          "en": "Hold this up and the trucks stall tonight!"
+        },
+        "resolved_approve": {
+          "zh_tw": "謝長官！我馬上讓車隊發車。",
+          "zh_cn": "谢长官！我马上让车队发车。",
+          "en": "Thank you, sir! Dispatching the convoy."
+        },
+        "resolved_reduce": {
+          "zh_tw": "砍成這樣……弟兄們只能省著燒了。",
+          "zh_cn": "砍成这样……弟兄们只能省着烧了。",
+          "en": "Cut that deep... they'll ration every drop."
+        },
+        "resolved_reject": {
+          "zh_tw": "駁回？我回去怎麼跟連長交代！",
+          "zh_cn": "驳回？我回去怎么跟连长交代！",
+          "en": "Rejected? How do I tell the captain?"
+        }
+      }
+    },
+    "wounded_rep": {
+      "id": "wounded_rep",
+      "label": {"zh_tw": "傷兵代表", "zh_cn": "伤兵代表", "en": "Wounded Rep"},
+      "pitch": 0.86,
+      "uniform_color": [0.36, 0.34, 0.32],
+      "accent_color": [0.78, 0.24, 0.22],
+      "skin_color": [0.80, 0.69, 0.59],
+      "lines": {
+        "enter": {
+          "zh_tw": "野戰醫院等著用，請多體恤。",
+          "zh_cn": "野战医院等着用，请多体恤。",
+          "en": "The field hospital is waiting, sir."
+        },
+        "caught": {
+          "zh_tw": "長官，多報一點是怕半路斷貨啊……",
+          "zh_cn": "长官，多报一点是怕半路断货啊……",
+          "en": "We padded it fearing shortages en route..."
+        },
+        "clean": {
+          "zh_tw": "這全是救命的東西，不敢瞎填。",
+          "zh_cn": "这全是救命的东西，不敢瞎填。",
+          "en": "Every crate saves lives. We don't lie."
+        },
+        "pressure": {
+          "zh_tw": "病床上還有三十多個孩子在等！",
+          "zh_cn": "病床上还有三十多个孩子在等！",
+          "en": "Thirty boys are bleeding out in cots!"
+        },
+        "resolved_approve": {
+          "zh_tw": "謝謝您……今晚能多救幾個人。",
+          "zh_cn": "谢谢您……今晚能多救几个人。",
+          "en": "Thank you... you saved lives tonight."
+        },
+        "resolved_reduce": {
+          "zh_tw": "少這一截，麻藥跟繃帶又得硬撐。",
+          "zh_cn": "少这一截，麻药跟绷带又得硬撑。",
+          "en": "With this cut, bandages run dry again."
+        },
+        "resolved_reject": {
+          "zh_tw": "連這些都不給嗎？好，我記住了。",
+          "zh_cn": "连这些都不给吗？好，我记住了。",
+          "en": "Nothing at all? I'll remember that."
+        }
+      }
+    },
+    "factory_mgr": {
+      "id": "factory_mgr",
+      "label": {"zh_tw": "工廠經理", "zh_cn": "工厂经理", "en": "Factory Manager"},
+      "pitch": 0.94,
+      "uniform_color": [0.24, 0.27, 0.34],
+      "accent_color": [0.76, 0.56, 0.26],
+      "skin_color": [0.85, 0.74, 0.62],
+      "lines": {
+        "enter": {
+          "zh_tw": "原料漲翻天，這報價已很克制。",
+          "zh_cn": "原料涨翻天，这报价已很克制。",
+          "en": "Steel is up. This quote is already fair."
+        },
+        "caught": {
+          "zh_tw": "嘿，市場價一天三變，您別太死板。",
+          "zh_cn": "嘿，市场价一天三变，您别太死板。",
+          "en": "Market prices swing daily. Don't be stiff."
+        },
+        "clean": {
+          "zh_tw": "成本明細都在這，隨時歡迎抽查。",
+          "zh_cn": "成本明细都在这，随时欢迎抽查。",
+          "en": "Cost sheets are attached. Audit freely."
+        },
+        "pressure": {
+          "zh_tw": "不給這筆錢，下週爐子全得熄火！",
+          "zh_cn": "不给这笔钱，下周炉子全得熄火！",
+          "en": "Cut this and the furnaces go cold Monday!"
+        },
+        "resolved_approve": {
+          "zh_tw": "爽快！下批產量我替您盯緊。",
+          "zh_cn": "爽快！下批产量我替您盯紧。",
+          "en": "Pleasure doing business with you, sir."
+        },
+        "resolved_reduce": {
+          "zh_tw": "嘖，這價錢我們只能改用次級料。",
+          "zh_cn": "啧，这价钱我们只能改用次级料。",
+          "en": "Tch. We'll have to swap in cheaper alloy."
+        },
+        "resolved_reject": {
+          "zh_tw": "行啊，停工報告明天送到您部長那。",
+          "zh_cn": "行啊，停工报告明天送到您部长那。",
+          "en": "Fine. My shutdown notice hits the ministry."
+        }
+      }
+    },
+    "faction_liaison": {
+      "id": "faction_liaison",
+      "label": {"zh_tw": "派系聯絡官", "zh_cn": "派系联络官", "en": "Faction Liaison"},
+      "pitch": 1.14,
+      "uniform_color": [0.22, 0.20, 0.22],
+      "accent_color": [0.72, 0.62, 0.30],
+      "skin_color": [0.83, 0.72, 0.63],
+      "lines": {
+        "enter": {
+          "zh_tw": "上面打了招呼，這單照例走個過場。",
+          "zh_cn": "上面打了招呼，这单照例走个过场。",
+          "en": "Top brass called ahead. Just rubber-stamp it."
+        },
+        "caught": {
+          "zh_tw": "審計官，有些數字不是給您細看的。",
+          "zh_cn": "审计官，有些数字不是给您细看的。",
+          "en": "Some numbers aren't meant for close looks."
+        },
+        "clean": {
+          "zh_tw": "難得今天沒挑出毛病，很好。",
+          "zh_cn": "难得今天没挑出毛病，很好。",
+          "en": "No flaws to nitpick today. Good."
+        },
+        "pressure": {
+          "zh_tw": "別忘了您的調職令就在我上司桌上！",
+          "zh_cn": "别忘了您的调职令就在我上司桌上！",
+          "en": "Your transfer order sits on my boss's desk!"
+        },
+        "resolved_approve": {
+          "zh_tw": "聰明人。上面會記得您很配合。",
+          "zh_cn": "聪明人。上面会记得您很配合。",
+          "en": "Wise choice. We remember cooperative men."
+        },
+        "resolved_reduce": {
+          "zh_tw": "您倒是挺敢砍，希望位子坐得穩。",
+          "zh_cn": "您倒是挺敢砍，希望位子坐得稳。",
+          "en": "Bold cut. Hope your chair stays steady."
+        },
+        "resolved_reject": {
+          "zh_tw": "很好，這筆帳我們會慢慢跟您算。",
+          "zh_cn": "很好，这笔账我们会慢慢跟您算。",
+          "en": "Very well. We will remember this slight."
+        }
+      }
+    }
+  },
+  "telegram_templates": {
+    "reduce_fuel": [
+      {"zh_tw": "第%d後勤營：燃油核減後，夜間巡邏車隊減半，改由馬車接駁彈藥。", "zh_cn": "第%d后勤营：燃油核减后，夜间巡逻车队减半，改由马车接驳弹药。", "en": "Depot %d: Fuel cut halved night patrols; wagons now haul shells."},
+      {"zh_tw": "東線補給線急電：本批油料按上限撥付，虛報餘額已攔截退回總庫。", "zh_cn": "东线补给线急电：本批油料按上限拨付，虚报余额已拦截退回总库。", "en": "East Wire: Fuel capped to quota; excess claim returned to reserve."}
+    ],
+    "reduce_price": [
+      {"zh_tw": "軍備稽核電：單價核減生效，本週省下的差價足夠多補一車步槍彈。", "zh_cn": "军备稽核电：单价核减生效，本周省下的差价足够多补一车步枪弹。", "en": "Audit Wire: Price trim saved enough for an extra cart of rounds."},
+      {"zh_tw": "第%d野戰醫院：繃帶核減30%%，本週截肢改以亞麻布包紮。", "zh_cn": "第%d野战医院：绷带核减30%%，本周截肢改以亚麻布包扎。", "en": "Hospital %d: Bandages cut 30%%; amputations wrapped in linen."}
+    ],
+    "reject_flaw": [
+      {"zh_tw": "憲兵隊通報：假單已駁回追回，原經辦單位連夜補交說明。", "zh_cn": "宪兵队通报：假单已驳回追回，原经办单位连夜补交说明。", "en": "MP Wire: Fraudulent order rejected; unit ordered to explain."},
+      {"zh_tw": "倉庫回執：駁回令抵達，虛報物資封存待查，申請方頗有怨言。", "zh_cn": "仓库回执：驳回令抵达，虚报物资封存待查，申请方颇有怨言。", "en": "Depot: Goods impounded under review. Unit morale grumbling."}
+    ],
+    "approve_flaw": [
+      {"zh_tw": "前線匿名電：虛報單竟順利過關，軍官俱樂部今晚多開了兩箱好酒。", "zh_cn": "前线匿名电：虚报单竟顺利过关，军官俱乐部今晚多开了两箱好酒。", "en": "Wire: Inflated order slipped through. Officers opened extra crates."},
+      {"zh_tw": "督察室備忘：本批超額撥付已列入抽查疑點，請審計官多加留意。", "zh_cn": "督察室备忘：本批超额拨付已列入抽查疑点，请审计官多加留意。", "en": "Inspector: Overpayment flagged for the next periodic audit."}
+    ],
+    "approve_clean": [
+      {"zh_tw": "前線電報：補給準時抵達，士兵今晚吃上了熱湯，士氣穩住。", "zh_cn": "前线电报：补给准时抵达，士兵今晚吃上了热汤，士气稳住。", "en": "Front Wire: Supply arrived on time. Hot soup steadied morale."},
+      {"zh_tw": "後勤回執：核對無誤，貨物已卸入前線彈藥庫。", "zh_cn": "后勤回执：核对无误，货物已卸入前线弹药库。", "en": "Depot: Verified clean. Crates unloaded at forward store."}
+    ],
+    "phone_ammo": {
+      "zh_tw": "鐵路調度電：專列優先運送砲彈，後送傷兵列車延後八小時。",
+      "zh_cn": "铁路调度电：专列优先运送炮弹，后送伤兵列车延后八小时。",
+      "en": "Rail Wire: Ammo train given priority; hospital car delayed 8h."
+    },
+    "phone_wounded": {
+      "zh_tw": "野戰醫院電：傷兵專列順利返抵後方，但前線砲火庫存見底。",
+      "zh_cn": "野战医院电：伤兵专列顺利返抵后方，但前线炮火库存见底。",
+      "en": "Hospital Wire: Wounded evacuated safely; front shells ran low."
+    },
+    "phone_ignore": {
+      "zh_tw": "總部總機紀錄：來電無人接聽，已按軍令部優先方案自動放行。",
+      "zh_cn": "总部总机记录：来电无人接听，已按军令部优先方案自动放行。",
+      "en": "Switchboard: Unanswered. Defaulted to High Command priority."
+    },
+    "bribe_accept": {
+      "zh_tw": "私人便條：東西收進抽屜了，家裡這個月能多買點煤……但有人好像看見了。",
+      "zh_cn": "私人便条：东西收进抽屉了，家里这个月能多买点煤……但有人好像看见了。",
+      "en": "Private Note: Stashed in drawer. Coal for home... but eyes watched."
+    },
+    "bribe_report": {
+      "zh_tw": "監察處回條：行賄物已封存舉報，你的清廉紀錄加一筆，對方卻記仇了。",
+      "zh_cn": "监察处回条：行贿物已封存举报，你的清廉记录加一笔，对方却记仇了。",
+      "en": "Audit Receipt: Bribe logged. Record spotless; a grudge was made."
+    }
+  },
+  "deputy_comments": [
+    {"zh_tw": "副手低聲：「今天算撐過去了，長官，桌上紅墨都快見底。」", "zh_cn": "副手低声：「今天算撑过去了，长官，桌上红墨都快见底。」", "en": "Deputy: \"Survived another day, sir. Red ink's nearly dry.\""},
+    {"zh_tw": "副手翻著帳：「前線越吵越兇，咱們這枝筆可得拿穩。」", "zh_cn": "副手翻着账：「前线越吵越凶，咱们这枝笔可得拿稳。」", "en": "Deputy: \"Front's loud today. Keep a steady hand on that pen.\""},
+    {"zh_tw": "副手收著卷宗：「您剛才蓋章那一下，整個辦公室都安靜了。」", "zh_cn": "副手收着卷宗：「您刚才盖章那一下，整个办公室都安静了。」", "en": "Deputy: \"Whole room went quiet when your stamp hit.\""}
+  ],
+  "phone_events": [
+    {
+      "id": "railcar_dilemma",
+      "title": {"zh_tw": "緊急來電：車站調度室", "zh_cn": "紧急来电：车站调度室", "en": "Urgent Call: Rail Dispatch"},
+      "body": {"zh_tw": "「審計官！只剩一列調度車皮，您決定先拉什麼？」", "zh_cn": "「审计官！只剩一列调度车皮，您决定先拉什么？」", "en": "\"Auditor! Only one railcar left. What rolls out first?\""},
+      "default_option": 0,
+      "options": [
+        {
+          "id": "ammo_first",
+          "label": {"zh_tw": "優先裝載砲彈（軍令部 +4 信任／偏差 +1%）", "zh_cn": "优先装载炮弹（军令部 +4 信任／偏差 +1%）", "en": "Prioritize Ammo (OKH +4 / Dev +1%)"},
+          "telegram_key": "phone_ammo",
+          "delta": {"trust": {"okh": 4, "speer": -2}, "deviation_pct": 1}
+        },
+        {
+          "id": "wounded_first",
+          "label": {"zh_tw": "優先後送傷兵（民生／軍備 +4 信任／軍令部 -3）", "zh_cn": "优先后送伤兵（民生／军备 +4 信任／军令部 -3）", "en": "Evacuate Wounded (Speer +4 / OKH -3)"},
+          "telegram_key": "phone_wounded",
+          "delta": {"trust": {"speer": 4, "okh": -3}, "deviation_pct": 0}
+        }
+      ]
+    },
+    {
+      "id": "fuel_divert",
+      "title": {"zh_tw": "緊急來電：防空指揮部", "zh_cn": "紧急来电：防空指挥部", "en": "Urgent Call: Air Defense"},
+      "body": {"zh_tw": "「警報響了！探照燈發電機缺油，要挪用運輸隊油槽嗎？」", "zh_cn": "「警报响了！探照灯发电机缺油，要挪用运输队油槽吗？」", "en": "\"Sirens! Searchlights need fuel. Divert convoy reserve?\""},
+      "default_option": 0,
+      "options": [
+        {
+          "id": "divert_yes",
+          "label": {"zh_tw": "立即調油給防空（空軍 +4 信任／偏差 +1%）", "zh_cn": "立即调油给防空（空军 +4 信任／偏差 +1%）", "en": "Divert to Air Def (Luftwaffe +4 / Dev +1%)"},
+          "telegram_key": "phone_ammo",
+          "delta": {"trust": {"luftwaffe_four_year": 4, "okh": -2}, "deviation_pct": 1}
+        },
+        {
+          "id": "hold_reserve",
+          "label": {"zh_tw": "死守運輸配額（軍令部 +3／空軍 -3）", "zh_cn": "死守运输配额（军令部 +3／空军 -3）", "en": "Hold Convoy Reserve (OKH +3 / Luft -3)"},
+          "telegram_key": "phone_wounded",
+          "delta": {"trust": {"okh": 3, "luftwaffe_four_year": -3}, "deviation_pct": 0}
+        }
+      ]
+    }
+  ],
+  "bribe_items": [
+    {
+      "id": "coffee",
+      "label": {"zh_tw": "進口咖啡罐", "zh_cn": "进口咖啡罐", "en": "Imported Coffee Tin"},
+      "flavor": {"zh_tw": "「一點小意思，家裡熬夜用得上。」", "zh_cn": "「一点小意思，家里熬夜用得上。」", "en": "\"A small token for late nights.\""},
+      "color": [0.38, 0.24, 0.14],
+      "accent": [0.85, 0.68, 0.32]
+    },
+    {
+      "id": "stockings",
+      "label": {"zh_tw": "絲襪包裹", "zh_cn": "丝袜包裹", "en": "Silk Stockings"},
+      "flavor": {"zh_tw": "「黑市都搶不到，給尊夫人吧。」", "zh_cn": "「黑市都抢不到，给尊夫人吧。」", "en": "\"Rare on the market. For your wife.\""},
+      "color": [0.56, 0.36, 0.38],
+      "accent": [0.92, 0.80, 0.72]
+    },
+    {
+      "id": "coal_voucher",
+      "label": {"zh_tw": "煤炭配給券", "zh_cn": "煤炭配给券", "en": "Coal Ration Voucher"},
+      "flavor": {"zh_tw": "「冬天快到了，別讓孩子凍著。」", "zh_cn": "「冬天快到了，别让孩子冻着。」", "en": "\"Winter's coming. Keep the kids warm.\""},
+      "color": [0.22, 0.22, 0.24],
+      "accent": [0.88, 0.54, 0.24]
+    },
+    {
+      "id": "transfer_note",
+      "label": {"zh_tw": "轉調證明", "zh_cn": "转调证明", "en": "Transfer Notice"},
+      "flavor": {"zh_tw": "「簽個名，令弟就能避開東線前哨。」", "zh_cn": "「签个名，令弟就能避开东线前哨。」", "en": "\"One signature keeps your brother off the front.\""},
+      "color": [0.88, 0.84, 0.74],
+      "accent": [0.76, 0.18, 0.16]
+    }
+  ]
+}

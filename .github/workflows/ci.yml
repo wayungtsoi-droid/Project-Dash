@@ -2,7 +2,7 @@ name: Project-Dash CI
 
 on:
   push:
-    branches: [main, s1-headless-core, s2-balance-greybox, s3-script, s3.5-gameplay, s3.6-readability]
+    branches: [main, s1-headless-core, s2-balance-greybox, s3-script, s3.5-gameplay, s3.6-readability, s3.7-fun]
   pull_request:
   workflow_dispatch:
     inputs:

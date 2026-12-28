@@ -6,12 +6,23 @@ extends Control
 ## AP coin fallback, and ledger preview math delegate to core/dossier_verifier.gd.
 ## ZERO accounting math in ui/.
 
+signal order_loaded(doc_idx: int, presenter_id: String)
+signal discrepancy_found(doc_idx: int, category: String, tag_text: String)
+signal order_resolved(doc_idx: int, quota_pct: int, accurate: bool)
+
 const SimScript := preload("res://core/headless_sim.gd")
 const VerifierScript := preload("res://core/dossier_verifier.gd")
 const InspectableFieldScript := preload("res://ui/inspectable_field.gd")
 const RedPenOverlayScript := preload("res://ui/red_pen_overlay.gd")
 const DraggableTokenScript := preload("res://ui/stamp_tool.gd")
 const DropZoneScript := preload("res://ui/desk_drop_zone.gd")
+const DeskAudioScript := preload("res://ui/desk_audio.gd")
+const DeskFxOverlayScript := preload("res://ui/fx_overlay.gd")
+const DeskEventsScript := preload("res://ui/desk_events.gd")
+const ApplicantLetterScript := preload("res://ui/applicant_letter.gd")
+const BribeMatScript := preload("res://ui/bribe_mat.gd")
+const RotaryPhoneScript := preload("res://ui/phone_overlay.gd")
+const ConsequenceLogScript := preload("res://ui/consequence_log.gd")
 
 const COL_BG := Color(0.11, 0.12, 0.13)
 const COL_DESK := Color(0.17, 0.14, 0.11)
@@ -138,18 +149,61 @@ var _ev_notes_lbl: Label
 var _ev_anchors_lbl: Label
 var _ev_sys_lbl: Label
 
+# S3.7 experience-layer nodes & state (core/ strictly frozen)
+var _desk_audio: DeskAudio
+var _fx_overlay: DeskFxOverlay
+var _desk_events: DeskEventsController = DeskEventsScript.new()
+var _mute_btn: Button
+var _streak_panel: PanelContainer
+var _streak_lbl: Label
+var _badge_row: HBoxContainer
+var _applicant_letter: ApplicantLetterCard
+var _bribe_mat: BribeMatPanel
+var _phone_panel: RotaryPhonePanel
+var _live_tg_panel: PanelContainer
+var _live_tg_lbl: Label
+var _live_tg_timer: float = 0.0
+var _pending_tg_text: String = ""
+var _pending_tg_delay: float = 0.0
+var _last_loaded_doc_key: String = ""
+var _turn_end_banner_lbl: Label
+var _turn_end_summary_text: String = ""
+var _active_presenter_id: String = "quartermaster"
+var _last_stamp_tilt: float = 0.0
+var _consequences: ConsequenceCallbackLog = ConsequenceLogScript.new()
+var _tg_hdr_lbl: Label
+var _tg_link_lbl: Label
+var _tg_thumb_canvas: Control
+var _active_callback_rec: Dictionary = {}
+var _bribe_active_for_doc: int = -1
+
 
 func _ready() -> void:
 	_rng_fx.randomize()
 	_bundle = SimScript.load_default_bundle()
 	var s_dict: Dictionary = DashTypes.load_json_dict("res://data/json/ui_strings.json")
 	_strings = s_dict.get("strings", {}) as Dictionary
+	_desk_events.load_data("res://data/presenters.json")
+	_desk_audio = DeskAudioScript.new()
+	add_child(_desk_audio)
 	_init_placeholder_audio()
 	_build_shell()
+	order_loaded.connect(_on_order_loaded_fx)
+	discrepancy_found.connect(_on_discrepancy_found_fx)
+	order_resolved.connect(_on_order_resolved_fx)
 	_start_new_campaign(_seed_counter)
 
 
 func _process(delta: float) -> void:
+	if _pending_tg_delay > 0.0:
+		_pending_tg_delay = maxf(0.0, _pending_tg_delay - delta)
+		if _pending_tg_delay <= 0.0 and _pending_tg_text != "":
+			_show_live_telegram_now(_pending_tg_text)
+			_pending_tg_text = ""
+	if _live_tg_timer > 0.0:
+		_live_tg_timer = maxf(0.0, _live_tg_timer - delta)
+		if _live_tg_timer <= 0.0 and _live_tg_panel != null:
+			_live_tg_panel.visible = false
 	if _ui_mode != "audit" or _engine == null or _engine.campaign_finished:
 		return
 	_stall_seconds += delta
@@ -336,6 +390,29 @@ func _build_shell() -> void:
 	_handbook_btn.pressed.connect(_toggle_handbook)
 	top_h.add_child(_handbook_btn)
 
+	# S3.7 Brass mechanical streak counter + paper badges + mute button
+	_streak_panel = PanelContainer.new()
+	_streak_panel.add_theme_stylebox_override("panel", _make_style(Color(0.28, 0.21, 0.10), Color(0.84, 0.64, 0.24), 2, 6, 4))
+	_streak_lbl = _mk_label("連準 00", 14, Color(0.98, 0.84, 0.44))
+	_streak_panel.add_child(_streak_lbl)
+	top_h.add_child(_streak_panel)
+
+	_badge_row = HBoxContainer.new()
+	_badge_row.add_theme_constant_override("separation", 4)
+	top_h.add_child(_badge_row)
+
+	_mute_btn = Button.new()
+	_mute_btn.text = "音效 [開]"
+	_mute_btn.toggle_mode = true
+	_mute_btn.add_theme_font_size_override("font_size", 13)
+	_mute_btn.pressed.connect(func():
+		if _desk_audio != null:
+			var is_m: bool = _desk_audio.toggle_muted()
+			_mute_btn.text = "音效 [靜音]" if is_m else "音效 [開]"
+			_mute_btn.button_pressed = is_m
+	)
+	top_h.add_child(_mute_btn)
+
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_h.add_child(spacer)
@@ -402,6 +479,56 @@ func _build_shell() -> void:
 	# Overlay layer for red-pen ink circles & lines across main dossier, attachments, and map
 	_red_pen_overlay = RedPenOverlayScript.new()
 	add_child(_red_pen_overlay)
+
+	# S3.7 Non-blocking visual juice overlay (red circles, accusation tags, strike-throughs, ink splatters, stamp imprints)
+	_fx_overlay = DeskFxOverlayScript.new()
+	add_child(_fx_overlay)
+
+	# S3.7 Live Telegram Paper Strip & Delayed Consequence Callback Card (click to tear off, never blocks play)
+	_live_tg_panel = PanelContainer.new()
+	_live_tg_panel.visible = false
+	_live_tg_panel.custom_minimum_size = Vector2(460, 0)
+	_live_tg_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_live_tg_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_live_tg_panel.add_theme_stylebox_override("panel", _make_style(Color(0.96, 0.91, 0.72), Color(0.56, 0.42, 0.20), 2, 10, 2))
+	var tg_hb := HBoxContainer.new()
+	tg_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tg_hb.add_theme_constant_override("separation", 10)
+	_tg_thumb_canvas = Control.new()
+	_tg_thumb_canvas.custom_minimum_size = Vector2(68, 82)
+	_tg_thumb_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tg_thumb_canvas.draw.connect(_draw_callback_thumbnail)
+	tg_hb.add_child(_tg_thumb_canvas)
+	var tg_vb := VBoxContainer.new()
+	tg_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tg_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tg_vb.add_theme_constant_override("separation", 2)
+	_tg_hdr_lbl = _mk_label("電報急條（點擊撕下）", 11, Color(0.58, 0.16, 0.12))
+	_tg_hdr_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tg_link_lbl = _mk_label("", 11, Color(0.32, 0.22, 0.12), true)
+	_tg_link_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_live_tg_lbl = _mk_label("", 13, Color(0.14, 0.11, 0.08), true)
+	_live_tg_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tg_vb.add_child(_tg_hdr_lbl)
+	tg_vb.add_child(_tg_link_lbl)
+	tg_vb.add_child(_live_tg_lbl)
+	tg_hb.add_child(tg_vb)
+	_live_tg_panel.add_child(tg_hb)
+	_live_tg_panel.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+			_live_tg_panel.visible = false
+			_live_tg_timer = 0.0
+	)
+	add_child(_live_tg_panel)
+
+	# S3.7 Rotary Telephone Interrupt Overlay
+	_phone_panel = RotaryPhoneScript.new()
+	_phone_panel.phone_rang.connect(func():
+		if _desk_audio != null:
+			_desk_audio.play_phone_ring()
+	)
+	_phone_panel.call_resolved.connect(_on_phone_call_resolved)
+	add_child(_phone_panel)
 
 	# Persistent Inspection Handbook Overlay (toggled by Tab or top button)
 	_build_handbook_overlay()
@@ -576,6 +703,24 @@ func _build_center_desk(parent: PanelContainer) -> void:
 	_explanation_panel.add_child(exp_vb)
 	_desk_container.add_child(_explanation_panel)
 
+	# S3.7 Document-Based Applicant Presence (ID photo + handwritten note + unit seal; NO face-to-face window)
+	_applicant_letter = ApplicantLetterScript.new()
+	_applicant_letter.visible = false
+	_applicant_letter.line_ticked.connect(func(pitch: float):
+		if _desk_audio != null:
+			_desk_audio.play_typewriter_tick(pitch)
+	)
+	_applicant_letter.pressure_slammed.connect(func():
+		if _desk_audio != null:
+			_desk_audio.play_table_slam()
+	)
+	_desk_container.add_child(_applicant_letter)
+
+	# Lightweight Turn-End 1-sentence Telegram + Deputy Comment strip (no big blocking table)
+	_turn_end_banner_lbl = _mk_label("", 12, Color(0.95, 0.86, 0.54), true)
+	_turn_end_banner_lbl.visible = false
+	_desk_container.add_child(_turn_end_banner_lbl)
+
 	# Dual-Pane Physical Desk: Left = Main DossierFolder | Right = Pulled Attachment Side-by-Side
 	_dual_pane_box = HBoxContainer.new()
 	_dual_pane_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -611,6 +756,11 @@ func _build_center_desk(parent: PanelContainer) -> void:
 	_attach_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_attach_vb.add_theme_constant_override("separation", 6)
 	_attach_panel.add_child(_attach_vb)
+
+	# S3.7 Physical Bribery Parcel Mat (mail parcel / courier delivery -> Private Drawer or Report Box)
+	_bribe_mat = BribeMatScript.new()
+	_bribe_mat.bribe_resolved.connect(_on_bribe_resolved)
+	_desk_container.add_child(_bribe_mat)
 
 	# Slide-out Disposition Stamp Tray (wooden stamp handle + contextual clips)
 	_stamp_tray_panel = PanelContainer.new()
@@ -747,6 +897,25 @@ func _start_new_campaign(seed_val: int) -> void:
 	_appointment_done = false
 	_handbook_open = false
 	_doc2_hint_shown = false
+	_desk_events.streak = 0
+	_desk_events.best_streak = 0
+	_desk_events.unlocked_badges.clear()
+	_desk_events.phone_triggered_turn = -1
+	_desk_events.bribe_offered_keys.clear()
+	_consequences.reset()
+	_bribe_active_for_doc = -1
+	_last_loaded_doc_key = ""
+	_turn_end_summary_text = ""
+	_active_callback_rec = {}
+	if _fx_overlay != null:
+		_fx_overlay.clear_all()
+	if _phone_panel != null:
+		_phone_panel.force_dismiss()
+	if _bribe_mat != null:
+		_bribe_mat.dismiss()
+	if _live_tg_panel != null:
+		_live_tg_panel.visible = false
+	_refresh_streak_ui()
 	_begin_next_turn()
 	_ui_mode = "appointment"
 	_refresh_all()
@@ -760,6 +929,8 @@ func _begin_next_turn() -> void:
 	_verifier.reset_turn(_engine.current_docs.size())
 	_quota_picked_docs.clear()
 	_selected_doc_idx = 0
+	_bribe_active_for_doc = -1
+	_last_loaded_doc_key = ""
 	_select_default_attachment_for_doc()
 	_revision_popup_open = false
 	_hover_quota = -1
@@ -769,6 +940,14 @@ func _begin_next_turn() -> void:
 	_doc_idle_seconds = 0.0
 	_ui_mode = "briefing"
 	_status_msg = _tr("ui.msg.turn_started")
+	if _bribe_mat != null:
+		_bribe_mat.dismiss()
+	if _phone_panel != null:
+		_phone_panel.force_dismiss()
+	# Collect delayed consequence callbacks scheduled for this turn
+	var due_cbs: Array[Dictionary] = _consequences.collect_due_callbacks(_engine.current_turn)
+	if not due_cbs.is_empty():
+		_show_callback_card(due_cbs[due_cbs.size() - 1])
 	_refresh_all()
 
 
@@ -858,15 +1037,23 @@ func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField
 		check_doc = doc.duplicate(true)
 		check_doc["discrepancy_pairs"] = override_pairs
 	var res: Dictionary = _verifier.submit_red_pen_link(_selected_doc_idx, check_doc, _selected_field_a, field_id)
+	var first_field_id: String = _selected_field_a
 	_selected_field_a = ""
 	if bool(res.get("matched", false)):
 		doc["inspected"] = true
 		var note_dict: Dictionary = _verifier.build_explanation_note(_engine, doc, _selected_doc_idx, _lang)
 		note_dict["source"] = "red_pen"
 		_verifier.set_explanation_note(_selected_doc_idx, note_dict)
-		var cat_zh: String = DossierVerifier.get_flaw_label(str(res.get("category", "")), _lang)
+		var cat: String = str(res.get("category", ""))
+		var cat_zh: String = DossierVerifier.get_flaw_label(cat, _lang)
+		var tag_info: Dictionary = _desk_events.build_accusation_tag(cat, clue, _lang)
 		_status_msg = "紅筆標記命中！問題：%s——請選擇處置方式並蓋章歸檔" % cat_zh
-		_play_stamp_thud()
+		if _desk_audio != null:
+			_desk_audio.play_hitstop_ping()
+			_desk_audio.play_pen_scratch()
+		discrepancy_found.emit(_selected_doc_idx, cat, str(tag_info.get("tag", cat_zh)))
+		_spawn_discrepancy_visual(first_field_id, str(tag_info.get("tag", cat_zh)), str(tag_info.get("replacement", "")))
+		_maybe_offer_bribe_for_current_doc(true)
 	else:
 		_status_msg = "這兩欄沒有矛盾，線條轉灰、座鐘前進 +30 分（不扣信任）"
 	if _verifier.is_late_afternoon():
@@ -885,9 +1072,26 @@ func _on_dossier_coin_dropped(data: Dictionary) -> void:
 	elif bool(res.get("clean_stamp", false)):
 		_status_msg = "查核完成：核對無誤，已蓋「核對無誤」藍章！請看上方解釋便條。"
 		_play_stamp_thud()
+		_update_applicant_dispatch("clean", "neutral")
 	else:
 		_status_msg = "查核完成：已圈出矛盾並貼上解釋便條，請看上方說明後選處置！"
-		_play_stamp_thud()
+		if _desk_audio != null:
+			_desk_audio.play_hitstop_ping()
+			_desk_audio.play_pen_scratch()
+		var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
+		var clue: Dictionary = _verifier.build_clue_display_bundle(_engine, doc, _selected_doc_idx, _lang)
+		var cat: String = str(doc.get("flaw_type", ""))
+		if cat == "" or cat == "none":
+			var pairs: Array = clue.get("override_pairs", []) as Array
+			if not pairs.is_empty():
+				cat = str((pairs[0] as Dictionary).get("category", "overdesign"))
+			else:
+				cat = "overdesign"
+		var tag_info: Dictionary = _desk_events.build_accusation_tag(cat, clue, _lang)
+		discrepancy_found.emit(_selected_doc_idx, cat, str(tag_info.get("tag", "")))
+		var target_fid: String = "main.demand" if cat == "overdesign" else ("main.unit_price" if (cat == "static_inflated" or cat == "black_market") else "main.doc_no")
+		call_deferred("_spawn_discrepancy_visual", target_fid, str(tag_info.get("tag", "")), str(tag_info.get("replacement", "")))
+		_maybe_offer_bribe_for_current_doc(true)
 	_refresh_all()
 
 
@@ -910,27 +1114,90 @@ func _on_signature_stamp_dropped(data: Dictionary) -> void:
 	var dec: Dictionary = _decisions[_selected_doc_idx]
 	var qv: int = int(dec.get("quota_pct", 60))
 	var offset := Vector2(_rng_fx.randf_range(-3.0, 3.0), _rng_fx.randf_range(-3.0, 3.0))
-	var rot_deg: float = _rng_fx.randf_range(-4.0, 4.0)
+	var rot_deg: float = _rng_fx.randf_range(-3.0, 3.0)
+	_last_stamp_tilt = rot_deg
 	_verifier.archive_doc(_selected_doc_idx, qv, offset, rot_deg, dec)
-	_play_stamp_thud()
+	if _desk_audio != null:
+		_desk_audio.play_stamp_thud()
+	else:
+		_play_stamp_thud()
 
-	# Tactile stamp tween using scale/pivot (never fights HBoxContainer position layout)
+	# Color-coded stamp slam (1.15x lift -> 0.08s slam -> 3px screen shake -> ink splatter)
+	var smeta: Dictionary = _get_disposition_stamp_meta(qv)
+	var stamp_col: Color = smeta["color"] as Color
+	var stamp_label: String = str(smeta["label"])
+	if _fx_overlay != null:
+		_fx_overlay.spawn_stamp_fx(_dossier_drop.global_position + _dossier_drop.size * 0.52, stamp_label, stamp_col, rot_deg)
 	_dossier_drop.pivot_offset = _dossier_drop.size * 0.5
 	var tw := create_tween()
-	tw.tween_property(_dossier_drop, "scale", Vector2(0.97, 0.97), 0.06)
-	tw.tween_property(_dossier_drop, "scale", Vector2.ONE, 0.08)
+	tw.tween_property(_dossier_drop, "scale", Vector2(0.96, 0.96), 0.08)
+	tw.tween_property(_dossier_drop, "scale", Vector2.ONE, 0.09)
+	_play_screen_shake(3.0, 0.14)
+
+	# Determine accuracy for brass mechanical streak counter (zero core edits)
+	var has_flaw: bool = (str(doc.get("flaw_type", "none")) != "none")
+	var accurate: bool = (penalty == 0) and ((has_flaw and qv < 100) or ((not has_flaw) and qv >= 60))
+	var streak_res: Dictionary = _desk_events.record_accuracy(accurate)
+	if _desk_audio != null and accurate:
+		_desk_audio.play_brass_click()
+	_refresh_streak_ui()
+	var new_badge: String = str(streak_res.get("new_badge", ""))
+
+	# Register delayed consequence callback (1-3 turns later with original slip thumbnail)
+	var clue: Dictionary = _verifier.build_clue_display_bundle(_engine, doc, _selected_doc_idx, _lang)
+	var batch_code: String = str(clue.get("batch_code", "DOC-%d" % _selected_doc_idx))
+	var field_vals: Dictionary = _verifier.get_doc_field_display_map(_engine, doc, _lang, _selected_doc_idx)
+	var unit_name: String = str(field_vals.get("main.unit", "前線部隊"))
+	var theater_key: String = str(doc.get("theater", "east_center"))
+	_consequences.register_disposition(
+		_engine.current_turn,
+		_selected_doc_idx,
+		batch_code,
+		unit_name,
+		theater_key,
+		qv,
+		has_flaw,
+		not has_flaw,
+		stamp_label,
+		stamp_col,
+		_engine.ctx.master_seed
+	)
+
+	order_resolved.emit(_selected_doc_idx, qv, accurate)
+
+	# Live telegram consequence strip (1.5s delay after key disposition)
+	var tg_key: String = "approve_clean"
+	if has_flaw and qv == 100:
+		tg_key = "approve_flaw"
+	elif has_flaw and qv == 0:
+		tg_key = "reject_flaw"
+	elif qv < 100:
+		tg_key = "reduce_fuel" if str(doc.get("flaw_type", "")) == "overdesign" else "reduce_price"
+	_pending_tg_text = _desk_events.build_telegram(tg_key, _engine, _lang, _selected_doc_idx)
+	_pending_tg_delay = 1.5
 
 	if penalty != 0:
 		_status_msg = "已歸檔（未舉證錯殺 %d 信任）！座鐘 +1.5h" % penalty
+	elif new_badge != "":
+		_status_msg = "已蓋「%s」並歸檔！解鎖紙質嘉獎章：【%s】" % [stamp_label, new_badge]
 	else:
-		_status_msg = "已蓋章核准 Q%d 並滑入已歸檔木盤！座鐘 +1.5h" % qv
+		_status_msg = "已蓋「%s」並滑入已歸檔木盤！座鐘 +1.5h" % stamp_label
 
 	if _verifier.is_late_afternoon():
 		_verifier.trigger_telegraph_nag("電報催辦：時鐘已過 16:00，總部催促結算（無強制結束）。")
 
+	# 70% deterministic rotary phone interrupt after completing the 1st order of the turn
+	if _desk_events.should_trigger_phone(_engine, _verifier.get_archived_count()) and _phone_panel != null:
+		var ev_data: Dictionary = _desk_events.pick_phone_event(_engine)
+		if not ev_data.is_empty():
+			_phone_panel.start_ring(ev_data, _lang)
+
 	_revision_popup_open = false
 	_hover_quota = -1
 	_selected_field_a = ""
+	_bribe_active_for_doc = -1
+	if _bribe_mat != null:
+		_bribe_mat.dismiss()
 
 	if _verifier.all_archived(_engine.current_docs.size()):
 		call_deferred("_on_lock_and_settle")
@@ -974,6 +1241,9 @@ func _on_lock_and_settle() -> void:
 	if _engine.ctx.calendar.is_audit_turn(_engine.current_turn):
 		if _engine.factions.preview_deviation_pct() > _engine.ctx.get_mod_int("audit_pass_max_pct", 5):
 			comm_spend = mini(_engine.factions.commendation_tokens, _engine.ctx.get_mod_int("commendation_max_per_audit", 2))
+	var tg_line: String = _desk_events.build_telegram("approve_clean", _engine, _lang, 0)
+	var dep_line: String = _desk_events.build_deputy_comment(_engine, _lang)
+	_turn_end_summary_text = "%s　%s" % [tg_line, dep_line]
 	_last_settlement = _engine.stamp_and_settle_turn(_decisions, comm_spend)
 	if bool(_last_settlement.get("campaign_finished", false)):
 		_ui_mode = "ending"
@@ -1212,6 +1482,13 @@ func _refresh_center() -> void:
 		_deputy_note_panel.visible = false
 	if _explanation_panel != null and _ui_mode != "audit":
 		_explanation_panel.visible = false
+	if _applicant_letter != null:
+		_applicant_letter.visible = (_ui_mode == "audit" and not _engine.current_docs.is_empty())
+	if _bribe_mat != null and (_ui_mode != "audit" or _bribe_active_for_doc != _selected_doc_idx):
+		_bribe_mat.visible = false
+	if _turn_end_banner_lbl != null:
+		_turn_end_banner_lbl.visible = (_ui_mode == "audit" and _turn_end_summary_text != "")
+		_turn_end_banner_lbl.text = _turn_end_summary_text
 
 	_field_registry.clear()
 	for mf_id in _map_fields.keys():
@@ -1229,6 +1506,12 @@ func _refresh_center() -> void:
 		_build_dual_pane_dossier()
 		_build_stamp_tray()
 		_update_objective_and_tutorial()
+		if not _engine.current_docs.is_empty():
+			var dkey: String = "%d:%d" % [_engine.current_turn, _selected_doc_idx]
+			if _last_loaded_doc_key != dkey:
+				_last_loaded_doc_key = dkey
+				_active_presenter_id = _desk_events.get_presenter_id(_engine, _selected_doc_idx)
+				order_loaded.emit(_selected_doc_idx, _active_presenter_id)
 		call_deferred("_redraw_red_pen_links")
 	elif _ui_mode == "ending":
 		_red_pen_overlay.clear_segments()
@@ -1608,12 +1891,17 @@ func _build_dual_pane_dossier() -> void:
 func _build_stamp_tray() -> void:
 	_clear_children(_stamp_tray_content)
 	var unlocked: bool = _verifier.is_stamp_unlocked(_selected_doc_idx)
+	var dec_sel: Dictionary = _decisions[_selected_doc_idx]
+	var qv_sel: int = int(dec_sel.get("quota_pct", 60))
+	var smeta: Dictionary = _get_disposition_stamp_meta(qv_sel)
+	var stamp_bg: Color = (smeta["color"] as Color) if unlocked else Color(0.30, 0.26, 0.24)
+	var stamp_txt: String = ("%s [拖至簽章欄]" % str(smeta["label"])) if unlocked else "處置章已鎖（待舉證）"
 
 	var stamp := DraggableTokenScript.new()
 	stamp.setup(
 		"stamp",
-		"木柄處置章 [拖至簽章欄]" if unlocked else "處置章已鎖（待舉證）",
-		Color(0.62, 0.16, 0.14) if unlocked else Color(0.30, 0.26, 0.24),
+		stamp_txt,
+		stamp_bg,
 		Color(0.92, 0.72, 0.42) if unlocked else Color(0.48, 0.44, 0.40),
 		COL_PAPER
 	)
@@ -1621,9 +1909,13 @@ func _build_stamp_tray() -> void:
 	stamp.set_enabled(unlocked)
 	stamp.drag_started.connect(func(_k: String):
 		_set_stamp_drag_preview(true)
+		stamp.pivot_offset = stamp.size * 0.5
+		var ltw := create_tween()
+		ltw.tween_property(stamp, "scale", Vector2(1.15, 1.15), 0.08)
 	)
 	stamp.drag_ended.connect(func(_k: String):
 		_set_stamp_drag_preview(false)
+		stamp.scale = Vector2.ONE
 	)
 	_stamp_tray_content.add_child(stamp)
 
@@ -1924,3 +2216,196 @@ func _build_ending_content() -> void:
 		_start_new_campaign(_seed_counter)
 	)
 	vb.add_child(restart_btn)
+
+
+# ──────────────────────────────────────────────────────────────────────────
+# S3.7 Experience-Layer Helpers (core/ strictly frozen, zero UI accounting)
+# ──────────────────────────────────────────────────────────────────────────
+
+func _get_disposition_stamp_meta(quota_pct: int) -> Dictionary:
+	if quota_pct >= 100:
+		return {"label": "照單放行", "color": Color(0.14, 0.42, 0.22)}  # Deep green
+	if quota_pct <= 0:
+		return {"label": "駁回追回", "color": Color(0.58, 0.14, 0.14)}  # Dark red
+	return {"label": "核減撥付", "color": Color(0.14, 0.30, 0.56)}      # Deep blue
+
+
+func _refresh_streak_ui() -> void:
+	if _streak_lbl != null:
+		_streak_lbl.text = "連準 %02d" % _desk_events.streak
+	if _badge_row != null:
+		_clear_children(_badge_row)
+		for bname in _desk_events.unlocked_badges:
+			var bp := PanelContainer.new()
+			bp.add_theme_stylebox_override("panel", _make_style(Color(0.95, 0.90, 0.72), Color(0.68, 0.48, 0.18), 1, 4, 3))
+			var bl := _mk_label(str(bname), 11, Color(0.28, 0.18, 0.06))
+			bp.add_child(bl)
+			_badge_row.add_child(bp)
+
+
+func _play_screen_shake(amp: float = 3.0, duration: float = 0.14) -> void:
+	var orig := position
+	var tw := create_tween()
+	tw.tween_property(self, "position", orig + Vector2(amp, -amp * 0.5), duration * 0.25)
+	tw.tween_property(self, "position", orig + Vector2(-amp, amp * 0.4), duration * 0.25)
+	tw.tween_property(self, "position", orig + Vector2(amp * 0.5, 0.0), duration * 0.25)
+	tw.tween_property(self, "position", orig, duration * 0.25)
+
+
+func _spawn_discrepancy_visual(target_field_id: String, tag_text: String, replacement_text: String) -> void:
+	if _fx_overlay == null:
+		return
+	var target_pos: Vector2 = _dossier_drop.global_position + _dossier_drop.size * 0.45
+	var fsize := Vector2(140, 32)
+	if _field_registry.has(target_field_id):
+		var fn: InspectableField = _field_registry[target_field_id] as InspectableField
+		if is_instance_valid(fn) and fn.is_visible_in_tree():
+			target_pos = fn.get_global_center()
+			fsize = fn.size
+	_fx_overlay.spawn_discrepancy_fx(target_pos, tag_text, fsize, replacement_text)
+
+
+func _update_applicant_dispatch(stage_kind: String, expression: String) -> void:
+	if _applicant_letter == null:
+		return
+	var arch: Dictionary = _desk_events.get_archetype(_active_presenter_id)
+	var sender_lbl: String = _desk_events.get_presenter_label(_active_presenter_id, _lang)
+	var line_key: String = stage_kind
+	var line_txt: String = _desk_events.get_presenter_line(_active_presenter_id, line_key, _lang)
+	if line_txt == "":
+		line_txt = _desk_events.get_presenter_line(_active_presenter_id, "enter", _lang)
+	_applicant_letter.show_dispatch(_active_presenter_id, arch, sender_lbl, line_txt, expression, stage_kind)
+
+
+func _on_order_loaded_fx(_doc_idx: int, presenter_id: String) -> void:
+	_active_presenter_id = presenter_id
+	_update_applicant_dispatch("enter", "neutral")
+	# Subtle 0.35s dossier slide-in feel without fighting HBoxContainer layout
+	if _dual_pane_box != null:
+		_dual_pane_box.modulate = Color(1, 1, 1, 0.35)
+		var tw := create_tween()
+		tw.tween_property(_dual_pane_box, "modulate", Color.WHITE, 0.35)
+
+
+func _on_discrepancy_found_fx(_doc_idx: int, _category: String, _tag_text: String) -> void:
+	if _desk_audio != null:
+		_desk_audio.play_frontline_call()
+	var stage: String = "pressure" if _active_presenter_id == "faction_liaison" else "caught"
+	var expr: String = "angry" if stage == "pressure" else "nervous"
+	_update_applicant_dispatch(stage, expr)
+	_play_screen_shake(3.0, 0.14)
+
+
+func _on_order_resolved_fx(_doc_idx: int, quota_pct: int, _accurate: bool) -> void:
+	var stage: String = "resolved_approve" if quota_pct >= 100 else ("resolved_reject" if quota_pct <= 0 else "resolved_reduce")
+	var expr: String = "smug" if quota_pct >= 100 else ("crushed" if quota_pct <= 0 else "pleading")
+	if _applicant_letter != null:
+		var arch: Dictionary = _desk_events.get_archetype(_active_presenter_id)
+		var sender_lbl: String = _desk_events.get_presenter_label(_active_presenter_id, _lang)
+		var line_txt: String = _desk_events.get_presenter_line(_active_presenter_id, stage, _lang)
+		_applicant_letter.show_dispatch(_active_presenter_id, arch, sender_lbl, line_txt, expr, "resolved")
+
+
+func _maybe_offer_bribe_for_current_doc(has_flaw: bool) -> void:
+	if _bribe_mat == null or not has_flaw:
+		return
+	if _desk_events.should_offer_bribe(_engine, _selected_doc_idx, has_flaw):
+		var item: Dictionary = _desk_events.pick_bribe_item(_engine, _selected_doc_idx)
+		if not item.is_empty():
+			_bribe_active_for_doc = _selected_doc_idx
+			_bribe_mat.present_bribe(item, _lang)
+			if _desk_audio != null:
+				_desk_audio.play_bribe_drop()
+
+
+func _on_bribe_resolved(action: String, item_data: Dictionary) -> void:
+	_bribe_active_for_doc = -1
+	var item_label_d: Dictionary = item_data.get("label", {}) as Dictionary
+	var item_name: String = str(item_label_d.get(_lang, item_label_d.get("zh_tw", "包裹")))
+	# Apply outcome via frozen-core apply_delta adapter
+	if action == "accept":
+		_desk_events.apply_delta(_engine, {"deviation_pct": 2, "trust": {"okh": 2}})
+		_status_msg = "已收下「%s」放入私人抽屜（家計緩解 · 暴露風險上升）" % item_name
+		_pending_tg_text = _desk_events.build_telegram("bribe_accept", _engine, _lang, _selected_doc_idx)
+	else:
+		_desk_events.apply_delta(_engine, {"add_commendation": true, "trust": {"okh": -2}})
+		_status_msg = "已將「%s」封存投進舉報盒（清廉加分 · 對方結仇）" % item_name
+		_pending_tg_text = _desk_events.build_telegram("bribe_report", _engine, _lang, _selected_doc_idx)
+	# Brief muted beat pause feel (0.8s telegram delay)
+	_pending_tg_delay = 0.8
+	_refresh_all()
+
+
+func _on_phone_call_resolved(option_data: Dictionary, timed_out: bool) -> void:
+	var delta: Dictionary = option_data.get("delta", {}) as Dictionary
+	if not delta.is_empty():
+		_desk_events.apply_delta(_engine, delta)
+	var tg_key: String = "phone_ignore" if timed_out else str(option_data.get("telegram_key", "phone_ammo"))
+	_show_live_telegram_now(_desk_events.build_telegram(tg_key, _engine, _lang, _selected_doc_idx))
+	_status_msg = "來電已逾時（默認軍令部優先）" if timed_out else "已完成緊急電話指示"
+	_refresh_all()
+
+
+func _show_live_telegram_now(msg: String) -> void:
+	if _live_tg_panel == null or msg == "":
+		return
+	_active_callback_rec = {}
+	_tg_hdr_lbl.text = "電報急條（點擊撕下）"
+	_tg_link_lbl.text = ""
+	_tg_link_lbl.visible = false
+	_tg_thumb_canvas.visible = false
+	_live_tg_lbl.text = msg
+	_live_tg_panel.visible = true
+	_live_tg_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_live_tg_panel.offset_left = -480.0
+	_live_tg_panel.offset_right = -24.0
+	_live_tg_panel.offset_top = 86.0
+	_live_tg_panel.offset_bottom = 196.0
+	_live_tg_timer = 6.5
+	if _desk_audio != null:
+		_desk_audio.play_telegraph_click()
+
+
+func _show_callback_card(rec: Dictionary) -> void:
+	if _live_tg_panel == null or rec.is_empty():
+		return
+	_active_callback_rec = rec.duplicate(true)
+	var rpt: Dictionary = rec.get("report", {}) as Dictionary
+	_tg_hdr_lbl.text = "%s（點擊撕下）" % str(rpt.get("header", "後勤回訪電報"))
+	_tg_link_lbl.text = str(rpt.get("link_line", ""))
+	_tg_link_lbl.visible = true
+	_tg_thumb_canvas.visible = true
+	_tg_thumb_canvas.queue_redraw()
+	_live_tg_lbl.text = str(rpt.get("body", ""))
+	_live_tg_panel.visible = true
+	_live_tg_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_live_tg_panel.offset_left = -520.0
+	_live_tg_panel.offset_right = -24.0
+	_live_tg_panel.offset_top = 86.0
+	_live_tg_panel.offset_bottom = 228.0
+	_live_tg_timer = 12.0
+	if _desk_audio != null:
+		_desk_audio.play_telegraph_click()
+
+
+func _draw_callback_thumbnail() -> void:
+	var c := _tg_thumb_canvas
+	if c == null or _active_callback_rec.is_empty():
+		return
+	var r := Rect2(4, 4, c.size.x - 8, c.size.y - 8)
+	c.draw_rect(r, Color(0.92, 0.88, 0.78))
+	c.draw_rect(r, Color(0.45, 0.36, 0.24), false, 1.5)
+	# Mock mini dossier lines
+	for i in range(4):
+		var yy: float = 18.0 + float(i) * 9.0
+		c.draw_line(Vector2(10, yy), Vector2(c.size.x - 12, yy), Color(0.32, 0.28, 0.22, 0.55), 1.5)
+	var rpt: Dictionary = _active_callback_rec.get("report", {}) as Dictionary
+	if bool(rpt.get("unit_crossed_out", false)):
+		c.draw_line(Vector2(10, 14), Vector2(c.size.x - 12, 24), Color(0.76, 0.10, 0.10), 2.4)
+		c.draw_line(Vector2(10, 24), Vector2(c.size.x - 12, 14), Color(0.76, 0.10, 0.10), 2.4)
+	# Mini stamp seal
+	var scol: Color = _active_callback_rec.get("stamp_color", Color(0.58, 0.14, 0.14)) as Color
+	var sr := Rect2(12, c.size.y - 28, c.size.x - 24, 16)
+	c.draw_rect(sr, Color(scol.r, scol.g, scol.b, 0.18))
+	c.draw_rect(sr, scol, false, 1.8)
+
