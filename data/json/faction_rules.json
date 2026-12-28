@@ -14,13 +14,13 @@
       "purge_below": 15,
       "purge_consecutive_turns": 2,
       "quota_deltas": {
-        "100": 8,
-        "60": -2,
-        "30": -6,
-        "0": -12
+        "100": 5,
+        "60": 0,
+        "30": -3,
+        "0": -6
       },
       "action_deltas": {
-        "expose_fraud": -12,
+        "expose_fraud": -8,
         "approve_uninspected": 0,
         "audit_by_rule": 0,
         "expose_black_market": 0,
@@ -50,9 +50,9 @@
       },
       "action_deltas": {
         "expose_fraud": 0,
-        "approve_uninspected": 10,
-        "audit_by_rule": -5,
-        "expose_black_market": -15,
+        "approve_uninspected": 8,
+        "audit_by_rule": -1,
+        "expose_black_market": -5,
         "force_downgrade": 0,
         "approve_overdesign": 0
       },
@@ -78,12 +78,12 @@
         "0": 0
       },
       "action_deltas": {
-        "expose_fraud": 4,
+        "expose_fraud": 1,
         "approve_uninspected": 0,
         "audit_by_rule": 0,
         "expose_black_market": 0,
-        "force_downgrade": 8,
-        "approve_overdesign": -8
+        "force_downgrade": 2,
+        "approve_overdesign": -6
       },
       "retaliation_pool": "pu",
       "retaliation_cut_pct": 15

@@ -1,0 +1,113 @@
+name: Project-Dash CI
+
+on:
+  push:
+    branches: [main, s1-headless-core, s2-balance-greybox]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Simulation run size"
+        required: true
+        default: "2500"
+        type: choice
+        options:
+          - "2500"
+          - "15000"
+
+jobs:
+  pr-checks:
+    name: CSV + Headless Tests + 500-game Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python3 -m pip install --quiet pytest
+
+      - name: Read locked Godot version
+        id: godot_ver
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Download Godot 4.3-stable
+        run: |
+          VER="${{ steps.godot_ver.outputs.version }}"
+          curl -sSL "https://github.com/godotengine/godot/releases/download/${VER}/Godot_v${VER}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q -o /tmp/godot.zip -d /tmp/godot_extract
+          sudo mv "/tmp/godot_extract/Godot_v${VER}_linux.x86_64" /usr/local/bin/godot4
+          sudo chmod +x /usr/local/bin/godot4
+          rm -rf /tmp/godot.zip /tmp/godot_extract
+          godot4 --version
+
+      - name: Compile & validate CSV -> JSON
+        run: python3 tools/compile_csv.py
+
+      - name: Run CSV validator pytest suite
+        run: python3 -m pytest -q tests/test_csv_validator.py
+
+      - name: Import Godot project class cache
+        run: godot4 --headless --path . --import --quit
+
+      - name: Run Godot headless unit & edge-case tests
+        run: godot4 --headless --path . --script res://tests/test_runner.gd
+
+      - name: Verify greybox scene loads cleanly
+        run: godot4 --headless --path . --quit res://ui/main_greybox.tscn
+
+      - name: Run 500-game conservation smoke simulation
+        run: godot4 --headless --path . --script res://tools/run_balance_grid.gd -- --smoke=1 > /tmp/smoke_500.json
+
+      - name: Upload smoke summary artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-500-report
+          path: /tmp/smoke_500.json
+          if-no-files-found: ignore
+
+  manual-balance-sim:
+    name: Manual Balance Simulation (2500 / 15000)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read locked Godot version
+        id: godot_ver
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Download Godot 4.3-stable
+        run: |
+          VER="${{ steps.godot_ver.outputs.version }}"
+          curl -sSL "https://github.com/godotengine/godot/releases/download/${VER}/Godot_v${VER}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q -o /tmp/godot.zip -d /tmp/godot_extract
+          sudo mv "/tmp/godot_extract/Godot_v${VER}_linux.x86_64" /usr/local/bin/godot4
+          sudo chmod +x /usr/local/bin/godot4
+          rm -rf /tmp/godot.zip /tmp/godot_extract
+
+      - name: Import Godot project class cache
+        run: godot4 --headless --path . --import --quit
+
+      - name: Run requested balance simulation
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ "$MODE" = "15000" ]; then
+            godot4 --headless --path . --script res://tools/run_balance_grid.gd -- --seeds=500 --grid=1 > balance_report.json
+          else
+            godot4 --headless --path . --script res://tools/run_balance_grid.gd -- --seeds=500 > balance_report.json
+          fi
+
+      - name: Upload balance simulation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: balance-sim-${{ github.event.inputs.mode }}
+          path: balance_report.json

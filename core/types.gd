@@ -176,6 +176,15 @@ class CalendarConfig extends RefCounted:
 	func get_winter_demand_bonus_pct(turn_index: int) -> int:
 		return int(get_turn(turn_index).get("winter_demand_bonus_pct", 0))
 
+	func is_floating_slot_open(turn_index: int) -> bool:
+		return bool(get_turn(turn_index).get("floating_slot_open", false))
+
+	func is_escape_eligible(turn_index: int) -> bool:
+		return bool(get_turn(turn_index).get("escape_eligible", false))
+
+	func get_intensity_mod(turn_index: int) -> int:
+		return int(get_turn(turn_index).get("intensity_mod", 0))
+
 
 class RunContext extends RefCounted:
 	var schema_version: int = 1
@@ -194,6 +203,14 @@ class RunContext extends RefCounted:
 
 	func get_mod_int(key: String, default_val: int = 0) -> int:
 		return int(modifiers.get(key, default_val))
+
+	func get_mod_dict(key: String) -> Dictionary:
+		var v: Variant = modifiers.get(key, {})
+		return v as Dictionary if typeof(v) == TYPE_DICTIONARY else {}
+
+	func get_mod_array(key: String) -> Array:
+		var v: Variant = modifiers.get(key, [])
+		return v as Array if typeof(v) == TYPE_ARRAY else []
 
 	func get_inflation_ladder() -> Array:
 		return modifiers.get("inflation_ladder", []) as Array

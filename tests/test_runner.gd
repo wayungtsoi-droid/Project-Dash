@@ -48,6 +48,7 @@ func _run_all() -> void:
 	_test_delayed_queue_and_anchors(bundle)
 	_test_determinism_full_campaign(bundle)
 	_test_save_load_roundtrip_and_checksum(bundle)
+	_test_s2_adjudicated_rules(bundle)
 
 
 func _test_ledger_conservation_and_inflation(bundle: Dictionary) -> void:
@@ -283,9 +284,122 @@ func _test_save_load_roundtrip_and_checksum(bundle: Dictionary) -> void:
 	rf.close()
 	var tampered_path: String = "user://s1_tampered_test.json"
 	var wf := FileAccess.open(tampered_path, FileAccess.WRITE)
-	wf.store_string(raw_text.replace("\"current_turn\": 5", "\"current_turn\": 6"))
+	wf.store_string(raw_text.replace("\"master_seed\": 55555", "\"master_seed\": 99999"))
 	wf.close()
 	var res_tampered: Dictionary = sm.load_from_file(tampered_path)
 	_assert(not bool(res_tampered.get("ok", false)) and str(res_tampered.get("reason", "")) == "checksum_mismatch", "tampered save rejected by checksum")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tampered_path))
+
+
+func _test_s2_adjudicated_rules(bundle: Dictionary) -> void:
+	var ctx: DashTypes.RunContext = _make_ctx(bundle, 77777)
+
+	# #1 Secret file dark-edit totals persist across audit window reset
+	var fa := FactionAuditSystem.new()
+	fa.setup(ctx, bundle["factions"])
+	var dummy_entry := DashTypes.make_audit_entry("AUD-1", "DOC-1", 1, 2, "timed", "none", "Q60", "micro", {"budget": 10}, {"budget": 10}, "dark_edit")
+	fa.record_audit_entry_for_deviation(dummy_entry, false, "none")
+	fa.run_periodic_audit(0)
+	_assert(fa.secret_file_dark_edit_total == 1, "S2#1 secret file persists dark edit total after audit reset")
+
+	# #2 Season TU penalty & #3 Bombing multiplicative + cap 65%
+	var ld := LedgerSystem.new()
+	ld.setup(ctx, bundle["curves"])
+	ld.apply_bombing_reduction("tu", 40)
+	ld.apply_bombing_reduction("tu", 40)
+	_assert(int(ld.bombing_cuts_pct["tu"]) == 65, "S2#3 bombing reduction caps additively at 65%")
+	var fin_t3: Dictionary = ld.begin_turn(3)  # autumn_mud: east_tu_penalty_pct = 25
+	var expected_tu: int = ((95 * 75) / 100 * 35) / 100
+	_assert(int((fin_t3["inflows"] as Dictionary)["tu"]) == expected_tu, "S2#2+#3 season TU cut multiplies with bombing cut (floor)")
+
+	# #4 Note rollover delay T+2 and repayment 26, principal stays 20
+	var ld2 := LedgerSystem.new()
+	ld2.setup(ctx, bundle["curves"])
+	ld2.balances["budget"] = 0
+	ld2.notes.append({"note_id": "NOTE-001", "issued_turn": 1, "due_turn": 2, "principal": 20, "repayment": 22, "rolled_over_count": 0})
+	ld2.notes.append({"note_id": "NOTE-002", "issued_turn": 1, "due_turn": 2, "principal": 20, "repayment": 22, "rolled_over_count": 0})
+	ld2._pool_defs["budget"]["inflow_by_phase"]["phase_1"] = 0
+	var fin_r: Dictionary = ld2.begin_turn(2)
+	_assert(int(fin_r["rollovers"]) == 2, "S2#4 forced rollover triggers for both maturing notes")
+	_assert(int(ld2.notes[0]["due_turn"]) == 4 and int(ld2.notes[0]["repayment"]) == 26 and int(ld2.notes[0]["principal"]) == 20, "S2#4 rolled-over note moves to T+2 with repayment 26 and principal 20")
+
+	# #5 Cash-only check blocks using newly issued war note
+	ld2.balances["budget"] = 10
+	ld2.regular_cash_available = 10
+	ld2.issue_war_note(2, false)
+	_assert(ld2.can_afford({"budget": 20}, false), "S2#5 normal order can use war note cash")
+	_assert(not ld2.can_afford({"budget": 20}, true), "S2#5 cash_only order cannot use newly issued war note cash")
+
+	# #6 Despair mode truncates toward zero (-5 / 2 == -2)
+	var fa_d := FactionAuditSystem.new()
+	fa_d.setup(ctx, bundle["factions"])
+	var after_t: int = fa_d.apply_trust_delta("okh", -5, true)
+	_assert(after_t == 53, "S2#6 despair mode truncates -5/2 to -2 (55 -> 53)")
+
+	# #7 Warning band 30-40 sets active_warnings flag
+	fa_d.trust["okh"] = 35
+	var fs_w: Dictionary = fa_d.settle_turn_factions([], [], false)
+	_assert(bool((fs_w["warnings"] as Dictionary).get("okh", false)), "S2#7 OKH trust 35 activates warning flag")
+
+	# #8 Retaliation cut replaces (does not stack across turns)
+	ld2.apply_retaliation_cut("fuel", 15)
+	ld2.apply_retaliation_cut("fuel", 15)
+	_assert(int(ld2.pending_retaliation_cuts_pct["fuel"]) == 15, "S2#8 retaliation cut does not stack")
+
+	# #9 Fraud delivery rules
+	var r_static: Dictionary = fa_d.get_fraud_delivery_rule("static_inflated")
+	var r_over: Dictionary = fa_d.get_fraud_delivery_rule("overdesign")
+	var r_bm: Dictionary = fa_d.get_fraud_delivery_rule("black_market")
+	_assert(int(r_static["effective_delivery_pct"]) == 0 and int(r_static["deviation_pct"]) == 100, "S2#9 static_inflated is 0% delivery / 100% deviation")
+	_assert(int(r_over["effective_delivery_pct"]) == 50 and int(r_over["deviation_pct"]) == 0, "S2#9 overdesign is 50% delivery / 0% deviation")
+	_assert(int(r_bm["effective_delivery_pct"]) == 50 and int(r_bm["deviation_pct"]) == 50, "S2#9 black_market is 50% delivery / 50% deviation")
+
+	# #10 phase_demand_scale floor scaling configured
+	var pds: Dictionary = ctx.get_mod_dict("phase_demand_scale")
+	_assert(pds.has("phase_1") and pds.has("phase_2") and pds.has("phase_3"), "S2#10 phase_demand_scale covers all 3 phases")
+
+	# #11 Defense threshold collapse line floor
+	var eng_t := TurnEngine.new()
+	eng_t.setup(ctx, bundle["curves"], bundle["factions"], bundle["anchors"], bundle["handwritten"], bundle["templates"])
+	var start_t1: Dictionary = eng_t.begin_turn()
+	var def_t1: Dictionary = start_t1.get("defense_info", {})
+	_assert(int(def_t1.get("collapse_pct", 0)) >= 15, "S2#11 defense collapse line >= floor 15")
+
+	# #12 Anchor hidden stress_score transitions and lost lock
+	var at := AnchorTracker.new()
+	at.setup(bundle["anchors"])
+	at.apply_order_outcome("lt_east_front", 30, "D1", false, false, false, false, ctx, [])
+	_assert(at.get_state("lt_east_front") == "strained", "S2#12 stress 2 -> strained")
+	at.apply_order_outcome("lt_east_front", 30, "D2", false, false, false, false, ctx, [])
+	_assert(at.get_state("lt_east_front") == "critical", "S2#12 stress 4 -> critical")
+	at.apply_order_outcome("lt_east_front", 30, "D3", false, false, false, false, ctx, [])
+	_assert(at.get_state("lt_east_front") == "lost", "S2#12 stress 6 -> lost & locked")
+	at.apply_order_outcome("lt_east_front", 100, "D4", false, true, true, true, ctx, [])
+	_assert(at.get_state("lt_east_front") == "lost", "S2#12 lost anchor stays locked")
+
+	# #13 Commendation cap 3, max 2 used per audit
+	var fa_c := FactionAuditSystem.new()
+	fa_c.setup(ctx, bundle["factions"])
+	fa_c.add_commendation()
+	fa_c.add_commendation()
+	fa_c.add_commendation()
+	var fourth_ok: bool = fa_c.add_commendation()
+	_assert(not fourth_ok and fa_c.commendation_tokens == 3, "S2#13 commendation capped at 3")
+	fa_c.add_extra_deviation_pct(10)
+	var ar_c: Dictionary = fa_c.run_periodic_audit(0, 3)
+	_assert(int(ar_c["commendations_used"]) == 2 and int(ar_c["deviation_pct"]) == 4, "S2#13 audit uses max 2 commendations (-6%)")
+
+	# #14 Deterministic floating slot: T1-T2 closed, 12 open turns in T3-T24
+	var open_cnt: int = 0
+	for ti in range(1, 25):
+		if ctx.calendar.is_floating_slot_open(ti):
+			open_cnt += 1
+	_assert(not ctx.calendar.is_floating_slot_open(1) and not ctx.calendar.is_floating_slot_open(2) and open_cnt == 12, "S2#14 floating slot closed T1-T2 and open exactly 12 turns")
+
+	# #15 Determinism across identical seed with new S2 bots
+	var sim_s := preload("res://core/headless_sim.gd")
+	var r1: Dictionary = sim_s.run_simulation(100001, "political_opportunist")
+	var r2: Dictionary = sim_s.run_simulation(100001, "political_opportunist")
+	_assert(SaveManager.canonical_json(r1) == SaveManager.canonical_json(r2), "S2#15 political_opportunist reproduces bit-for-bit identically")
+

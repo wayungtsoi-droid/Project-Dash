@@ -212,6 +212,9 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
         "winter_demand_bonus_pct",
         "bombing_active",
         "despair_mode",
+        "floating_slot_open",
+        "escape_eligible",
+        "intensity_mod",
     ]
     cal_raw = read_csv_rows(csv_dir / cal_file, cal_cols, errs)
     check_unique_pk(cal_raw, "turn_index", cal_file, errs)
@@ -249,6 +252,9 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
         winter_demand_bonus_pct = parse_int(r["winter_demand_bonus_pct"], cal_file, line_no, "winter_demand_bonus_pct", errs, 0, 100)
         bombing_active = parse_bool_int(r["bombing_active"], cal_file, line_no, "bombing_active", errs)
         despair_mode = parse_bool_int(r["despair_mode"], cal_file, line_no, "despair_mode", errs)
+        floating_slot_open = parse_bool_int(r["floating_slot_open"], cal_file, line_no, "floating_slot_open", errs)
+        escape_eligible = parse_bool_int(r["escape_eligible"], cal_file, line_no, "escape_eligible", errs)
+        intensity_mod = parse_int(r["intensity_mod"], cal_file, line_no, "intensity_mod", errs, -30, 50)
 
         if turn_index != idx + 1:
             errs.add(cal_file, line_no, f"expected sequential turn_index {idx + 1}, got {turn_index}")
@@ -289,10 +295,16 @@ def compile_and_validate(csv_dir: Path, out_dir: Path) -> tuple[bool, list[str]]
             "winter_demand_bonus_pct": winter_demand_bonus_pct,
             "bombing_active": bombing_active,
             "despair_mode": despair_mode,
+            "floating_slot_open": floating_slot_open,
+            "escape_eligible": escape_eligible,
+            "intensity_mod": intensity_mod,
         })
 
     if phase_counts != {"phase_1": 10, "phase_2": 6, "phase_3": 8}:
         errs.add(cal_file, None, f"phase coverage must be 10+6+8, got {phase_counts}")
+    open_floating_count = sum(1 for t in cal_turns if t["floating_slot_open"])
+    if open_floating_count != 12:
+        errs.add(cal_file, None, f"expected 12 floating_slot_open turns, got {open_floating_count}")
 
     # 2. resource_curves.csv
     rc_file = "resource_curves.csv"
