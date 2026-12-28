@@ -130,7 +130,7 @@ def build_dossier_inspection_data(
         {"field_id": "main.station", "label": "駐地 / 廠區", "value_ref": "theater", "inspectable": True},
         {
             "field_id": "main.demand",
-            "label": "需求 (B/F/A/PU/TU)",
+            "label": "申請需求明細",
             "value_ref": "request",
             "inspectable": True,
         },
@@ -158,12 +158,36 @@ def build_dossier_inspection_data(
         }
     ]
 
+    theater_names = {
+        "east_center": "東線中央戰區",
+        "east_north": "東線北翼戰區",
+        "east_south": "東線南翼戰區",
+        "west_front": "西線戰區",
+        "ruhr": "魯爾工業區",
+        "silesia": "西里西亞工業區",
+        "rear_reich": "後方補給區",
+        "berlin": "柏林樞紐",
+    }
+    faction_names = {
+        "okh": "OKH 陸軍司令部",
+        "luftwaffe_four_year": "空軍與四年計劃署",
+        "armaments": "軍備生產部",
+    }
+    infl_names = {
+        "low": "平穩期（低通膨）",
+        "mid": "壓力期（中通膨）",
+        "high": "危機期（高通膨）",
+    }
+    theater_zh = theater_names.get(theater, "未知防區")
+    faction_zh = faction_names.get(faction_id, "未知單位")
+    infl_zh = infl_names.get(inflation_tier, "一般檔位")
+
     # Attach 0-2 evidence pages matched to doc_type & flaw_type
     if doc_type == "frontline_supply":
         wire_status = (
-            f"{theater} 靜止整補（無進攻電文）"
+            f"{theater_zh} 靜止整補（無進攻電文）"
             if flaw_type == "static_inflated"
-            else f"{theater} 前線接敵／運輸暢通"
+            else f"{theater_zh} 前線接敵／運輸暢通"
         )
         pages.append({
             "page_id": "logistics_wire",
@@ -173,7 +197,7 @@ def build_dossier_inspection_data(
                 {
                     "field_id": "wire.station",
                     "label": "電報駐地",
-                    "display_val": theater,
+                    "display_val": theater_zh,
                     "inspectable": True,
                 },
                 {
@@ -185,15 +209,15 @@ def build_dossier_inspection_data(
                 {
                     "field_id": "wire.tu_note",
                     "label": "運力回報",
-                    "display_val": f"登記需求 TU {tu_val} / 彈藥 {ammo_val}",
+                    "display_val": f"登記需求 運力 {tu_val} / 彈藥 {ammo_val}",
                     "inspectable": True,
                 },
             ],
         })
         receipt_txt = (
-            f"上期同單位已領 Fuel {fuel_val} / Ammo {ammo_val}（未銷帳）"
+            f"上期同單位已領 燃油 {fuel_val} / 彈藥 {ammo_val}（未銷帳）"
             if flaw_type == "duplicate_claim"
-            else f"上期已核銷完畢（基準 Fuel {max(0, fuel_val - 15)}）"
+            else f"上期已核銷完畢（基準 燃油 {max(0, fuel_val - 15)}）"
         )
         pages.append({
             "page_id": "prev_receipt",
@@ -203,7 +227,7 @@ def build_dossier_inspection_data(
                 {
                     "field_id": "receipt.unit",
                     "label": "回執單位",
-                    "display_val": faction_id,
+                    "display_val": faction_zh,
                     "inspectable": True,
                 },
                 {
@@ -218,19 +242,19 @@ def build_dossier_inspection_data(
         pu_cap = max(5, pu_val - 15) if flaw_type == "overdesign" else max(pu_val, 30)
         pages.append({
             "page_id": "bom_list",
-            "title": "BOM 清單",
+            "title": "物料清單",
             "kind": "attachment",
             "fields": [
                 {
                     "field_id": "bom.item",
                     "label": "規範料號",
-                    "display_val": f"{theater} 標準工項",
+                    "display_val": f"{theater_zh} 標準工項",
                     "inspectable": True,
                 },
                 {
                     "field_id": "bom.pu_cap",
                     "label": "手冊產能上限",
-                    "display_val": f"PU 上限 {pu_cap}" + ("（超額設計疑慮）" if flaw_type == "overdesign" else "（符合標準）"),
+                    "display_val": f"產能上限 {pu_cap}" + ("（超額設計疑慮）" if flaw_type == "overdesign" else "（符合標準）"),
                     "inspectable": True,
                 },
             ],
@@ -244,13 +268,13 @@ def build_dossier_inspection_data(
                 {
                     "field_id": "infl.tier",
                     "label": "當前檔位",
-                    "display_val": inflation_tier,
+                    "display_val": infl_zh,
                     "inspectable": True,
                 },
                 {
                     "field_id": "infl.unit_price_cap",
                     "label": "參考單價上限",
-                    "display_val": f"{cap_price} M-RM / 批（禁免審高價）",
+                    "display_val": f"每批 {cap_price} 百萬馬克（禁免審高價）",
                     "inspectable": True,
                 },
             ],
@@ -285,7 +309,7 @@ def build_dossier_inspection_data(
                     {
                         "field_id": "bom.pu_cap",
                         "label": "手冊產能上限",
-                        "display_val": f"PU 上限 {pu_cap}",
+                        "display_val": f"產能上限 {pu_cap}",
                         "inspectable": True,
                     },
                 ],
@@ -299,7 +323,7 @@ def build_dossier_inspection_data(
                     {
                         "field_id": "wire.static_marker",
                         "label": "防區態勢",
-                        "display_val": f"{theater} 靜止標記",
+                        "display_val": f"{theater_zh} 靜止標記",
                         "inspectable": True,
                     },
                 ],
@@ -313,7 +337,7 @@ def build_dossier_inspection_data(
                     {
                         "field_id": "infl.unit_price_cap",
                         "label": "參考單價上限",
-                        "display_val": f"{cap_price} M-RM / 批" + ("（免審核對）" if waive_audit_requested else ""),
+                        "display_val": f"每批 {cap_price} 百萬馬克" + ("（免審核對）" if waive_audit_requested else ""),
                         "inspectable": True,
                     },
                 ],

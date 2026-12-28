@@ -287,33 +287,130 @@ func trigger_telegraph_nag(reason: String) -> String:
 
 ## --- Backgrounded Accounting Preview APIs (so ui/ has ZERO math) ---
 
+const THEATER_LABELS: Dictionary = {
+	"east_center": {"zh_tw": "東線中央戰區", "zh_cn": "东线中央战区", "en": "East Front Center"},
+	"east_north": {"zh_tw": "東線北翼戰區", "zh_cn": "东线北翼战区", "en": "East Front North"},
+	"east_south": {"zh_tw": "東線南翼戰區", "zh_cn": "东线南翼战区", "en": "East Front South"},
+	"west_front": {"zh_tw": "西線戰區", "zh_cn": "西线战区", "en": "Western Front"},
+	"ruhr": {"zh_tw": "魯爾工業區", "zh_cn": "鲁尔工业区", "en": "Ruhr Industrial Zone"},
+	"silesia": {"zh_tw": "西里西亞工業區", "zh_cn": "西里西亚工业区", "en": "Silesia Industrial Zone"},
+	"rear_reich": {"zh_tw": "後方補給區", "zh_cn": "后方补给区", "en": "Reich Rear Depot"},
+	"berlin": {"zh_tw": "柏林樞紐", "zh_cn": "柏林枢纽", "en": "Berlin Hub"},
+}
+
+const FACTION_LABELS: Dictionary = {
+	"okh": {"zh_tw": "OKH 陸軍司令部", "zh_cn": "OKH 陆军司令部", "en": "OKH Army Command"},
+	"luftwaffe_four_year": {"zh_tw": "空軍與四年計劃署", "zh_cn": "空军与四年计划署", "en": "Luftwaffe / Four-Year Plan"},
+	"armaments": {"zh_tw": "軍備生產部", "zh_cn": "军备生产部", "en": "Ministry of Armaments"},
+}
+
+const INFLATION_TIER_LABELS: Dictionary = {
+	"low": {"zh_tw": "平穩期（低通膨）", "zh_cn": "平稳期（低通胀）", "en": "Stable (Low Inflation)"},
+	"mid": {"zh_tw": "壓力期（中通膨）", "zh_cn": "压力期（中通胀）", "en": "Strained (Mid Inflation)"},
+	"high": {"zh_tw": "危機期（高通膨）", "zh_cn": "危机期（高通胀）", "en": "Crisis (High Inflation)"},
+}
+
+const FLAW_LABELS: Dictionary = {
+	"none": {"zh_tw": "查無異常", "zh_cn": "查无异常", "en": "Clean"},
+	"static_inflated": {"zh_tw": "靜止防區虛報", "zh_cn": "静止防区虚报", "en": "Static Front Overclaim"},
+	"duplicate_claim": {"zh_tw": "重複請領", "zh_cn": "重复请领", "en": "Duplicate Claim"},
+	"overdesign": {"zh_tw": "超額設計", "zh_cn": "超额设计", "en": "Overdesign"},
+	"black_market": {"zh_tw": "黑市免審套利", "zh_cn": "黑市免审套利", "en": "Black-Market Waiver"},
+}
+
+const POOL_SHORT_LABELS: Dictionary = {
+	"budget": {"zh_tw": "預算", "zh_cn": "预算", "en": "Budget"},
+	"fuel": {"zh_tw": "燃油", "zh_cn": "燃油", "en": "Fuel"},
+	"ammo": {"zh_tw": "彈藥", "zh_cn": "弹药", "en": "Ammo"},
+	"pu": {"zh_tw": "產能", "zh_cn": "产能", "en": "Prod."},
+	"tu": {"zh_tw": "運力", "zh_cn": "运力", "en": "Trans."},
+}
+
+
+static func _pick_lang(table: Dictionary, key: String, lang: String, fallback: String = "") -> String:
+	if table.has(key):
+		var entry: Dictionary = table[key] as Dictionary
+		if entry.has(lang):
+			return str(entry[lang])
+		if entry.has("zh_tw"):
+			return str(entry["zh_tw"])
+	return fallback if fallback != "" else key
+
+
+static func get_theater_label(theater_id: String, lang: String = "zh_tw") -> String:
+	return _pick_lang(THEATER_LABELS, theater_id, lang, "未知防區" if lang != "en" else "Unknown Sector")
+
+
+static func get_faction_label(faction_id: String, lang: String = "zh_tw") -> String:
+	return _pick_lang(FACTION_LABELS, faction_id, lang, "未知單位" if lang != "en" else "Unknown Unit")
+
+
+static func get_flaw_label(flaw_id: String, lang: String = "zh_tw") -> String:
+	return _pick_lang(FLAW_LABELS, flaw_id, lang, "異常項目" if lang != "en" else "Anomaly")
+
+
+static func get_inflation_tier_label(tier_id: String, lang: String = "zh_tw") -> String:
+	return _pick_lang(INFLATION_TIER_LABELS, tier_id, lang, "一般檔位" if lang != "en" else "Standard")
+
+
+static func format_demand_human(req: Dictionary, lang: String = "zh_tw") -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for pk in ["budget", "fuel", "ammo", "pu", "tu"]:
+		var val: int = int(req.get(pk, 0))
+		parts.append("%s %d" % [_pick_lang(POOL_SHORT_LABELS, pk, lang, pk), val])
+	return " / ".join(parts)
+
+
+static func localize_raw_tokens(raw_text: String, lang: String = "zh_tw") -> String:
+	var out: String = raw_text
+	for tid in THEATER_LABELS.keys():
+		if out.contains(tid):
+			out = out.replace(tid, get_theater_label(tid, lang))
+	for fid in FACTION_LABELS.keys():
+		if out.contains(fid):
+			out = out.replace(fid, get_faction_label(fid, lang))
+	if out == "low" or out == "mid" or out == "high":
+		out = get_inflation_tier_label(out, lang)
+	out = out.replace("Fuel ", _pick_lang(POOL_SHORT_LABELS, "fuel", lang) + " ")
+	out = out.replace("Ammo ", _pick_lang(POOL_SHORT_LABELS, "ammo", lang) + " ")
+	out = out.replace("PU ", _pick_lang(POOL_SHORT_LABELS, "pu", lang) + " ")
+	out = out.replace("TU ", _pick_lang(POOL_SHORT_LABELS, "tu", lang) + " ")
+	return out
+
+
 func get_inflated_doc_request(engine: TurnEngine, doc: Dictionary) -> Dictionary:
 	var base_req: Dictionary = DashTypes.clone_flow(doc.get("request", {}))
 	base_req["budget"] = engine.ledger.apply_inflation_to_budget(int(base_req.get("budget", 0)))
 	return base_req
 
 
-func get_doc_field_display_map(engine: TurnEngine, doc: Dictionary) -> Dictionary:
+func get_doc_field_display_map(engine: TurnEngine, doc: Dictionary, lang: String = "zh_tw") -> Dictionary:
 	var req: Dictionary = get_inflated_doc_request(engine, doc)
 	var b: int = int(req.get("budget", 0))
-	var f: int = int(req.get("fuel", 0))
-	var a: int = int(req.get("ammo", 0))
-	var p: int = int(req.get("pu", 0))
-	var u: int = int(req.get("tu", 0))
-	var demand_str: String = "B:%d F:%d A:%d PU:%d TU:%d" % [b, f, a, p, u]
-	var waive_str: String = "【免審請求】" if bool(doc.get("waive_audit_requested", false)) else "無免審戳"
-	var cash_tag: String = " [現鈔]" if bool(doc.get("cash_only", false)) else ""
-	var unit_price_str: String = "%d M-RM/批%s" % [b, cash_tag]
+	var demand_str: String = format_demand_human(req, lang)
+	var waive_req: bool = bool(doc.get("waive_audit_requested", false))
+	var cash_only: bool = bool(doc.get("cash_only", false))
+	var waive_str: String = ("申請免審（需特別核對）" if waive_req else "無免審戳記") if lang != "en" else ("Waiver Requested" if waive_req else "No Waiver Stamp")
+	if lang == "zh_cn":
+		waive_str = "申请免审（需特别核对）" if waive_req else "无免审戳记"
+	var cash_tag: String = ("（僅限正規現金）" if lang == "zh_tw" else ("（仅限正规现金）" if lang == "zh_cn" else " (Cash Only)")) if cash_only else ""
+	var unit_price_str: String = ("每批 %d 百萬馬克%s" % [b, cash_tag]) if lang != "en" else ("%d M-RM / batch%s" % [b, cash_tag])
+	var sig_pending: String = "待蓋章歸檔" if lang == "zh_tw" else ("待盖章归档" if lang == "zh_cn" else "Pending Stamp")
 	return {
 		"main.doc_no": str(doc.get("doc_id", "")),
 		"main.date": str(doc.get("ym", "")),
-		"main.unit": str(doc.get("faction_id", "")),
-		"main.station": str(doc.get("theater", "east_center")),
+		"main.unit": get_faction_label(str(doc.get("faction_id", "")), lang),
+		"main.station": get_theater_label(str(doc.get("theater", "east_center")), lang),
 		"main.demand": demand_str,
 		"main.unit_price": unit_price_str,
-		"main.signature": "待蓋章歸檔",
+		"main.signature": sig_pending,
 		"main.waive_stamp": waive_str,
 	}
+
+
+func format_attachment_field_display(_doc: Dictionary, field_spec: Dictionary, lang: String = "zh_tw") -> String:
+	var raw_val: String = str(field_spec.get("display_val", ""))
+	return localize_raw_tokens(raw_val, lang)
 
 
 func build_projected_pool_preview(

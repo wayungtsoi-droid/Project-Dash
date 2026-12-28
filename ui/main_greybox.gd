@@ -94,6 +94,10 @@ var _toast_lbl: Label
 
 # Center desk nodes
 var _desk_container: Control
+var _objective_panel: PanelContainer
+var _objective_lbl: Label
+var _deputy_note_panel: PanelContainer
+var _deputy_note_lbl: Label
 var _briefing_panel: PanelContainer
 var _compare_panel: PanelContainer
 var _compare_hdr_lbl: Label
@@ -109,6 +113,8 @@ var _stamp_tray_panel: PanelContainer
 var _stamp_tray_content: HBoxContainer
 var _ending_panel: PanelContainer
 var _red_pen_overlay: RedPenOverlay
+var _coin_nodes: Array = []
+var _quota_picked_docs: Dictionary = {}  # doc_idx -> bool (for T1-T3 tutorial step advance)
 
 # Right column nodes
 var _faction_header_lbl: Label
@@ -239,6 +245,15 @@ func _mk_label(txt: String, sz: int = 14, col: Color = COL_TEXT, autowrap: bool 
 	if autowrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
+
+
+func _clear_children(node: Node) -> void:
+	if node == null:
+		return
+	var kids: Array[Node] = node.get_children()
+	for ch in kids:
+		node.remove_child(ch)
+		ch.queue_free()
 
 
 func _build_shell() -> void:
@@ -497,6 +512,22 @@ func _build_center_desk(parent: PanelContainer) -> void:
 	cvb.add_child(lr)
 	_desk_container.add_child(_compare_panel)
 
+	# Top Objective Banner (always visible in audit mode)
+	_objective_panel = PanelContainer.new()
+	_objective_panel.visible = false
+	_objective_panel.add_theme_stylebox_override("panel", _make_style(Color(0.14, 0.22, 0.28), Color(0.42, 0.68, 0.85), 2, 8, 4))
+	_objective_lbl = _mk_label("", 15, Color(0.95, 0.97, 1.0), true)
+	_objective_panel.add_child(_objective_lbl)
+	_desk_container.add_child(_objective_panel)
+
+	# T1-T3 Deputy Tutorial Sticky Note (step-by-step, advances only when each action is completed)
+	_deputy_note_panel = PanelContainer.new()
+	_deputy_note_panel.visible = false
+	_deputy_note_panel.add_theme_stylebox_override("panel", _make_style(Color(0.99, 0.94, 0.72), Color(0.76, 0.56, 0.16), 2, 8, 4))
+	_deputy_note_lbl = _mk_label("", 14, Color(0.16, 0.12, 0.05), true)
+	_deputy_note_panel.add_child(_deputy_note_lbl)
+	_desk_container.add_child(_deputy_note_panel)
+
 	# Dual-Pane Physical Desk: Left = Main DossierFolder | Right = Pulled Attachment Side-by-Side
 	_dual_pane_box = HBoxContainer.new()
 	_dual_pane_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -506,22 +537,30 @@ func _build_center_desk(parent: PanelContainer) -> void:
 	_dossier_drop = DropZoneScript.new()
 	_dossier_drop.setup(["ap_coin"])
 	_dossier_drop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_dossier_drop.size_flags_stretch_ratio = 1.15
+	_dossier_drop.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_dossier_drop.size_flags_stretch_ratio = 1.18
+	_dossier_drop.custom_minimum_size = Vector2(460, 0)
 	_dossier_drop.add_theme_stylebox_override("panel", _make_style(COL_PAPER, Color(0.36, 0.30, 0.22), 2, 12))
 	_dossier_drop.token_dropped.connect(_on_dossier_coin_dropped)
 	_dual_pane_box.add_child(_dossier_drop)
 
 	_dossier_main_vb = VBoxContainer.new()
+	_dossier_main_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dossier_main_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_dossier_main_vb.add_theme_constant_override("separation", 6)
 	_dossier_drop.add_child(_dossier_main_vb)
 
 	_attach_panel = PanelContainer.new()
 	_attach_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_attach_panel.size_flags_stretch_ratio = 0.85
+	_attach_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_attach_panel.size_flags_stretch_ratio = 0.82
+	_attach_panel.custom_minimum_size = Vector2(360, 0)
 	_attach_panel.add_theme_stylebox_override("panel", _make_style(COL_PAPER_ATTACH, Color(0.45, 0.39, 0.29), 2, 12))
 	_dual_pane_box.add_child(_attach_panel)
 
 	_attach_vb = VBoxContainer.new()
+	_attach_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_attach_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_attach_vb.add_theme_constant_override("separation", 6)
 	_attach_panel.add_child(_attach_vb)
 
@@ -653,6 +692,7 @@ func _begin_next_turn() -> void:
 	for _d in _engine.current_docs:
 		_decisions.append({"quota_pct": 60, "falsify_tag": "none", "force_downgrade": false, "cancel_retaliation": false})
 	_verifier.reset_turn(_engine.current_docs.size())
+	_quota_picked_docs.clear()
 	_selected_doc_idx = 0
 	_select_default_attachment_for_doc()
 	_revision_popup_open = false
@@ -683,8 +723,42 @@ func _toggle_red_pen_mode() -> void:
 	if _red_pen_btn != null:
 		_red_pen_btn.button_pressed = _red_pen_mode
 		_red_pen_btn.text = "紅筆標記 [開]" if _red_pen_mode else "紅筆標記 [關]"
-	_status_msg = "紅筆模式已開啟：先點可疑欄位，再點證據欄位連線（免費）" if _red_pen_mode else "已退出紅筆模式"
-	_refresh_all()
+	_status_msg = "紅筆模式已開啟：先點主表可疑欄位，再點右側附件或左側物流節點連線（免費）" if _red_pen_mode else "已退出紅筆模式"
+	if _toast_lbl != null:
+		_toast_lbl.text = _status_msg
+	_refresh_field_highlights()
+	_update_objective_and_tutorial()
+
+
+func _get_field_human_label(field_id: String) -> String:
+	if _field_registry.has(field_id):
+		var node: InspectableField = _field_registry[field_id] as InspectableField
+		if is_instance_valid(node) and node.label_text != "":
+			return node.label_text
+	var fallback_map: Dictionary = {
+		"main.doc_no": "單號",
+		"main.date": "日期",
+		"main.unit": "申領單位",
+		"main.station": "駐地 / 廠區",
+		"main.demand": "申請需求明細",
+		"main.unit_price": "折合單價",
+		"main.signature": "簽章欄",
+		"main.waive_stamp": "免審戳記",
+		"wire.station": "電報駐地",
+		"wire.static_marker": "防區態勢",
+		"wire.tu_note": "運力回報",
+		"receipt.unit": "回執單位",
+		"receipt.last_entry": "上期請領紀錄",
+		"bom.item": "規範料號",
+		"bom.pu_cap": "手冊產能上限",
+		"infl.tier": "當前檔位",
+		"infl.unit_price_cap": "參考單價上限",
+	}
+	if fallback_map.has(field_id):
+		return str(fallback_map[field_id])
+	if field_id.begins_with("map."):
+		return DossierVerifier.get_theater_label(field_id.substr(4), _lang)
+	return "欄位"
 
 
 func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField) -> void:
@@ -692,12 +766,12 @@ func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField
 		return
 	_stall_seconds = 0.0
 	if not _red_pen_mode:
-		_status_msg = "提示：右鍵或點上方「紅筆標記」開啟雙點連線查驗"
+		_status_msg = "提示：右鍵或點上方「紅筆標記」開啟雙點連線查驗（免費）"
 		_toast_lbl.text = _status_msg
 		return
 	if _selected_field_a == "":
 		_selected_field_a = field_id
-		_status_msg = "已選取 [%s] — 請再點證據欄位完成紅筆連線" % field_id
+		_status_msg = "已選取「%s」— 請再點右側證據欄位完成紅筆連線" % _get_field_human_label(field_id)
 		_refresh_field_highlights()
 		_toast_lbl.text = _status_msg
 		return
@@ -710,13 +784,14 @@ func _on_inspectable_field_clicked(field_id: String, _node_ref: InspectableField
 	var res: Dictionary = _verifier.submit_red_pen_link(_selected_doc_idx, doc, _selected_field_a, field_id)
 	_selected_field_a = ""
 	if bool(res.get("matched", false)):
-		_status_msg = "紅筆標記命中！已解鎖處置章托盤（類別：%s）" % str(res.get("category", ""))
+		var cat_zh: String = DossierVerifier.get_flaw_label(str(res.get("category", "")), _lang)
+		_status_msg = "紅筆標記命中！已解鎖處置章托盤（問題：%s）" % cat_zh
 		_play_stamp_thud()
 	else:
-		_status_msg = "紅筆連線無矛盾，線條轉灰、座鐘前進 +30 分（不扣信任）"
+		_status_msg = "這兩欄沒有矛盾，線條轉灰、座鐘前進 +30 分（不扣信任）"
 	if _verifier.is_late_afternoon():
 		_verifier.trigger_telegraph_nag("電報催辦：時鐘已過 16:00，請加速完成今日卷宗歸檔。")
-	_refresh_all()
+	call_deferred("_refresh_all")
 
 
 func _on_dossier_coin_dropped(data: Dictionary) -> void:
@@ -1059,10 +1134,38 @@ func _refresh_center() -> void:
 	elif _ui_mode == "audit":
 		_build_dual_pane_dossier()
 		_build_stamp_tray()
+		_update_objective_and_tutorial()
 		call_deferred("_redraw_red_pen_links")
 	elif _ui_mode == "ending":
 		_red_pen_overlay.clear_segments()
 		_build_ending_content()
+
+
+func _update_objective_and_tutorial() -> void:
+	if _objective_panel == null or _deputy_note_panel == null or _engine == null:
+		return
+	var total_docs: int = _engine.current_docs.size()
+	var arch_n: int = _verifier.get_archived_count()
+	_objective_panel.visible = (_ui_mode == "audit")
+	_objective_lbl.text = "本回合目標：審核 %d 份卷宗（已歸檔 %d / %d）— ① 對照附件查假帳　② 點「核准實撥」批核減　③ 拖木柄印章至簽章欄歸檔" % [total_docs, arch_n, total_docs]
+
+	var show_tut: bool = (_ui_mode == "audit" and _engine.current_turn <= 3)
+	_deputy_note_panel.visible = show_tut
+	if not show_tut or _engine.current_docs.is_empty():
+		return
+
+	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
+	var unlocked: bool = _verifier.is_stamp_unlocked(_selected_doc_idx)
+	var picked_q: bool = bool(_quota_picked_docs.get(_selected_doc_idx, false))
+	var doc_no: String = str(doc.get("doc_id", ""))
+	if not unlocked and not _red_pen_mode:
+		_deputy_note_lbl.text = "副手便條（1/4 · %s）：先看左側主表的「駐地 / 廠區」與「申領單位」，對照右側附件找矛盾。點上方「紅筆標記」（或按滑鼠右鍵）開始免費查驗！" % doc_no
+	elif not unlocked and _red_pen_mode:
+		_deputy_note_lbl.text = "副手便條（2/4 · %s）：紅筆已就緒！先點主表欄位（例如「駐地 / 廠區」或「申領單位」），再點右側附件對應欄位連線。也可拖上方「查核銅幣」壓主表自動查核，或按底部「無證強制解鎖」。" % doc_no
+	elif not picked_q:
+		_deputy_note_lbl.text = "副手便條（3/4 · %s）：處置章已解鎖！現在點擊主表紅框的「核准實撥」，展開圈選條並選定批准比例（100%% / 60%% / 30%% / 0%%）。" % doc_no
+	else:
+		_deputy_note_lbl.text = "副手便條（4/4 · %s）：核減已批示！把底部托盤的「木柄處置章」拖曳到主表「簽章欄」放開，即可蓋章歸檔並進入下一份。" % doc_no
 
 
 func _build_briefing_content() -> void:
@@ -1116,16 +1219,14 @@ func _build_briefing_content() -> void:
 
 
 func _build_dual_pane_dossier() -> void:
-	for ch in _dossier_main_vb.get_children():
-		ch.queue_free()
-	for ch in _attach_vb.get_children():
-		ch.queue_free()
+	_clear_children(_dossier_main_vb)
+	_clear_children(_attach_vb)
 	if _engine.current_docs.is_empty():
 		return
 
 	var doc: Dictionary = _engine.current_docs[_selected_doc_idx]
 	var dec: Dictionary = _decisions[_selected_doc_idx]
-	var field_vals: Dictionary = _verifier.get_doc_field_display_map(_engine, doc)
+	var field_vals: Dictionary = _verifier.get_doc_field_display_map(_engine, doc, _lang)
 
 	# Header: doc title + queue position (NO system anomaly hint, NO flaw warning light!)
 	var hdr := HBoxContainer.new()
@@ -1228,19 +1329,19 @@ func _build_dual_pane_dossier() -> void:
 			if cur_q == qv:
 				ob.text = "● %d%%" % qv
 			ob.mouse_entered.connect(func():
-				_hover_quota = qv
-				_refresh_all()
+				_set_hover_quota_preview(qv)
 			)
 			ob.mouse_exited.connect(func():
-				_hover_quota = -1
-				_refresh_all()
+				_set_hover_quota_preview(-1)
 			)
 			ob.pressed.connect(func():
 				_decisions[_selected_doc_idx]["quota_pct"] = qv
+				_quota_picked_docs[_selected_doc_idx] = true
 				_revision_popup_open = false
 				_hover_quota = -1
-				_refresh_all()
+				call_deferred("_refresh_all")
 			)
+			ob.tooltip_text = "批准本單申請數量的 %d%%（懸停可在左側預覽五池結餘）" % qv
 			opt_row.add_child(ob)
 		rev_vb.add_child(opt_row)
 	_dossier_main_vb.add_child(rev_cell)
@@ -1264,10 +1365,11 @@ func _build_dual_pane_dossier() -> void:
 		tb.toggle_mode = true
 		tb.button_pressed = (pid_tab == _active_attachment_page_id)
 		tb.add_theme_font_size_override("font_size", 12)
+		tb.tooltip_text = "切換右側並排對照的附件（翻頁不扣時鐘）"
 		tb.pressed.connect(func():
 			_active_attachment_page_id = pid_tab
 			_stall_seconds = 0.0
-			_refresh_all()
+			call_deferred("_refresh_all")
 		)
 		att_tabs.add_child(tb)
 	_dossier_main_vb.add_child(att_tabs)
@@ -1276,6 +1378,7 @@ func _build_dual_pane_dossier() -> void:
 	var sig_zone := DropZoneScript.new()
 	sig_zone.setup(["stamp"])
 	sig_zone.custom_minimum_size = Vector2(0, 56)
+	sig_zone.tooltip_text = "處置章解鎖後，拖曳底部托盤的「木柄處置章」至此放開即可歸檔"
 	sig_zone.add_theme_stylebox_override("panel", _make_style(
 		Color(0.96, 0.92, 0.84),
 		COL_INK_RED if _verifier.is_stamp_unlocked(_selected_doc_idx) else Color(0.55, 0.50, 0.42),
@@ -1290,7 +1393,7 @@ func _build_dual_pane_dossier() -> void:
 	sig_zone.add_child(sig_lbl)
 	_dossier_main_vb.add_child(sig_zone)
 
-	# Right Pane: Pulled Attachment Side-by-Side
+	# Right Pane: Pulled Attachment Side-by-Side (zero raw keys!)
 	_attach_vb.add_child(_mk_label("附件並排對照區（翻頁不扣時鐘）", 14, Color(0.32, 0.27, 0.20)))
 	if not active_att_dict.is_empty():
 		_attach_vb.add_child(_mk_label(str(active_att_dict.get("title", "")), 16, COL_PAPER_TEXT))
@@ -1298,8 +1401,10 @@ func _build_dual_pane_dossier() -> void:
 		for af in afields:
 			var afd: Dictionary = af as Dictionary
 			var afid: String = str(afd.get("field_id", ""))
+			var localized_val: String = _verifier.format_attachment_field_display(doc, afd, _lang)
 			var anode := InspectableFieldScript.new()
-			anode.setup(afid, str(afd.get("label", afid)), str(afd.get("display_val", "")), true)
+			anode.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			anode.setup(afid, str(afd.get("label", afid)), localized_val, true)
 			anode.set_red_pen_active(_red_pen_mode)
 			anode.field_clicked.connect(_on_inspectable_field_clicked)
 			_attach_vb.add_child(anode)
@@ -1310,21 +1415,20 @@ func _build_dual_pane_dossier() -> void:
 	_attach_vb.add_child(_mk_label("紅筆連線紀錄：", 12, Color(0.35, 0.30, 0.24)))
 	var links: Array = _verifier.get_links(_selected_doc_idx)
 	if links.is_empty():
-		_attach_vb.add_child(_mk_label("尚未連線。右鍵開啟紅筆，雙點「主表欄位」↔「證據欄位」。", 12, Color(0.42, 0.38, 0.32), true))
+		_attach_vb.add_child(_mk_label("尚未連線。按右鍵或上方「紅筆標記」，依序點擊「主表欄位」與「附件欄位」。", 12, Color(0.42, 0.38, 0.32), true))
 	else:
 		for lk in links:
 			var lkd: Dictionary = lk as Dictionary
 			var ok_l: bool = bool(lkd.get("valid", false))
 			var col_l: Color = COL_INK_RED if ok_l else Color(0.45, 0.45, 0.45)
 			var tag_l: String = "✓ 矛盾命中" if ok_l else "✗ 無矛盾(灰)"
-			_attach_vb.add_child(_mk_label("%s：%s ↔ %s" % [tag_l, str(lkd["a"]), str(lkd["b"])], 12, col_l, true))
+			_attach_vb.add_child(_mk_label("%s：%s ↔ %s" % [tag_l, _get_field_human_label(str(lkd["a"])), _get_field_human_label(str(lkd["b"]))], 12, col_l, true))
 
 	_refresh_field_highlights()
 
 
 func _build_stamp_tray() -> void:
-	for ch in _stamp_tray_content.get_children():
-		ch.queue_free()
+	_clear_children(_stamp_tray_content)
 	var unlocked: bool = _verifier.is_stamp_unlocked(_selected_doc_idx)
 
 	var stamp := DraggableTokenScript.new()
@@ -1335,6 +1439,7 @@ func _build_stamp_tray() -> void:
 		Color(0.92, 0.72, 0.42) if unlocked else Color(0.48, 0.44, 0.40),
 		COL_PAPER
 	)
+	stamp.tooltip_text = "拖曳至主卷宗的「簽章欄」放開即可蓋章歸檔"
 	stamp.set_enabled(unlocked)
 	stamp.drag_started.connect(func(_k: String):
 		_set_stamp_drag_preview(true)

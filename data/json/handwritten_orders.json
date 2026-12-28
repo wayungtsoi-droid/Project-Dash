@@ -81,7 +81,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -126,7 +126,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -212,7 +212,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -257,7 +257,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "12 M-RM / 批（免審核對）",
+              "display_val": "每批 12 百萬馬克（免審核對）",
               "inspectable": true
             }
           ]
@@ -354,7 +354,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -386,19 +386,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 40 / 彈藥 45",
+              "display_val": "登記需求 運力 40 / 彈藥 45",
               "inspectable": true
             }
           ]
@@ -411,13 +411,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 0）",
+              "display_val": "上期已核銷完畢（基準 燃油 0）",
               "inspectable": true
             }
           ]
@@ -500,7 +500,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -545,7 +545,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "55 M-RM / 批",
+              "display_val": "每批 55 百萬馬克",
               "inspectable": true
             }
           ]
@@ -629,7 +629,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -674,7 +674,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -760,7 +760,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -786,19 +786,19 @@
         },
         {
           "page_id": "bom_list",
-          "title": "BOM 清單",
+          "title": "物料清單",
           "kind": "attachment",
           "fields": [
             {
               "field_id": "bom.item",
               "label": "規範料號",
-              "display_val": "ruhr 標準工項",
+              "display_val": "魯爾工業區 標準工項",
               "inspectable": true
             },
             {
               "field_id": "bom.pu_cap",
               "label": "手冊產能上限",
-              "display_val": "PU 上限 60（超額設計疑慮）",
+              "display_val": "產能上限 60（超額設計疑慮）",
               "inspectable": true
             }
           ]
@@ -811,13 +811,13 @@
             {
               "field_id": "infl.tier",
               "label": "當前檔位",
-              "display_val": "low",
+              "display_val": "平穩期（低通膨）",
               "inspectable": true
             },
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "35 M-RM / 批（禁免審高價）",
+              "display_val": "每批 35 百萬馬克（禁免審高價）",
               "inspectable": true
             }
           ]
@@ -903,7 +903,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -935,19 +935,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 35 / 彈藥 50",
+              "display_val": "登記需求 運力 35 / 彈藥 50",
               "inspectable": true
             }
           ]
@@ -960,13 +960,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 30）",
+              "display_val": "上期已核銷完畢（基準 燃油 30）",
               "inspectable": true
             }
           ]
@@ -1050,7 +1050,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -1095,7 +1095,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "17 M-RM / 批（免審核對）",
+              "display_val": "每批 17 百萬馬克（免審核對）",
               "inspectable": true
             }
           ]
@@ -1183,7 +1183,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -1215,19 +1215,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 30 / 彈藥 55",
+              "display_val": "登記需求 運力 30 / 彈藥 55",
               "inspectable": true
             }
           ]
@@ -1240,13 +1240,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 10）",
+              "display_val": "上期已核銷完畢（基準 燃油 10）",
               "inspectable": true
             }
           ]
@@ -1331,7 +1331,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -1376,7 +1376,7 @@
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "ruhr 靜止標記",
+              "display_val": "魯爾工業區 靜止標記",
               "inspectable": true
             }
           ]
@@ -1470,7 +1470,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -1515,7 +1515,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -1590,7 +1590,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -1635,7 +1635,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -1721,7 +1721,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -1753,19 +1753,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 35 / 彈藥 65",
+              "display_val": "登記需求 運力 35 / 彈藥 65",
               "inspectable": true
             }
           ]
@@ -1778,13 +1778,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 35）",
+              "display_val": "上期已核銷完畢（基準 燃油 35）",
               "inspectable": true
             }
           ]
@@ -1867,7 +1867,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -1893,19 +1893,19 @@
         },
         {
           "page_id": "bom_list",
-          "title": "BOM 清單",
+          "title": "物料清單",
           "kind": "attachment",
           "fields": [
             {
               "field_id": "bom.item",
               "label": "規範料號",
-              "display_val": "ruhr 標準工項",
+              "display_val": "魯爾工業區 標準工項",
               "inspectable": true
             },
             {
               "field_id": "bom.pu_cap",
               "label": "手冊產能上限",
-              "display_val": "PU 上限 30（符合標準）",
+              "display_val": "產能上限 30（符合標準）",
               "inspectable": true
             }
           ]
@@ -1918,13 +1918,13 @@
             {
               "field_id": "infl.tier",
               "label": "當前檔位",
-              "display_val": "mid",
+              "display_val": "壓力期（中通膨）",
               "inspectable": true
             },
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "32 M-RM / 批（禁免審高價）",
+              "display_val": "每批 32 百萬馬克（禁免審高價）",
               "inspectable": true
             }
           ]
@@ -2012,7 +2012,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2044,19 +2044,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 40 / 彈藥 50",
+              "display_val": "登記需求 運力 40 / 彈藥 50",
               "inspectable": true
             }
           ]
@@ -2069,13 +2069,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 15）",
+              "display_val": "上期已核銷完畢（基準 燃油 15）",
               "inspectable": true
             }
           ]
@@ -2158,7 +2158,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2203,7 +2203,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "25 M-RM / 批",
+              "display_val": "每批 25 百萬馬克",
               "inspectable": true
             }
           ]
@@ -2280,7 +2280,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2312,19 +2312,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 30 / 彈藥 45",
+              "display_val": "登記需求 運力 30 / 彈藥 45",
               "inspectable": true
             }
           ]
@@ -2337,13 +2337,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 10）",
+              "display_val": "上期已核銷完畢（基準 燃油 10）",
               "inspectable": true
             }
           ]
@@ -2423,7 +2423,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2468,7 +2468,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -2548,7 +2548,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2580,19 +2580,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 25 / 彈藥 40",
+              "display_val": "登記需求 運力 25 / 彈藥 40",
               "inspectable": true
             }
           ]
@@ -2605,13 +2605,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 20）",
+              "display_val": "上期已核銷完畢（基準 燃油 20）",
               "inspectable": true
             }
           ]
@@ -2688,7 +2688,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2714,19 +2714,19 @@
         },
         {
           "page_id": "bom_list",
-          "title": "BOM 清單",
+          "title": "物料清單",
           "kind": "attachment",
           "fields": [
             {
               "field_id": "bom.item",
               "label": "規範料號",
-              "display_val": "ruhr 標準工項",
+              "display_val": "魯爾工業區 標準工項",
               "inspectable": true
             },
             {
               "field_id": "bom.pu_cap",
               "label": "手冊產能上限",
-              "display_val": "PU 上限 30（符合標準）",
+              "display_val": "產能上限 30（符合標準）",
               "inspectable": true
             }
           ]
@@ -2739,13 +2739,13 @@
             {
               "field_id": "infl.tier",
               "label": "當前檔位",
-              "display_val": "high",
+              "display_val": "危機期（高通膨）",
               "inspectable": true
             },
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批（禁免審高價）",
+              "display_val": "每批 20 百萬馬克（禁免審高價）",
               "inspectable": true
             }
           ]
@@ -2827,7 +2827,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2872,7 +2872,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -2952,7 +2952,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -2984,19 +2984,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 20 / 彈藥 35",
+              "display_val": "登記需求 運力 20 / 彈藥 35",
               "inspectable": true
             }
           ]
@@ -3009,13 +3009,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 0）",
+              "display_val": "上期已核銷完畢（基準 燃油 0）",
               "inspectable": true
             }
           ]
@@ -3097,7 +3097,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -3142,7 +3142,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -3217,7 +3217,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -3262,7 +3262,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -3337,7 +3337,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -3369,19 +3369,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 45 / 彈藥 55",
+              "display_val": "登記需求 運力 45 / 彈藥 55",
               "inspectable": true
             }
           ]
@@ -3394,13 +3394,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 25）",
+              "display_val": "上期已核銷完畢（基準 燃油 25）",
               "inspectable": true
             }
           ]
@@ -3475,7 +3475,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -3507,19 +3507,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 前線接敵／運輸暢通",
+              "display_val": "東線中央戰區 前線接敵／運輸暢通",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 40 / 彈藥 40",
+              "display_val": "登記需求 運力 40 / 彈藥 40",
               "inspectable": true
             }
           ]
@@ -3532,13 +3532,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 30）",
+              "display_val": "上期已核銷完畢（基準 燃油 30）",
               "inspectable": true
             }
           ]
@@ -3618,7 +3618,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -3650,19 +3650,19 @@
             {
               "field_id": "wire.station",
               "label": "電報駐地",
-              "display_val": "east_center",
+              "display_val": "東線中央戰區",
               "inspectable": true
             },
             {
               "field_id": "wire.static_marker",
               "label": "防區態勢",
-              "display_val": "east_center 靜止整補（無進攻電文）",
+              "display_val": "東線中央戰區 靜止整補（無進攻電文）",
               "inspectable": true
             },
             {
               "field_id": "wire.tu_note",
               "label": "運力回報",
-              "display_val": "登記需求 TU 35 / 彈藥 50",
+              "display_val": "登記需求 運力 35 / 彈藥 50",
               "inspectable": true
             }
           ]
@@ -3675,13 +3675,13 @@
             {
               "field_id": "receipt.unit",
               "label": "回執單位",
-              "display_val": "okh",
+              "display_val": "OKH 陸軍司令部",
               "inspectable": true
             },
             {
               "field_id": "receipt.last_entry",
               "label": "上期請領紀錄",
-              "display_val": "上期已核銷完畢（基準 Fuel 30）",
+              "display_val": "上期已核銷完畢（基準 燃油 30）",
               "inspectable": true
             }
           ]
@@ -3773,7 +3773,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -3799,19 +3799,19 @@
         },
         {
           "page_id": "bom_list",
-          "title": "BOM 清單",
+          "title": "物料清單",
           "kind": "attachment",
           "fields": [
             {
               "field_id": "bom.item",
               "label": "規範料號",
-              "display_val": "ruhr 標準工項",
+              "display_val": "魯爾工業區 標準工項",
               "inspectable": true
             },
             {
               "field_id": "bom.pu_cap",
               "label": "手冊產能上限",
-              "display_val": "PU 上限 50（超額設計疑慮）",
+              "display_val": "產能上限 50（超額設計疑慮）",
               "inspectable": true
             }
           ]
@@ -3824,13 +3824,13 @@
             {
               "field_id": "infl.tier",
               "label": "當前檔位",
-              "display_val": "low",
+              "display_val": "平穩期（低通膨）",
               "inspectable": true
             },
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "30 M-RM / 批（禁免審高價）",
+              "display_val": "每批 30 百萬馬克（禁免審高價）",
               "inspectable": true
             }
           ]
@@ -3919,7 +3919,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -3964,7 +3964,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4047,7 +4047,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4092,7 +4092,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4167,7 +4167,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4212,7 +4212,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4293,7 +4293,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4338,7 +4338,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4419,7 +4419,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4464,7 +4464,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4545,7 +4545,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4590,7 +4590,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4671,7 +4671,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4716,7 +4716,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4792,7 +4792,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4837,7 +4837,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -4919,7 +4919,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -4964,7 +4964,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -5046,7 +5046,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -5091,7 +5091,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -5174,7 +5174,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -5219,7 +5219,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -5294,7 +5294,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -5339,7 +5339,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -5415,7 +5415,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -5460,7 +5460,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "30 M-RM / 批",
+              "display_val": "每批 30 百萬馬克",
               "inspectable": true
             }
           ]
@@ -5537,7 +5537,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -5582,7 +5582,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -5659,7 +5659,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -5704,7 +5704,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
@@ -5785,7 +5785,7 @@
             },
             {
               "field_id": "main.demand",
-              "label": "需求 (B/F/A/PU/TU)",
+              "label": "申請需求明細",
               "value_ref": "request",
               "inspectable": true
             },
@@ -5830,7 +5830,7 @@
             {
               "field_id": "infl.unit_price_cap",
               "label": "參考單價上限",
-              "display_val": "20 M-RM / 批",
+              "display_val": "每批 20 百萬馬克",
               "inspectable": true
             }
           ]
