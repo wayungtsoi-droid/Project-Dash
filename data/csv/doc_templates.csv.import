@@ -15,3 +15,5 @@ dest_files=["res://data/csv/doc_templates.doc.translation", "res://data/csv/doc_
 
 compress=true
 delimiter=0
+unescape_keys=false
+unescape_translations=true

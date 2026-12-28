@@ -15,3 +15,5 @@ dest_files=["res://data/csv/anchors.role.translation", "res://data/csv/anchors.p
 
 compress=true
 delimiter=0
+unescape_keys=false
+unescape_translations=true
